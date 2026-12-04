@@ -109,6 +109,8 @@ export const Exercise = z
     hints: z.array(z.string()).default([]),
     /** borrador: el ejercicio todavía no tiene tests y no se puede aprobar automáticamente */
     borrador: z.boolean().default(false),
+    /** oculto: se valida pero no aparece en la guía (pendiente, ver TODO.md) */
+    oculto: z.boolean().default(false),
     fuente: z.string().optional(),
     /** texto (CodeMirror) o bloques (Blockly, como Gobstones Jr) */
     modo: z.enum(['texto', 'bloques']).default('texto'),

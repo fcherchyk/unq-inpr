@@ -193,6 +193,11 @@ export function EditorBloques({ valor, inicialXml, api, visibles, deshabilitados
     const ws = wsRef.current;
     if (!ws || valor === propio.current) return;
     const { bloques } = desempaquetar(valor);
+    // only the code changed (edited by hand in the "Código" tab): the blocks stay as they are
+    if (propio.current !== null && JSON.stringify(bloques) === JSON.stringify(desempaquetar(propio.current).bloques)) {
+      propio.current = valor;
+      return;
+    }
     Blockly.Events.disable();
     ws.clear();
     try {

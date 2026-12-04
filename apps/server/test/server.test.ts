@@ -239,6 +239,35 @@ describe('review flags and comments', () => {
   });
 });
 
+describe('test editing (docente)', () => {
+  it('docente reads tests as YAML, adds one; tests the reference solution fails are refused and the file is left as it was', async () => {
+    const doc = await login('docente@x.test');
+    const ayu = await login('ayudante@x.test');
+    expect((await ayu('GET', '/api/docente/ejercicios/p1-moviendo-bolitas/tests')).statusCode).toBe(403);
+    const r = await doc('GET', '/api/docente/ejercicios/p1-moviendo-bolitas/tests');
+    expect(r.statusCode, r.body).toBe(200);
+    const yaml: string = r.json().yaml;
+    const { parse } = await import('yaml');
+    const tests = parse(yaml) as { nombre: string; inicial: object; esperado: object }[];
+    const archivo = (await import('@pg/content')).archivoDeEjercicio(contentDir, 'p1-moviendo-bolitas')!;
+    const antes = readFileSync(archivo, 'utf8');
+
+    expect((await doc('PUT', '/api/docente/ejercicios/p1-moviendo-bolitas/tests', { yaml: '- nombre: x\n  inicial: 3' })).statusCode).toBe(400);
+    const malo = [...tests, { ...tests[0]!, nombre: 'imposible', esperado: { celdas: { '0,0': { verde: 99 } } } }];
+    const r2 = await doc('PUT', '/api/docente/ejercicios/p1-moviendo-bolitas/tests', { yaml: JSON.stringify(malo) });
+    expect(r2.statusCode).toBe(400);
+    expect(r2.json().error).toMatch(/imposible/);
+    expect(readFileSync(archivo, 'utf8')).toBe(antes);
+
+    const bueno = [...tests, { ...tests[0]!, nombre: 'Copia del primero' }];
+    const r3 = await doc('PUT', '/api/docente/ejercicios/p1-moviendo-bolitas/tests', { yaml: JSON.stringify(bueno) });
+    expect(r3.statusCode, r3.body).toBe(200);
+    const ej = (await doc('GET', '/api/ejercicios/p1-moviendo-bolitas')).json().ejercicio;
+    expect(ej.tests.map((t: { nombre: string }) => t.nombre)).toContain('Copia del primero');
+    expect(readFileSync(archivo, 'utf8')).toMatch(/slug: p1-moviendo-bolitas/);
+  });
+});
+
 describe('Gobstones Jr blocks activities', () => {
   it('activities without automatic tests do not hold back the next one; a blocks solution is corrected like text', async () => {
     const db2 = await openPglite();
@@ -254,14 +283,19 @@ describe('Gobstones Jr blocks activities', () => {
     const sid = r.cookies.find((c) => c.name === 'sid')!.value;
     const req = (method: 'GET' | 'POST', url: string, payload?: object) => app2.inject({ method, url, payload, cookies: { sid } });
 
-    const ej = (await req('GET', '/api/guia')).json().unidades[0].ejercicios as { slug: string; estado: string; borrador: boolean }[];
-    // 1.1 and 1.2 are explorations (drafts): the first activity with tests is available too, the one after it is not
-    expect(ej.slice(0, 3).map((e) => [e.borrador, e.estado])).toEqual([[true, 'disponible'], [true, 'disponible'], [false, 'disponible']]);
-    expect(ej[3]!.estado).toBe('bloqueado');
+    const guia = (await req('GET', '/api/guia')).json();
+    const ej = guia.unidades[0].ejercicios as { slug: string; estado: string; borrador: boolean }[];
+    // the explorations of unit 1 (drafts) are hidden: it starts with "Gobstones"
+    expect(ej.some((e) => e.slug === 'jr-1-1-1-la-simulacion-de-le-docente-robot')).toBe(false);
+    expect(ej[0]!.slug).toBe('jr-1-2-gobstones');
+    expect(ej[1]!.estado).toBe('bloqueado');
+    // drafts elsewhere do not hold back the next exercise
+    const u2 = guia.unidades[1].ejercicios as { borrador: boolean }[];
+    expect(u2.some((e) => e.borrador)).toBe(true);
 
     // generated code + the blocks comment, as the blocks editor saves it
     const codigo = readFileSync(join(contenidoReal, 'unidades/01-programas-y-contratos/ejercicios/00-jr-01-02-gobstones.solucion.gbs'), 'utf8') + '\n/*@BLOQUES@e30=@*/\n';
-    const e = await req('POST', `/api/ejercicios/${ej[2]!.slug}/entregas`, { codigo });
+    const e = await req('POST', `/api/ejercicios/${ej[0]!.slug}/entregas`, { codigo });
     expect(e.json().aprobada, e.body).toBe(true);
     expect(e.json().siguiente.estado).toBe('disponible');
     await app2.close();

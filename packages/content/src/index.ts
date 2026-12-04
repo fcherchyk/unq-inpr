@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { Exercise, Tool, Unit, type ExerciseT, type Guide } from './schema.ts';
 
 export * from './schema.ts';
+export * from './editar.ts';
 
 export interface LoadError {
   file: string;
@@ -82,7 +83,7 @@ export function loadGuide(dir: string, opts: { verificarSoluciones?: boolean } =
           }
         }
       }
-      ejercicios.push({ ...ex, unidad: unit.slug, orden: ++orden });
+      if (!ex.oculto) ejercicios.push({ ...ex, unidad: unit.slug, orden: ++orden });
     }
     unidades.push({ ...unit, ejercicios });
   }

@@ -5,8 +5,9 @@ import { ApiError, ESTADO_TXT, OfflineError, REVISION_TXT, fecha, get, post, put
 import { useAuth } from '../auth.tsx';
 import { Board, type Vestimenta } from '../components/Board.tsx';
 import { EditorBloques, type CambioBloques } from '../components/EditorBloques.tsx';
-import { soloCodigo } from '../bloques/serial.ts';
+import { desempaquetar, empaquetar } from '../bloques/serial.ts';
 import { Icono } from '../components/Icono.tsx';
+import { EditorTests } from '../components/EditorTests.tsx';
 import { Editor, type Resaltado } from '../components/Editor.tsx';
 import { Codigo } from '../components/Codigo.tsx';
 import { ListaComentarios, type Comentario } from '../components/Comentarios.tsx';
@@ -60,16 +61,32 @@ export function Resultados({ r, onVer }: { r: CheckResult; onVer?: (t: TestResul
           ))}
         </ul>
       )}
-      {r.tests.length > 0 && (
-        <ul className="tests">
-          {r.tests.map((t, i) => (
-            <li key={i} className={t.ok ? 'ok' : 'mal'}>
-              <span>{t.ok ? '✓' : '✗'} {t.nombre} {t.oculto && <span className="tag gris">oculto</span>}</span>
-              {!t.ok && t.mensaje && <div className="msg">{t.mensaje}</div>}
-              {onVer && t.trace && <button className="link" onClick={() => onVer(t)}>ver paso a paso</button>}
-            </li>
-          ))}
-        </ul>
+      {r.tests.length > 0 ? (
+        <>
+          <p className="tests-resumen">
+            <strong>Pasaron {r.tests.filter((t) => t.ok).length} de {r.tests.length} tests.</strong>
+          </p>
+          {(['ok', 'mal'] as const).map((k) => {
+            const ts = r.tests.map((t, i) => ({ t, i })).filter(({ t }) => (k === 'ok') === t.ok);
+            if (!ts.length) return null;
+            return (
+              <div key={k}>
+                <h4 className={'tests-titulo ' + k}>{k === 'ok' ? 'Lo que anda' : 'Lo que falta'}</h4>
+                <ul className="tests">
+                  {ts.map(({ t, i }) => (
+                    <li key={i} className={k}>
+                      <span>{t.ok ? '✓' : '✗'} {t.nombre} {t.oculto && <span className="tag gris">oculto</span>}</span>
+                      {!t.ok && t.mensaje && <div className="msg">{t.mensaje}</div>}
+                      {onVer && t.trace && <button className="link" onClick={() => onVer(t)}>ver paso a paso</button>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
+        </>
+      ) : (
+        r.steps.tests !== 'ok' && <p className="muted small">Los tests no se corrieron: primero hay que resolver los errores de arriba.</p>
       )}
     </div>
   );
@@ -81,6 +98,7 @@ export function Ejercicio() {
   const nav = useNavigate();
   const online = useOnline();
   const alumno = usuario?.rol === 'alumno';
+  const staff = usuario?.rol === 'docente' || usuario?.rol === 'admin';
   const [d, setD] = useState<Resp | null>(null);
   const [error, setError] = useState('');
   const [codigo, setCodigo] = useState('');
@@ -107,6 +125,12 @@ export function Ejercicio() {
   const [bloques, setBloques] = useState<Pick<CambioBloques, 'error' | 'lineas'> | null>(null);
   const [verVestimenta, setVerVestimenta] = useState(true);
   const [resaltadoBloque, setResaltadoBloque] = useState<string | null>(null);
+  /** main editor tab; "Bloques" only exists in blocks activities, "Tests" only for staff */
+  const [vista, setVista] = useState<'bloques' | 'codigo' | 'tests'>('codigo');
+  /** blocks activities: the code was edited by hand and no longer matches the blocks */
+  const [aMano, setAMano] = useState(false);
+  /** text shown in the "Código" tab of a blocks activity (the code without the blocks marker, as typed) */
+  const [textoCodigo, setTextoCodigo] = useState('');
   /** initial boards edited by hand, by board id */
   const [editados, setEditados] = useState<Record<string, BoardSpec>>({});
   const timer = useRef<number>(0);
@@ -116,10 +140,11 @@ export function Ejercicio() {
   const uid = usuario?.id ?? 0;
 
   useEffect(() => {
-    setD(null); setError(''); setRecuperado(null); setEjec(null); setResultado(null); setSiguiente(null); setAviso(''); setTableroSel('ej'); setEditados({}); setVerIzq(false); setIzq('enunciado'); setVerTablero(false); setBloques(null); setResaltadoBloque(null); setVerVestimenta(true);
+    setD(null); setError(''); setRecuperado(null); setEjec(null); setResultado(null); setSiguiente(null); setAviso(''); setTableroSel('ej'); setEditados({}); setVerIzq(false); setIzq('enunciado'); setVerTablero(false); setBloques(null); setResaltadoBloque(null); setVerVestimenta(true); setAMano(false);
     get<Resp>(`/api/ejercicios/${slug}`)
       .then((r) => {
         setD(r);
+        setVista(r.ejercicio.modo === 'bloques' ? 'bloques' : 'codigo');
         const local = alumno ? leerRespaldo(uid, slug) : null;
         // the local backup wins when it differs from the server copy and is newer than the last save
         if (local && local.codigo !== r.codigo && (!r.guardado || local.t > Date.parse(r.guardado))) {
@@ -137,6 +162,11 @@ export function Ejercicio() {
       .catch((e) => setError(e.message));
     setPistas(Number(localStorage.getItem(pistasKey) ?? 0));
   }, [slug, pistasKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /** after editing the tests: fetch the exercise again, keeping the code being edited */
+  const recargar = () => {
+    get<Resp>(`/api/ejercicios/${slug}`).then((r) => setD((prev) => (prev ? { ...prev, ejercicio: r.ejercicio } : r))).catch(() => {});
+  };
 
   const guardar = useCallback(async (c: string) => {
     if (!alumno) return;
@@ -162,13 +192,42 @@ export function Ejercicio() {
   const onCambioBloques = (c: CambioBloques) => {
     setBloques({ error: c.error, lineas: c.lineas });
     if (!c.error) setResaltadoBloque(null);
-    // the first report only reflects what was loaded: nothing to save
-    if (c.inicial) setCodigo(c.texto);
-    else onChange(c.texto);
+    const generado = desempaquetar(c.texto).codigo;
+    if (c.inicial) {
+      // the first report only reflects what was loaded: nothing to save. If the saved code was edited by hand, keep it
+      const guardadoTxt = desempaquetar(codigo).codigo;
+      if (guardadoTxt.trim() && guardadoTxt.trim() !== generado.trim()) {
+        setAMano(true);
+        setTextoCodigo(guardadoTxt);
+      } else {
+        setAMano(false);
+        setCodigo(c.texto);
+        setTextoCodigo(generado);
+      }
+      return;
+    }
+    if (aMano) setAviso('Cambiaste los bloques: el código editado a mano se reemplazó por el de los bloques.');
+    setAMano(false);
+    setTextoCodigo(generado);
+    onChange(c.texto);
+  };
+  /** "Código" tab of a blocks activity: the typed code is saved together with the current blocks */
+  const onCambioTexto = (t: string) => {
+    setTextoCodigo(t);
+    setAMano(true);
+    onChange(empaquetar(t, desempaquetar(codigo).bloques));
+  };
+  /** code that uses a tool not unlocked yet does not run: show which one and where */
+  const herramientasBloqueadas = () => {
+    const bloqueadas = diagnosticos(codigo).filter((x) => x.code === 'TOOL_LOCKED');
+    if (!bloqueadas.length) return false;
+    const enBloques = d?.ejercicio.modo === 'bloques' && !aMano;
+    setAviso('Error: ' + bloqueadas.map((x) => (x.loc && !enBloques ? `línea ${x.loc.line}: ` : '') + x.message).join(' · '));
+    return true;
   };
   /** in blocks mode, incomplete blocks cannot run: say which one */
   const bloquesIncompletos = () => {
-    if (!bloques?.error) return false;
+    if (aMano || !bloques?.error) return false;
     setAviso('Todavía no se puede ejecutar: ' + bloques.error.mensaje);
     setResaltadoBloque(bloques.error.bloque);
     return true;
@@ -187,6 +246,7 @@ export function Ejercicio() {
     clearTimeout(timer.current);
     borrarRespaldo(uid, slug);
     setCodigo(recuperado.servidor);
+    setTextoCodigo(desempaquetar(recuperado.servidor).codigo);
     setRecuperado(null);
     guardar(recuperado.servidor);
   };
@@ -217,7 +277,7 @@ export function Ejercicio() {
   const usaTablero = (inv: string) => inv.trim() === 'program' || /^[A-ZÁÉÍÓÚÑ]/.test(inv.trim());
 
   const ejecutar = async () => {
-    if (!d || !sel || bloquesIncompletos()) return;
+    if (!d || !sel || bloquesIncompletos() || herramientasBloqueadas()) return;
     setCorriendo('ejecutar');
     try {
       const r = await correr<{ ok: boolean; final?: BoardSpec; error?: Diagnostic; retorno?: string; trace: { line: number; board: BoardSpec }[] }>({
@@ -238,7 +298,7 @@ export function Ejercicio() {
   };
 
   const probar = async () => {
-    if (!d || bloquesIncompletos()) return;
+    if (!d || bloquesIncompletos() || herramientasBloqueadas()) return;
     setCorriendo('probar');
     try {
       const visibles = d.ejercicio.tests.filter((t) => t.inicial && t.esperado) as Required<Pick<Test, 'inicial' | 'esperado'>>[];
@@ -252,7 +312,7 @@ export function Ejercicio() {
   };
 
   const entregar = async () => {
-    if (!d || bloquesIncompletos()) return;
+    if (!d || bloquesIncompletos() || herramientasBloqueadas()) return;
     clearTimeout(timer.current);
     setCorriendo('entregar');
     setAviso('');
@@ -393,8 +453,18 @@ export function Ejercicio() {
             {alumno && <span className={'guardado ' + guardado.t}>{guardado.t === 'guardando' ? 'Guardando…' : guardado.msg}</span>}
             {corriendo && <span className="muted">Corriendo…</span>}
           </div>
-          {e.modo === 'bloques' ? (
-            <>
+          <div className="solapas-editor" role="tablist">
+            {e.modo === 'bloques' && (
+              <button role="tab" aria-selected={vista === 'bloques'} className={vista === 'bloques' ? 'activa' : ''} onClick={() => setVista('bloques')}>Bloques</button>
+            )}
+            <button role="tab" aria-selected={vista === 'codigo'} className={vista === 'codigo' ? 'activa' : ''} onClick={() => setVista('codigo')}>Código</button>
+            {staff && (
+              <button role="tab" aria-selected={vista === 'tests'} className={vista === 'tests' ? 'activa' : ''} onClick={() => setVista('tests')}>Tests ({e.tests.length})</button>
+            )}
+          </div>
+          {e.modo === 'bloques' && (
+            <div className="solapa-panel" hidden={vista !== 'bloques'}>
+              {aMano && <p className="aviso small">El código fue editado a mano y ya no coincide con estos bloques. Si cambiás los bloques, el código se reemplaza por el que generan.</p>}
               <EditorBloques
                 valor={codigo}
                 inicialXml={e.bloques?.inicial}
@@ -402,16 +472,21 @@ export function Ejercicio() {
                 visibles={e.bloques?.visibles}
                 deshabilitados={e.bloques?.deshabilitados}
                 onCambio={onCambioBloques}
-                resaltado={(ejec && actual?.line ? bloques?.lineas.get(actual.line) : null) ?? resaltadoBloque}
+                resaltado={(!aMano && ejec && actual?.line ? bloques?.lineas.get(actual.line) : null) ?? resaltadoBloque}
               />
-              <details className="codigo-generado">
-                <summary>Ver el programa en texto</summary>
-                {bloques?.error ? <p className="muted small">{bloques.error.mensaje}</p> : <Codigo codigo={soloCodigo(codigo).trim()} titulo="Lo mismo, en Gobstones texto" />}
-              </details>
-            </>
-          ) : (
-            <Editor valor={codigo} onChange={onChange} diagnosticos={diagnosticos} resaltar={resaltar} />
+            </div>
           )}
+          <div className="solapa-panel" hidden={vista !== 'codigo'}>
+            {e.modo === 'bloques' ? (
+              <>
+                {!aMano && bloques?.error && <p className="aviso small">Los bloques están incompletos ({bloques.error.mensaje}), por eso no hay código todavía. Podés escribirlo acá.</p>}
+                <Editor valor={textoCodigo} onChange={onCambioTexto} diagnosticos={diagnosticos} resaltar={resaltar} />
+              </>
+            ) : (
+              <Editor valor={codigo} onChange={onChange} diagnosticos={diagnosticos} resaltar={resaltar} />
+            )}
+          </div>
+          {staff && vista === 'tests' && <EditorTests slug={slug} onGuardado={recargar} />}
           {recuperado && (
             <div className="aviso recuperado">
               Recuperamos cambios que habías escrito y no se llegaron a guardar (por ejemplo, porque estabas sin conexión).{' '}

@@ -40,3 +40,4 @@ bloques:
     Nótese que para que el programa funcione bien, el cabezal debe tener una celda al Norte de donde está ubicado, de lo contrario no podremos movernos y el programa no funcionará.</comment><value name="DIRECCION"><block type="DireccionSelector" id="2+W]eUq`Tb=UGmBzfiFc"><field name="DireccionDropdown">Norte</field></block></value><next><block type="Poner" id="33),}z$iRF_sHmp=(byf"><value name="COLOR"><block type="ColorSelector" id="$ah]fZj2~jGJ[jg$W-J~"><field name="ColorDropdown">Azul</field></block></value><next><block type="Mover" id="0$j8l$|aYc)S%*1[Pcu_"><value name="DIRECCION"><block type="DireccionSelector" id="WBgHQ}q-kJZcO-!:u.9+"><field name="DireccionDropdown">Sur</field></block></value></block></next></block></next></block></statement></block></xml>
 tests: []
 borrador: true
+oculto: true

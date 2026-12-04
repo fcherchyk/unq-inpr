@@ -204,6 +204,8 @@ for (const grupo of readdirSync(ORIGEN).sort((a, b) => parseInt(a) - parseInt(b)
       })(),
       tests,
       borrador,
+      // explorations of the first unit without automatic checking: hidden until we decide how to run them (TODO.md)
+      ...(borrador && nUnidad === 1 && !practica ? { oculto: true } : {}),
     };
 
     const prefijo = practica ? '90' : '00';

@@ -1,7 +1,8 @@
 import cookie from '@fastify/cookie';
 import { existsSync, readFileSync } from 'node:fs';
 import { extname, resolve, sep } from 'node:path';
-import { loadGuide } from '@pg/content';
+import { archivoDeEjercicio, leerTests, loadGuide, reemplazarTests, testsComoYaml } from '@pg/content';
+import { writeFileSync } from 'node:fs';
 import type { Guide } from '@pg/content/schema';
 import { corregir } from '@pg/lang-core';
 import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
@@ -455,6 +456,38 @@ export async function buildApp(opts: AppOptions) {
     if (upd.rows.length)
       await db.query(`INSERT INTO historial_revision (usuario_id, ejercicio, revision, por) VALUES ($1, $2, 'commented', $3)`, [c.alumnoId, c.ejercicio, u.id]);
     return { comentario: { ...rows[0], autor: u.nombre } };
+  });
+
+  // ───────────── docente: tests de un ejercicio ─────────────
+  const archivoTests = (slug: string) => {
+    return archivoDeEjercicio(opts.contentDir, slug) ?? fail(404, 'No encontré el archivo de ese ejercicio.', 'NO_EXISTE');
+  };
+  app.get<{ Params: { slug: string } }>('/api/docente/ejercicios/:slug/tests', async (req) => {
+    need(req, 'docente');
+    return { yaml: testsComoYaml(archivoTests(req.params.slug)) };
+  });
+  /**
+   * Replaces the tests of an exercise (YAML list). The file on disk changes and the content is reloaded
+   * all-or-nothing, checking the reference solution: if anything fails, the file goes back as it was.
+   */
+  app.put<{ Params: { slug: string } }>('/api/docente/ejercicios/:slug/tests', async (req) => {
+    const u = need(req, 'docente');
+    const { yaml } = body(z.object({ yaml: z.string().max(400_000) }), req);
+    const file = archivoTests(req.params.slug);
+    let tests;
+    try {
+      tests = leerTests(yaml);
+    } catch (e) {
+      fail(400, (e as Error).message, 'TESTS_INVALIDOS');
+    }
+    const antes = reemplazarTests(file, tests!);
+    try {
+      contenido = await cargarContenido(db, opts.contentDir, u.id);
+    } catch (e) {
+      writeFileSync(file, antes);
+      throw e;
+    }
+    return { version: contenido.version, tests: tests!.length };
   });
 
   // ───────────── docente: progreso del curso ─────────────

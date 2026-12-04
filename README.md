@@ -55,12 +55,23 @@ herramientas habilitadas hasta su unidad. `borrador: true` = sin tests (no se ap
 Unidades 1–4 tienen tests. Unidades 5–11 están importadas de las guías como borradores.
 Un borrador no frena la progresión: el siguiente ejercicio se habilita igual.
 
+### Editar tests desde la app
+
+Docentes y admin ven una solapa **Tests** en cada ejercicio con los tests en YAML. Al guardar, el
+servidor valida el formato, escribe el YAML del ejercicio en `content/` (sin tocar el resto del
+archivo) y recarga el contenido verificando la solución de referencia: si algo falla, el archivo vuelve
+a como estaba y se muestra el error. Ojo: en las actividades de Gobstones Jr, volver a correr el
+importador pisa los tests editados.
+
 ### Actividades de indagación con bloques (Gobstones Jr)
 
 Cada unidad empieza con las actividades del curso de Gobstones Jr
 [curso-InPr-UNQ](https://github.com/gobstonescursos/curso-InPr-UNQ) (`modo: bloques`), que se resuelven
 con bloques (Blockly) como en Gobstones Jr. Los bloques generan Gobstones texto: eso es lo que se guarda,
-se corrige y se revisa (los bloques viajan en un comentario al final). Se importan con:
+se corrige y se revisa (los bloques viajan en un comentario al final). El editor tiene dos solapas,
+**Bloques** (solo en estas actividades) y **Código**, editable: si se edita el código a mano, eso es lo
+que se corre y se entrega hasta que se vuelvan a tocar los bloques. Usar una herramienta que todavía
+no se vio da error al ejecutar, probar o entregar. Se importan con:
 
 ```bash
 npx tsx scripts/importar-jr.ts <carpeta Proyectos del repo curso-InPr-UNQ>

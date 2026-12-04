@@ -1,6 +1,6 @@
 import { StreamLanguage, HighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { linter, lintGutter, type Diagnostic as CmDiagnostic } from '@codemirror/lint';
-import { Compartment, EditorState, RangeSetBuilder, StateEffect, StateField } from '@codemirror/state';
+import { Annotation, Compartment, EditorState, RangeSetBuilder, StateEffect, StateField } from '@codemirror/state';
 import { Decoration, EditorView, type DecorationSet } from '@codemirror/view';
 import { tags as t } from '@lezer/highlight';
 import { basicSetup } from 'codemirror';
@@ -53,6 +53,8 @@ export interface Resaltado {
   clase: string;
 }
 const setResaltados = StateEffect.define<Resaltado[]>();
+/** marks changes that come from `valor` (not typed): they are not reported back through onChange */
+const externo = Annotation.define<boolean>();
 const resaltados = StateField.define<DecorationSet>({
   create: () => Decoration.none,
   update(deco, tr) {
@@ -100,7 +102,7 @@ export function Editor({ valor, onChange, soloLectura, diagnosticos, resaltar, o
         return f(doc.toString()).map((d): CmDiagnostic => {
           const line = d.loc ? doc.line(Math.min(Math.max(1, d.loc.line), doc.lines)) : doc.line(1);
           const from = d.loc ? Math.min(line.from + Math.max(0, d.loc.col - 1), line.to) : 0;
-          return { from, to: Math.max(from + 1, Math.min(line.to, from + 1)), severity: d.code === 'TOOL_LOCKED' ? 'warning' : 'error', message: d.message };
+          return { from, to: Math.max(from + 1, Math.min(line.to, from + 1)), severity: 'error', message: d.message };
         });
       },
       { delay: 400 },
@@ -118,7 +120,7 @@ export function Editor({ valor, onChange, soloLectura, diagnosticos, resaltar, o
           resaltados,
           ro.current.of([EditorState.readOnly.of(!!soloLectura), EditorView.editable.of(!soloLectura)]),
           EditorView.updateListener.of((u) => {
-            if (u.docChanged) cb.current.onChange?.(u.state.doc.toString());
+            if (u.docChanged && !u.transactions.some((tr) => tr.annotation(externo))) cb.current.onChange?.(u.state.doc.toString());
             if (u.selectionSet && cb.current.onSeleccion) {
               const sel = u.state.selection.main;
               const a = u.state.doc.lineAt(sel.from).number;
@@ -138,7 +140,7 @@ export function Editor({ valor, onChange, soloLectura, diagnosticos, resaltar, o
   // external value changes (e.g. loading a submission)
   useEffect(() => {
     const v = view.current;
-    if (v && v.state.doc.toString() !== valor) v.dispatch({ changes: { from: 0, to: v.state.doc.length, insert: valor } });
+    if (v && v.state.doc.toString() !== valor) v.dispatch({ changes: { from: 0, to: v.state.doc.length, insert: valor }, annotations: externo.of(true) });
   }, [valor]);
 
   useEffect(() => {

@@ -253,3 +253,17 @@ main { padding: 1.2rem; max-width: 1500px; margin: 0 auto; }
 .codigo-generado summary { cursor: pointer; font-size: .85rem; color: var(--muted); }
 .blocklyToolboxDiv { font-family: var(--font-body); }
 .blocklyTreeLabel { font-size: .85rem; }
+
+/* main editor tabs: Bloques / Código / Tests */
+.solapas-editor { display: flex; gap: .3rem; border-bottom: 1px solid var(--neutral-soft); margin-bottom: .5rem; }
+.solapas-editor button { border: 1px solid transparent; border-bottom: none; border-radius: 8px 8px 0 0; background: none; padding: .35rem .9rem; font-weight: 600; color: var(--muted, #6e7781); margin-bottom: -1px; }
+.solapas-editor button.activa { background: var(--card); color: var(--accent); border-color: var(--neutral-soft); border-bottom: 1px solid var(--card); }
+.solapa-panel[hidden] { display: none; }
+.solapa-panel > .aviso.small { margin: 0 0 .5rem; font-size: .85rem; }
+.tests-resumen { margin: .6rem 0 .2rem; }
+.tests-titulo { margin: .6rem 0 .1rem; font-size: .9rem; }
+.tests-titulo.ok { color: var(--ok); }
+.tests-titulo.mal { color: var(--bad); }
+.editor-tests textarea.yaml { width: 100%; min-height: 420px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; padding: .6rem; border: 1px solid var(--neutral-soft); border-radius: 8px; background: var(--card); color: var(--fg); resize: vertical; tab-size: 2; }
+.editor-tests .tests-nombres { margin: .3rem 0 .6rem; columns: 2; }
+.editor-tests .pre { white-space: pre-wrap; }
