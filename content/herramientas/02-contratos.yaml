@@ -1,0 +1,5 @@
+slug: contratos
+nombre: Contratos y BOOM
+descripcion: >-
+  Propósito y precondiciones de un programa. Los comandos parciales hacen BOOM cuando no se cumple su precondición.
+habilita: [boom]

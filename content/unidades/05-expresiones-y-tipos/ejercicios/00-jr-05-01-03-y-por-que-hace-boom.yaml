@@ -1,0 +1,83 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-5-1-3-y-por-que-hace-boom
+titulo: Y por qué hace BOOM
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 5.1.3
+modo: bloques
+enunciado: |
+  Mirá el programa de la imagen. 
+  Sin ejecutarlo, pensá: ¿cómo va a comportarse la máquina al intentar realizarlo? 
+  Prestá atención a los tipos de datos de los argumentos que se utilizan en el programa.
+
+  Para terminar corregí todos los errores para que el programa haga lo que se espera. 
+  ¿Cómo sabés qué es lo que se espera que el programa haga? ¿Cuántos errores hay? 
+  Esto es lo que deberías obtener al final.
+
+  ![Tablero final a obtener](/media/jr/jr-5-1-3-y-por-que-hace-boom/imagen-1.png)
+
+  ¿Cuánto te hubiese costado encontrar los errores si en lugar de hacer BOOM, los comandos
+  que reciben argumentos de tipo incorrecto no hiciesen nada?
+contratos: ninguno
+limite_pasos: 500000
+tablero: &a1
+  ancho: 5
+  alto: 5
+  cabezal:
+    - 0
+    - 0
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - Procedimientos primitivos
+    - Mis procedimientos
+    - RepeticionSimple
+    - EXPRESIONES
+    - Color
+    - Direccion
+    - Numero
+    - DEFINICIONES
+    - procedures_defnoreturn
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><variables></variables><block type="Program" id="2Uv0V}G0bOx0boZR{UiM" deletable="false" movable="false" editable="false" x="30" y="30"><mutation timestamp="1535896247968"></mutation><statement name="program"><block type="procedures_callnoreturnnoparams" id="Ll[(I5fLnYecpInyA,#-"><mutation name="Dibujar cuadrado"></mutation></block></statement></block><block type="procedures_defnoreturnnoparams" id="Z]9C26DCQV)zSnHxcope" x="233" y="35"><field name="NAME">Dibujar cuadrado</field><statement name="STACK"><block type="procedures_callnoreturnnoparams" id="qc4.gQi9XCWEE{xt#PJ."><mutation name="Dibujar línea al Norte"></mutation><next><block type="procedures_callnoreturnnoparams" id="-.oK2)=azj!9oaBtl#qd"><mutation name="Dibujar línea al Este"></mutation><next><block type="procedures_callnoreturnnoparams" id="v-(~0uIULQ:;.It2;I%1"><mutation name="Dibujar línea al Sur"></mutation><next><block type="procedures_callnoreturnnoparams" id="xWP_|3F`kKl7?`TET^U2"><mutation name="Dibujar línea al Oeste"></mutation></block></next></block></next></block></next></block></statement></block><block type="procedures_defnoreturnnoparams" id="{uf9JSfH[{/0HSHgr=HV" x="38" y="203"><field name="NAME">Dibujar línea al Norte</field><statement name="STACK"><block type="RepeticionSimple" id="wTq#42*I6nGfSGwllX67"><value name="count"><block type="math_number" id="VQz;*#b;nbaI:dV*U)^V"><field name="NUM">4</field></block></value><statement name="block"><block type="Poner" id="6MrhL#+GpJHi#BgCMz^a"><value name="COLOR"><block type="ColorSelector" id="nEfOje.%[HHA^Bp.T_T~"><field name="ColorDropdown">Verde</field></block></value><next><block type="Mover" id="9LuIMGQLQq}h~4P:qvly"><value name="DIRECCION"><block type="DireccionSelector" id="0;ob*QMOoVK%7-?H%gE%"><field name="DireccionDropdown">Norte</field></block></value></block></next></block></statement></block></statement></block><block type="procedures_defnoreturnnoparams" id="Kld4`C6#z^.j,FqPPXru" x="342" y="202"><field name="NAME">Dibujar línea al Este</field><statement name="STACK"><block type="RepeticionSimple" id="?c.r,U4$W?Zd.EQp6CGO"><value name="count"><block type="math_number" id="Ajnp.$U`M!d0[*~+qifE"><field name="NUM">4</field></block></value><statement name="block"><block type="Poner" id="PFZaDqbn*|9sa^5CON6t"><value name="COLOR"><block type="ColorSelector" id="`=A!Xs%7,qyvSqJ{Cgeo"><field name="ColorDropdown">Verde</field></block></value><next><block type="Mover" id="/7NF=S~u+Kfx/Ks8`)9Z"><value name="DIRECCION"><block type="DireccionSelector" id=":;)_gla46xYLuStI7$Lo"><field name="DireccionDropdown">Este</field></block></value></block></next></block></statement></block></statement></block><block type="procedures_defnoreturnnoparams" id="HQx=Za9c9H+5O6v38Jmk" x="41" y="393"><field name="NAME">Dibujar línea al Sur</field><statement name="STACK"><block type="RepeticionSimple" id="71]ZF!bbZ9Nz~aQQAPNn"><value name="count"><block type="math_number" id="Yc3yX?360G4CBf[EB6z}"><field name="NUM">4</field></block></value><statement name="block"><block type="Poner" id="3)f/%Zhl?N-Gs$l#*.k*"><value name="COLOR"><block type="ColorSelector" id="E9??}E0Dn%S;3HfOs6rI"><field name="ColorDropdown">Verde</field></block></value><next><block type="Mover" id="/%r?S|_qWwKfr9Jo]hTk"><value name="DIRECCION"><block type="ColorSelector" id="G2(6.)kAF:.-MP9K~$Et"><field name="ColorDropdown">Verde</field></block></value></block></next></block></statement></block></statement></block><block type="procedures_defnoreturnnoparams" id="S/ExN$e5vA7[YDN88iUj" x="344" y="392"><field name="NAME">Dibujar línea al Oeste</field><statement name="STACK"><block type="RepeticionSimple" id="joA|bnlUWz.JIv)k.o5?"><value name="count"><block type="ColorSelector" id="/;9:GTaHGW=2n~zNA%qX"><field name="ColorDropdown">Negro</field></block></value><statement name="block"><block type="Poner" id="PY5pSv3Lx1VrA.%gB[,s"><value name="COLOR"><block type="DireccionSelector" id="yhcAH3wN#$2!ED4dXarD"><field name="DireccionDropdown">Sur</field></block></value><next><block type="Mover" id="B[Md84!K=ijlJ`PAB|{?"><value name="DIRECCION"><block type="DireccionSelector" id="hcL-^D!44!:.QI/`fo{-"><field name="DireccionDropdown">Oeste</field></block></value></block></next></block></statement></block></statement></block></xml>
+tests:
+  - nombre: Tablero del proyecto
+    inicial: *a1
+    esperado:
+      celdas:
+        0,0:
+          verde: 1
+        1,0:
+          verde: 1
+        2,0:
+          verde: 1
+        3,0:
+          verde: 1
+        4,0:
+          verde: 1
+        0,1:
+          verde: 1
+        4,1:
+          verde: 1
+        0,2:
+          verde: 1
+        4,2:
+          verde: 1
+        0,3:
+          verde: 1
+        4,3:
+          verde: 1
+        0,4:
+          verde: 1
+        1,4:
+          verde: 1
+        2,4:
+          verde: 1
+        3,4:
+          verde: 1
+        4,4:
+          verde: 1
+      cabezal: ignorar
+borrador: false

@@ -1,0 +1,13 @@
+slug: p11-la-tira-de-cartas
+titulo: La tira de cartas
+seccion: Introducción a listas
+fuente: Guía P11
+borrador: true
+enunciado: |-
+  Para un juego particular se necesita armar “tiras” de cartas. Una tira de cartas es una secuencia de cartas en orden creciente, es decir, una lista con un orden particular. Para agregar una carta a una tira (al comienzo de la misma), esta debe ser de diferente palo y de número menor a la primera carta de la tira. Se pide entonces que escriba las siguientes funciones:
+
+  a. primerasTresCartasDeLaTira_, que dada una “tira”, describe una lista con las primeras 3 cartas de la misma.
+
+  b. laMano_TieneJugadaParaAgregarALaTira_, que dada una mano y una tira, indique si la primera carta que puede jugar el jugador puede ser agregada en la tira o no.
+
+  c. laTira_DespuésDeJugar_, que dada una tira de cartas y una carta que cumple las condiciones para ser agregada en la misma, describa la tira que resulta de jugar esa carta en esa tira.

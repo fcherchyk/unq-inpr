@@ -1,0 +1,6 @@
+slug: p11-sacando-las-copias
+titulo: Sacando las copias
+seccion: Otros ejercicios complejos sobre listas
+fuente: Guía P11
+borrador: true
+enunciado: "BIBLIOTECA Escribir la función sinDuplicados_, que dada una lista de elementos, describe la lista sin duplicados.Ejemplo: sinDuplicados_([7, 5, 2, 2, 7, 8, 5]) describe la lista [7, 5, 2, 8], o [2, 7, 8, 5], dependiendo de la estrategia que elija para solucionar el problema."

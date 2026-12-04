@@ -1,0 +1,1124 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-10-4-el-rey-el-caballo
+titulo: El rey, el caballo, …
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 10.4
+modo: bloques
+enunciado: |
+  En esta actividad hay comenzado un programa que va mirando las cartas de la mesa, y solo debe dejar descubiertas las figuras. 
+  Pero falta escribir las funciones que determinan si una carta es efectivamente o no una figura.
+  Completá el programa para que al terminar solo las figuras estén descubiertas, como en la imagen.
+
+  ![El escenario inicial](/media/jr/jr-10-4-el-rey-el-caballo/imagen-1.png)
+
+  > **Pista**
+  >
+  > Para armar condiciones más complicadas, es bueno comenzar por condiciones más simples e irlas combinando
+  > mediante operadores lógicos sencillos.
+
+  > Usa herramientas (por ejemplo listas o registros) que la plataforma todavía no ejecuta.
+contratos: ninguno
+limite_pasos: 500000
+tablero:
+  ancho: 3
+  alto: 3
+  cabezal:
+    - 0
+    - 2
+  celdas:
+    0,0:
+      azul: 3
+      negro: 301
+      rojo: 1
+    1,0:
+      azul: 3
+      negro: 410
+      rojo: 1
+    2,0:
+      azul: 3
+      negro: 312
+      rojo: 1
+    0,1:
+      azul: 3
+      negro: 105
+      rojo: 1
+    1,1:
+      azul: 3
+      negro: 202
+      rojo: 1
+    2,1:
+      azul: 3
+      negro: 211
+      rojo: 1
+    0,2:
+      azul: 3
+      negro: 107
+      rojo: 1
+    1,2:
+      azul: 3
+      negro: 404
+      rojo: 1
+    2,2:
+      azul: 3
+      negro: 304
+      rojo: 1
+tableros:
+  - ancho: 3
+    alto: 3
+    cabezal:
+      - 0
+      - 2
+    celdas:
+      0,0:
+        azul: 3
+        negro: 410
+        rojo: 1
+      1,0:
+        azul: 3
+        negro: 411
+        rojo: 1
+      2,0:
+        azul: 3
+        negro: 412
+        rojo: 1
+      0,1:
+        azul: 3
+        negro: 401
+        rojo: 1
+      1,1:
+        azul: 3
+        negro: 110
+        rojo: 1
+      2,1:
+        azul: 3
+        negro: 111
+        rojo: 1
+      0,2:
+        azul: 3
+        negro: 112
+        rojo: 1
+      1,2:
+        azul: 3
+        negro: 101
+        rojo: 1
+      2,2:
+        azul: 3
+        negro: 102
+        rojo: 1
+  - ancho: 3
+    alto: 3
+    cabezal:
+      - 0
+      - 2
+    celdas:
+      0,0:
+        azul: 3
+        negro: 301
+        rojo: 1
+      1,0:
+        azul: 3
+        negro: 302
+        rojo: 1
+      2,0:
+        azul: 3
+        negro: 303
+        rojo: 1
+      0,1:
+        azul: 3
+        negro: 307
+        rojo: 1
+      1,1:
+        azul: 3
+        negro: 310
+        rojo: 1
+      2,1:
+        azul: 3
+        negro: 311
+        rojo: 1
+      0,2:
+        azul: 3
+        negro: 304
+        rojo: 1
+      1,2:
+        azul: 3
+        negro: 312
+        rojo: 1
+      2,2:
+        azul: 3
+        negro: 305
+        rojo: 1
+  - ancho: 3
+    alto: 3
+    cabezal:
+      - 0
+      - 2
+    celdas:
+      0,0:
+        azul: 3
+        negro: 205
+        rojo: 1
+      1,0:
+        azul: 3
+        negro: 310
+        rojo: 1
+      2,0:
+        azul: 3
+        negro: 412
+        rojo: 1
+      0,1:
+        azul: 3
+        negro: 102
+        rojo: 1
+      1,1:
+        azul: 3
+        negro: 111
+        rojo: 1
+      2,1:
+        azul: 3
+        negro: 411
+        rojo: 1
+      0,2:
+        azul: 3
+        negro: 210
+        rojo: 1
+      1,2:
+        azul: 3
+        negro: 402
+        rojo: 1
+      2,2:
+        azul: 3
+        negro: 112
+        rojo: 1
+  - ancho: 3
+    alto: 3
+    cabezal:
+      - 0
+      - 2
+    celdas:
+      0,0:
+        azul: 3
+        negro: 401
+        rojo: 1
+      1,0:
+        azul: 3
+        negro: 403
+        rojo: 1
+      2,0:
+        azul: 3
+        negro: 105
+        rojo: 1
+      0,1:
+        azul: 3
+        negro: 311
+        rojo: 1
+      1,1:
+        azul: 3
+        negro: 211
+        rojo: 1
+      2,1:
+        azul: 3
+        negro: 411
+        rojo: 1
+      0,2:
+        azul: 3
+        negro: 107
+        rojo: 1
+      1,2:
+        azul: 3
+        negro: 406
+        rojo: 1
+      2,2:
+        azul: 3
+        negro: 404
+        rojo: 1
+  - ancho: 3
+    alto: 3
+    cabezal:
+      - 0
+      - 2
+    celdas:
+      0,0:
+        azul: 3
+        negro: 310
+        rojo: 1
+      1,0:
+        azul: 3
+        negro: 407
+        rojo: 1
+      2,0:
+        azul: 3
+        negro: 411
+        rojo: 1
+      0,1:
+        azul: 3
+        negro: 304
+        rojo: 1
+      1,1:
+        azul: 3
+        negro: 203
+        rojo: 1
+      2,1:
+        azul: 3
+        negro: 205
+        rojo: 1
+      0,2:
+        azul: 3
+        negro: 101
+        rojo: 1
+      1,2:
+        azul: 3
+        negro: 112
+        rojo: 1
+      2,2:
+        azul: 3
+        negro: 202
+        rojo: 1
+  - ancho: 3
+    alto: 3
+    cabezal:
+      - 0
+      - 2
+    celdas:
+      0,0:
+        azul: 3
+        negro: 401
+        rojo: 1
+      1,0:
+        azul: 3
+        negro: 407
+        rojo: 1
+      2,0:
+        azul: 3
+        negro: 304
+        rojo: 1
+      0,1:
+        azul: 3
+        negro: 411
+        rojo: 1
+      1,1:
+        azul: 3
+        negro: 203
+        rojo: 1
+      2,1:
+        azul: 3
+        negro: 112
+        rojo: 1
+      1,2:
+        azul: 3
+        negro: 205
+        rojo: 1
+      0,2:
+        azul: 3
+        negro: 101
+        rojo: 1
+      2,2:
+        azul: 3
+        negro: 201
+        rojo: 1
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - Procedimientos primitivos
+    - Mis procedimientos
+    - RepeticionSimple
+    - RepeticionCondicional
+    - AlternativaCompleta
+    - AlternativaSimple
+    - Asignación
+    - EXPRESIONES
+    - Color
+    - Direccion
+    - Numero
+    - nroBolitas
+    - hayBolitas
+    - puedeMover
+    - FuncionesPrimitivas
+    - Mis funciones
+    - OperadorNumerico
+    - OperadorDeComparacion
+    - OperadorDeNegacion
+    - OperadorLogico
+    - siguiente
+    - previo
+    - opuesto
+    - DEFINICIONES
+    - procedures_defnoreturn
+    - DefinicionDeFuncionSimpleConParametrosDeclarativa
+    - DefinicionDeFuncionDeclarativa
+  deshabilitados:
+    - COMANDOS
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - RepeticionCondicional
+    - AlternativaCompleta
+    - AlternativaSimple
+    - Asignación
+    - EXPRESIONES
+    - Color
+    - Direccion
+    - nroBolitas
+    - hayBolitas
+    - puedeMover
+    - OperadorNumerico
+    - siguiente
+    - previo
+    - opuesto
+    - paloDeCartaEspañolaDe40_
+    - dameCarta__
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><variables><variable type="" id="hxTNUX01+^3NEsN;E2(N">carta</variable><variable type="" id="k^.;$za,8n3cArerNGTQ">carta a controlar</variable><variable type="" id="[EDZ$8KX(nPM[2*dHgVx">parámetro 2</variable></variables><block type="Program" id="Dr)Yg5ub.,-,YMks`!8y" deletable="false" movable="false" editable="false" x="30" y="30"><mutation timestamp="1535123625519"></mutation><statement name="program"><block type="procedures_callnoreturnnoparams" id="1/HNGr~02I5exLLQstau"><mutation name="Dar vuelta las figuras"></mutation></block></statement></block><block type="procedures_defreturnsimple" id="7]mZkn:Fx_!Hd3|xRlMx" x="369" y="35"><mutation statements="false"></mutation><field name="NAME">la carta actual es una figura</field><value name="RETURN"><shadow type="ExpresionCompletar" id="y1f/zDL?+pfa4O(oIV2J"></shadow><block type="OperadorLogico" id="Ql{w]/#sC2)cih5X6/se"><field name="OPERATOR">||</field><value name="arg1"><shadow type="ExpresionCompletar" id="^]h}|{TaQZve}s(w-4QX"></shadow></value><value name="arg2"><block type="OperadorLogico" id="My36{N|Z$PiR9Xc;I?LF"><field name="OPERATOR">||</field><value name="arg1"><shadow type="ExpresionCompletar" id="lr#TX~5R_f3jP)3luD.a"></shadow></value><value name="arg2"><shadow type="ExpresionCompletar" id="m-/ZmM?XX-[B3DvHn!)W"></shadow></value></block></value></block></value></block><block type="procedures_defnoreturnnoparams" id="a+{+bEq|`9CJbK_nrpld" x="30" y="113"><field name="NAME">Dar vuelta las figuras</field><statement name="STACK"><block type="RepeticionSimple" id="7FbBm0ihxb3BaRGm%txq"><value name="count"><block type="math_number" id="1#s4(UK8CqdnBh1tK7SF"><field name="NUM">8</field></block></value><statement name="block"><block type="procedures_callnoreturnnoparams" id="|Qm!N%9`$Vx-Kbj6Qwh]"><mutation name="Procesar una carta"></mutation><next><block type="PasarASiguientePosición" id="u.RlmJa?aU$82bEQ9?Bf"></block></next></block></statement><next><block type="procedures_callnoreturnnoparams" id="|--rOH=y/[6S_m3FaN8!"><mutation name="Procesar una carta"></mutation></block></next></block></statement></block><block type="procedures_defreturnsimple" id="0G*IeL|YCV/*x3h/YWcd" x="369" y="254"><mutation statements="false"></mutation><field name="NAME">la carta actual es un rey</field><value name="RETURN"><shadow type="ExpresionCompletar" id="on%a3KmV_%Ay,dhg0[!W"></shadow></value></block><block type="procedures_defnoreturnnoparams" id="ToZV(%F6m*?Zv]GU12,~" x="29" y="288"><field name="NAME">Procesar una carta</field><statement name="STACK"><block type="DarVueltaLaCartaActual" id="(NJR7A}j~X:HV.B4ozy$"><next><block type="AlternativaSimple" id="zsu7wG`$b$YB!3++Yd!:"><value name="condicion"><block type="not" id="3y.PH?9rL/);RA#:1}z{"><value name="VALUE"><block type="procedures_callreturnsimple" id="PdcPGfDfS[4WyE|BNf7]"><mutation name="la carta actual es una figura"></mutation></block></value></block></value><statement name="block"><block type="DarVueltaLaCartaActual" id="8m:L9a|zIe%8UruEWPv_"></block></statement></block></next></block></statement></block><block type="procedures_defreturnsimple" id="?4!QoKk-`3CSH|%jX=76" x="372" y="436"><mutation statements="false"></mutation><field name="NAME">la carta actual es un caballo</field><value name="RETURN"><shadow type="ExpresionCompletar" id="kG,w[6C_Wuzd7JUnYRy/"></shadow></value></block><block type="procedures_defreturnsimple" id="I;PgZXG=+N=Yr:BI.jq^" x="371" y="598"><mutation statements="false"></mutation><field name="NAME">la carta actual es una sota</field><value name="RETURN"><shadow type="ExpresionCompletar" id=",;+i-Ay.]qCf0~,I(gOV"></shadow></value></block></xml>
+vestimenta:
+  nombre: Cartas, letras y números
+  activa: true
+  reglas:
+    - imagen: jr/vestimentas/effb923753df7be4.png
+      cuando:
+        azul: 0
+        negro: 0
+        rojo: 10
+        verde: 0
+    - imagen: jr/vestimentas/cebdcfb428c2102f.png
+      cuando:
+        azul: 0
+        negro: 0
+        rojo: 20
+        verde: 0
+    - imagen: jr/vestimentas/0864166f0ee75a3f.png
+      cuando:
+        azul: 1
+        negro: "*"
+        rojo: 1
+        verde: 0
+    - imagen: jr/vestimentas/8b56c13ef1d1976d.png
+      cuando:
+        azul: 1
+        negro: 0
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/97129010c1a525cb.png
+      cuando:
+        azul: 1
+        negro: 1
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/5b05abb69517508b.png
+      cuando:
+        azul: 1
+        negro: 2
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/9eb6d094513c6e88.png
+      cuando:
+        azul: 1
+        negro: 3
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/07cc869e1a080f1d.png
+      cuando:
+        azul: 1
+        negro: 4
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/5ee2e62b8f019868.png
+      cuando:
+        azul: 1
+        negro: 5
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/b1c89e284599ea09.png
+      cuando:
+        azul: 1
+        negro: 6
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/023ca9aebe083f7b.png
+      cuando:
+        azul: 1
+        negro: 7
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/fbb1010f6e1ce79e.png
+      cuando:
+        azul: 1
+        negro: 8
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/31e4dbc73489f903.png
+      cuando:
+        azul: 1
+        negro: 9
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/455fb24dc7ce0190.png
+      cuando:
+        azul: 2
+        negro: "*"
+        rojo: 1
+        verde: 0
+    - imagen: jr/vestimentas/f251a4d2e26ade99.png
+      cuando:
+        azul: 2
+        negro: 10
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/5b8bfa1689af3c25.png
+      cuando:
+        azul: 2
+        negro: 11
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/7edf73870e436882.png
+      cuando:
+        azul: 2
+        negro: 12
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/a12f2a022d7a8931.png
+      cuando:
+        azul: 2
+        negro: 13
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/63a28498236fa821.png
+      cuando:
+        azul: 2
+        negro: 14
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/2dcd828ce7650c8d.png
+      cuando:
+        azul: 2
+        negro: 15
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/b02b59d3cd93c625.png
+      cuando:
+        azul: 2
+        negro: 16
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/c0c33221e4b8e9e3.png
+      cuando:
+        azul: 2
+        negro: 17
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/6396f08be8fb15f0.png
+      cuando:
+        azul: 2
+        negro: 18
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/52ed3237c5d2d746.png
+      cuando:
+        azul: 2
+        negro: 19
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/79069e7d1d56741a.png
+      cuando:
+        azul: 2
+        negro: 20
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/aafa3e2edf3613b8.png
+      cuando:
+        azul: 2
+        negro: 21
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/18024a327d71cb05.png
+      cuando:
+        azul: 2
+        negro: 22
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/cdb23885da350edc.png
+      cuando:
+        azul: 2
+        negro: 23
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/4d9e09c8a07c2221.png
+      cuando:
+        azul: 2
+        negro: 24
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/cc8789a23a3483d9.png
+      cuando:
+        azul: 2
+        negro: 25
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/24389ff9f5012ff0.png
+      cuando:
+        azul: 2
+        negro: 26
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/823c7b416b1adb56.png
+      cuando:
+        azul: 2
+        negro: 27
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/43dfa977f4d8d4e3.png
+      cuando:
+        azul: 2
+        negro: 28
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/73ee96c2ea8709af.png
+      cuando:
+        azul: 2
+        negro: 29
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/38370c046a422f42.png
+      cuando:
+        azul: 2
+        negro: 30
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/86452e10e623e69d.png
+      cuando:
+        azul: 2
+        negro: 31
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/f63d30919818f0f5.png
+      cuando:
+        azul: 2
+        negro: 32
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/5c6a6d8af84894ec.png
+      cuando:
+        azul: 2
+        negro: 33
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/e3ad2e0a35cd4616.png
+      cuando:
+        azul: 2
+        negro: 34
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/84cc2ccc906600e7.png
+      cuando:
+        azul: 2
+        negro: 35
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/5b605f91d0122245.png
+      cuando:
+        azul: 2
+        negro: 36
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/7de37bd42ad44bd5.png
+      cuando:
+        azul: 2
+        negro: 37
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/5e4e2949a3a8ded7.png
+      cuando:
+        azul: 3
+        negro: "*"
+        rojo: 1
+        verde: 0
+    - imagen: jr/vestimentas/c3f0109dcf9ead19.png
+      cuando:
+        azul: 3
+        negro: 101
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/e24b4a2e8d9a097d.png
+      cuando:
+        azul: 3
+        negro: 102
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/a8466f58d67ba530.png
+      cuando:
+        azul: 3
+        negro: 103
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/0482b198419aa510.png
+      cuando:
+        azul: 3
+        negro: 104
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/46c1c4d9fc0350c1.png
+      cuando:
+        azul: 3
+        negro: 105
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/b5763de21b8d7414.png
+      cuando:
+        azul: 3
+        negro: 106
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/7285cc20bbce0688.png
+      cuando:
+        azul: 3
+        negro: 107
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/5f919db85cd01ae1.png
+      cuando:
+        azul: 3
+        negro: 110
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/0e1f8316c276a2a1.png
+      cuando:
+        azul: 3
+        negro: 111
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/e87bfd9d8cb71d88.png
+      cuando:
+        azul: 3
+        negro: 112
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/ad771e79370d74d6.png
+      cuando:
+        azul: 3
+        negro: 201
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/ef2fc55ee5392d7a.png
+      cuando:
+        azul: 3
+        negro: 202
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/235ab9b31e9035b9.png
+      cuando:
+        azul: 3
+        negro: 203
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/4da7748c0b80debd.png
+      cuando:
+        azul: 3
+        negro: 204
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/9a30766be2769115.png
+      cuando:
+        azul: 3
+        negro: 205
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/61a8a547fb6c7b39.png
+      cuando:
+        azul: 3
+        negro: 206
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/d836d186cbe9663f.png
+      cuando:
+        azul: 3
+        negro: 207
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/af58a355211e0fa3.png
+      cuando:
+        azul: 3
+        negro: 210
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/1ffd5ae4da796d9a.png
+      cuando:
+        azul: 3
+        negro: 211
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/52bcc34cded88e12.png
+      cuando:
+        azul: 3
+        negro: 212
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/55198d96ba775e03.png
+      cuando:
+        azul: 3
+        negro: 301
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/b82efaca081e9b52.png
+      cuando:
+        azul: 3
+        negro: 302
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/f5bb12b2be3dbb80.png
+      cuando:
+        azul: 3
+        negro: 303
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/0f6309b194adee71.png
+      cuando:
+        azul: 3
+        negro: 304
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/3bec631277911fdd.png
+      cuando:
+        azul: 3
+        negro: 305
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/54fb77b622c4278c.png
+      cuando:
+        azul: 3
+        negro: 306
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/2fba4141b709c28b.png
+      cuando:
+        azul: 3
+        negro: 307
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/c0747fefca1f8d40.png
+      cuando:
+        azul: 3
+        negro: 310
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/c4270388613b782a.png
+      cuando:
+        azul: 3
+        negro: 311
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/f9badd652f194ac4.png
+      cuando:
+        azul: 3
+        negro: 312
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/233cd33a3375111a.png
+      cuando:
+        azul: 3
+        negro: 401
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/b9cc6882289249c5.png
+      cuando:
+        azul: 3
+        negro: 402
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/345bb0a00fe2bed2.png
+      cuando:
+        azul: 3
+        negro: 403
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/854262d6e3db417c.png
+      cuando:
+        azul: 3
+        negro: 404
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/eecfaa989a069773.png
+      cuando:
+        azul: 3
+        negro: 405
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/ba99e0c4b7cf221b.png
+      cuando:
+        azul: 3
+        negro: 406
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/ebabfe606ea0a22e.png
+      cuando:
+        azul: 3
+        negro: 407
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/7a5017732cf175c8.png
+      cuando:
+        azul: 3
+        negro: 410
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/b690a22022c10837.png
+      cuando:
+        azul: 3
+        negro: 411
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/1a96a6c74adfb030.png
+      cuando:
+        azul: 3
+        negro: 412
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/9ad5335327b9606a.png
+      cuando:
+        azul: 3
+        negro: 101
+        rojo: 2
+        verde: 0
+    - imagen: jr/vestimentas/60dbeb1e8b752d88.png
+      cuando:
+        azul: 3
+        negro: 102
+        rojo: 2
+        verde: 0
+    - imagen: jr/vestimentas/0ad4b952a8540a0c.png
+      cuando:
+        azul: 3
+        negro: 103
+        rojo: 2
+        verde: 0
+    - imagen: jr/vestimentas/9d2a30fc20c33d2b.png
+      cuando:
+        azul: 3
+        negro: 104
+        rojo: 2
+        verde: 0
+    - imagen: jr/vestimentas/50a5bbf6dc0d06a4.png
+      cuando:
+        azul: 3
+        negro: 105
+        rojo: 2
+        verde: 0
+    - imagen: jr/vestimentas/047a48d6d59263fa.png
+      cuando:
+        azul: 3
+        negro: 106
+        rojo: 2
+        verde: 0
+    - imagen: jr/vestimentas/30abb6bc215d1c2d.png
+      cuando:
+        azul: 3
+        negro: 107
+        rojo: 2
+        verde: 0
+    - imagen: jr/vestimentas/70af936f9fb1ac63.png
+      cuando:
+        azul: 3
+        negro: 110
+        rojo: 2
+        verde: 0
+    - imagen: jr/vestimentas/b3356117343f9d63.png
+      cuando:
+        azul: 3
+        negro: 111
+        rojo: 2
+        verde: 0
+    - imagen: jr/vestimentas/f8ff73241c732545.png
+      cuando:
+        azul: 3
+        negro: 112
+        rojo: 2
+        verde: 0
+    - imagen: jr/vestimentas/bd3030a012dc97b6.png
+      cuando:
+        azul: 3
+        negro: 201
+        rojo: 2
+        verde: 0
+    - imagen: jr/vestimentas/dfc23c7bb9f28369.png
+      cuando:
+        azul: 3
+        negro: 202
+        rojo: 2
+        verde: 0
+    - imagen: jr/vestimentas/cd5d51e837f82296.png
+      cuando:
+        azul: 3
+        negro: 203
+        rojo: 2
+        verde: 0
+    - imagen: jr/vestimentas/60e109d526bfce5f.png
+      cuando:
+        azul: 3
+        negro: 204
+        rojo: 2
+        verde: 0
+    - imagen: jr/vestimentas/ef7df37890bd4ee9.png
+      cuando:
+        azul: 3
+        negro: 205
+        rojo: 2
+        verde: 0
+    - imagen: jr/vestimentas/ada3e75c98660cd7.png
+      cuando:
+        azul: 3
+        negro: 206
+        rojo: 2
+        verde: 0
+    - imagen: jr/vestimentas/f45f55906287d308.png
+      cuando:
+        azul: 3
+        negro: 207
+        rojo: 2
+        verde: 0
+    - imagen: jr/vestimentas/8eca944bae321166.png
+      cuando:
+        azul: 3
+        negro: 210
+        rojo: 2
+        verde: 0
+    - imagen: jr/vestimentas/a80b8462f48e13aa.png
+      cuando:
+        azul: 3
+        negro: 211
+        rojo: 2
+        verde: 0
+    - imagen: jr/vestimentas/ed37e1b4f9aa2f58.png
+      cuando:
+        azul: 3
+        negro: 212
+        rojo: 2
+        verde: 0
+    - imagen: jr/vestimentas/fd6ebf6e9876ee44.png
+      cuando:
+        azul: 3
+        negro: 301
+        rojo: 2
+        verde: 0
+    - imagen: jr/vestimentas/2142efc7d8d75f5f.png
+      cuando:
+        azul: 3
+        negro: 302
+        rojo: 2
+        verde: 0
+    - imagen: jr/vestimentas/4250c2c458a78588.png
+      cuando:
+        azul: 3
+        negro: 303
+        rojo: 2
+        verde: 0
+    - imagen: jr/vestimentas/480af908b718d5d3.png
+      cuando:
+        azul: 3
+        negro: 304
+        rojo: 2
+        verde: 0
+    - imagen: jr/vestimentas/94ce179cc18ea3b8.png
+      cuando:
+        azul: 3
+        negro: 305
+        rojo: 2
+        verde: 0
+    - imagen: jr/vestimentas/51eec33e6a787b0e.png
+      cuando:
+        azul: 3
+        negro: 306
+        rojo: 2
+        verde: 0
+    - imagen: jr/vestimentas/29e88145ade3fc12.png
+      cuando:
+        azul: 3
+        negro: 307
+        rojo: 2
+        verde: 0
+    - imagen: jr/vestimentas/e91e47bd0586a96d.png
+      cuando:
+        azul: 3
+        negro: 310
+        rojo: 2
+        verde: 0
+    - imagen: jr/vestimentas/28839cd0238dfad1.png
+      cuando:
+        azul: 3
+        negro: 311
+        rojo: 2
+        verde: 0
+    - imagen: jr/vestimentas/7e5fef470993bad3.png
+      cuando:
+        azul: 3
+        negro: 312
+        rojo: 2
+        verde: 0
+    - imagen: jr/vestimentas/80112c5ba69f5dc1.png
+      cuando:
+        azul: 3
+        negro: 401
+        rojo: 2
+        verde: 0
+    - imagen: jr/vestimentas/fb19d8f842d945a4.png
+      cuando:
+        azul: 3
+        negro: 402
+        rojo: 2
+        verde: 0
+    - imagen: jr/vestimentas/952091838a9bf1eb.png
+      cuando:
+        azul: 3
+        negro: 403
+        rojo: 2
+        verde: 0
+    - imagen: jr/vestimentas/d62c395b863daa91.png
+      cuando:
+        azul: 3
+        negro: 404
+        rojo: 2
+        verde: 0
+    - imagen: jr/vestimentas/632f38ab8f066000.png
+      cuando:
+        azul: 3
+        negro: 405
+        rojo: 2
+        verde: 0
+    - imagen: jr/vestimentas/292f9c2434e85c6f.png
+      cuando:
+        azul: 3
+        negro: 406
+        rojo: 2
+        verde: 0
+    - imagen: jr/vestimentas/a1aa8394bd154dec.png
+      cuando:
+        azul: 3
+        negro: 407
+        rojo: 2
+        verde: 0
+    - imagen: jr/vestimentas/9f0e96c9e29c6cd5.png
+      cuando:
+        azul: 3
+        negro: 410
+        rojo: 2
+        verde: 0
+    - imagen: jr/vestimentas/f976debe1fe454e4.png
+      cuando:
+        azul: 3
+        negro: 411
+        rojo: 2
+        verde: 0
+    - imagen: jr/vestimentas/3b940f390fd68adb.png
+      cuando:
+        azul: 3
+        negro: 412
+        rojo: 2
+        verde: 0
+    - imagen: jr/vestimentas/1fd07b787769474f.png
+      cuando:
+        azul: 10
+        negro: "*"
+        rojo: 1
+        verde: 0
+tests: []
+borrador: true

@@ -1,0 +1,6 @@
+slug: p11-siguientes
+titulo: Siguientes
+seccion: Recorriendo listas y construyendo otras
+fuente: Guía P11
+borrador: true
+enunciado: "BIBLIOTECA Escribir la función siguientesDe_, que dada una lista de elementos de algún tipo enumerativo primitivo (Color, Dirección, Número, Booleano) describe la lista donde cada elemento es el siguiente del dado.Ejemplo: siguientesDe_([Norte, Este, Este]) describe la lista [Este, Sur, Sur] y siguientesDe_([Rojo, Azul, Verde, Azul]) describe la lista [Verde, Negro, Azul, Negro]"

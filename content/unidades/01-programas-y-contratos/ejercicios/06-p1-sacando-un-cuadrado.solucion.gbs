@@ -1,0 +1,16 @@
+program
+  /*
+    PROPÓSITO: Sacar un cuadrado multicolor de lado 2 cuyo vértice inferior izquierdo es la celda actual.
+    PRECONDICIONES:
+      * Hay al menos una celda al Norte y una al Este de la celda actual.
+      * Cada celda del cuadrado tiene al menos una bolita de cada color.
+  */
+{
+  Sacar(Azul) Sacar(Negro) Sacar(Rojo) Sacar(Verde)
+  Mover(Este)
+  Sacar(Azul) Sacar(Negro) Sacar(Rojo) Sacar(Verde)
+  Mover(Norte)
+  Sacar(Azul) Sacar(Negro) Sacar(Rojo) Sacar(Verde)
+  Mover(Oeste)
+  Sacar(Azul) Sacar(Negro) Sacar(Rojo) Sacar(Verde)
+}

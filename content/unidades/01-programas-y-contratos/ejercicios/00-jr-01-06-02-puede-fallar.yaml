@@ -1,0 +1,42 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-1-6-2-puede-fallar
+titulo: Puede fallar
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 1.6.2
+modo: bloques
+enunciado: |
+  No siempre nuestros programas funcionan como esperamos. Ejecutá el siguiente programa y fijate qué ocurre.
+
+  > **Para pensar**
+  >
+  > Intentá contestar las siguientes preguntas y discutí
+  > tus respuestas con tus compañeros y el profesor:
+  > - ¿Qué dice el comentario sobre el programa?
+  > - ¿El programa funcionó correctamente?
+  > - ¿El programa está bien hecho?
+  > - ¿El programa hace lo que dice?
+  > - ¿Qué fue lo que pasó?
+
+  > Es una actividad de exploración: no tiene una solución para comparar.
+contratos: ninguno
+limite_pasos: 500000
+tablero:
+  ancho: 1
+  alto: 1
+  cabezal:
+    - 0
+    - 0
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - Sacar
+    - Mover
+    - EXPRESIONES
+    - Color
+    - Direccion
+  inicial: |-
+    <xml xmlns="http://www.w3.org/1999/xhtml"><variables></variables><block type="Program" id=")nm]i7P{#~=L8f*A4w;$" deletable="false" x="30" y="30"><mutation timestamp="1645891844457"></mutation><statement name="program"><block type="Mover" id="kU#:fs3J-,)TGL?)/fUH"><comment pinned="false" h="114" w="344">Mi programa pone una bolita de color Azul en la celda inmediatamente al Norte (la lindante al Norte), dejando el cabezal en la celda de donde arrancó (la celda actual).
+    Nótese que para que el programa funcione bien, el cabezal debe tener una celda al Norte de donde está ubicado, de lo contrario no podremos movernos y el programa no funcionará.</comment><value name="DIRECCION"><block type="DireccionSelector" id="2+W]eUq`Tb=UGmBzfiFc"><field name="DireccionDropdown">Norte</field></block></value><next><block type="Poner" id="33),}z$iRF_sHmp=(byf"><value name="COLOR"><block type="ColorSelector" id="$ah]fZj2~jGJ[jg$W-J~"><field name="ColorDropdown">Azul</field></block></value><next><block type="Mover" id="0$j8l$|aYc)S%*1[Pcu_"><value name="DIRECCION"><block type="DireccionSelector" id="WBgHQ}q-kJZcO-!:u.9+"><field name="DireccionDropdown">Sur</field></block></value></block></next></block></next></block></statement></block></xml>
+tests: []
+borrador: true

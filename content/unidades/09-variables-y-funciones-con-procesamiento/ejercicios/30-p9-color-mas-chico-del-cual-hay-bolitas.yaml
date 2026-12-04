@@ -1,0 +1,11 @@
+slug: p9-color-mas-chico-del-cual-hay-bolitas
+titulo: Color más chico del cual hay bolitas
+seccion: Recorridos de mínimo / máximo
+fuente: Guía P9
+borrador: true
+enunciado: |-
+  Escribir la función colorMásChicoDelCualHayBolitas que describe el color más chico para el cual haya bolitas en la celda actual. Por ej. si en la celda hay bolitas Negras, Rojas y Verdes, el color más chico del cual hay bolitas es Negro. Si solo hay bolitas de color Rojo y Verde, el más chico es Rojo.
+
+  a. ¿Qué pasa si no hay bolitas en la celda actual?
+
+  b. ¿Qué clase de recorrido se está aplicando?

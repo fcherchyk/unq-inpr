@@ -1,0 +1,6 @@
+slug: p9-mi-caminante-se-mueve
+titulo: Mi caminante se mueve
+seccion: Alternativa condicional en expresiones
+fuente: Guía P9
+borrador: true
+enunciado: La primitiva del ejercicio “14. El Caminante” de la Práctica 8, direcciónDelCódigo_(código), puede implementarse con alternativa condicional de expresiones. Se pide que la implemente, y que pruebe ahora su código del caminante para verificar su correcto funcionamiento.

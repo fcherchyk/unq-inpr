@@ -1,0 +1,9 @@
+slug: p11-ni-grande-ni-chico
+titulo: Ni grande, ni chico
+seccion: Buscando en listas
+fuente: Guía P11
+borrador: true
+enunciado: |-
+  Escribir la función hayAlgunoDe_Entre_Y_, que dada una lista de números y dos números que describen la cota mínima y máxima respectivamente, indica si algún elemento de la lista dada está entre la cota dada, inclusive.
+
+  Ejemplo: hayAlgunoDe_Entre_Y_([1, 4, 8], 3, 5) describe verdadero, ya que 4 está entre 3 y 5.

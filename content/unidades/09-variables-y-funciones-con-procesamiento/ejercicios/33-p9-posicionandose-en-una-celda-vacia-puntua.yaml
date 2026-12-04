@@ -1,0 +1,6 @@
+slug: p9-posicionandose-en-una-celda-vacia-puntua
+titulo: Posicionandose en una celda vacía puntual
+seccion: Ejercicios integradores
+fuente: Guía P9
+borrador: true
+enunciado: Escribir un procedimiento IrAVacíaNúmero_(númeroDeVacía) que posicione el cabezal en la celda vacía número númeroDeVacía que se encuentra en un recorrido del tablero por celdas en las direcciones Este y Norte. Si no hay suficientes celdas vacías, deja el cabezal en la esquina NorEste.Por ejemplo, IrAVacíaNúmero_(1) posiciona el cabezal en la primer celda vacía, IrAVacíaNúmero_(2) posiciona el cabezal en la segunda celda vacía, etc. Organizar la solución como un recorrido de búsqueda por celdas que utilice una variable celdasVacíasYaVistas, cuyo propósito sea denotar la cantidad de celdas vacías que ya se recorrieron.

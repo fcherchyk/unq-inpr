@@ -1,0 +1,28 @@
+program { BuscarLasLlaves() }
+
+function encontréLasLlaves() { return (hayBolitas(Rojo)) }
+
+procedure BuscarLasLlaves() {
+  IrAlPrimerCajónYAbrirlo()
+  while (not (encontréLasLlaves())) 
+    { PasarAlSiguienteCajónYAbrirlo() }
+}
+
+procedure PasarAlSiguienteCajónYAbrirlo() {
+  if (puedeMover(Este)) 
+       { Mover(Este) } 
+  else {
+         IrAlBorde(Oeste)
+         Mover(Norte)
+       }
+  AbrirElCajón()
+}
+
+procedure IrAlPrimerCajónYAbrirlo() {
+  IrAlBorde(Sur)
+  IrAlBorde(Oeste)
+  AbrirElCajón()
+}
+
+procedure AbrirElCajón() { Sacar(Negro) }
+

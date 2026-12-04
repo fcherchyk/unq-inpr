@@ -1,0 +1,54 @@
+{
+  "unidad": "P3",
+  "titulo": "Repeticiones Simples",
+  "secciones": [
+    {
+      "titulo": "REPETICIÓN SIMPLE BÁSICA",
+      "ejercicios": [
+        {
+          "titulo": "Moviendo tres veces al Norte",
+          "imagenes": [],
+          "enunciado": "Escribir un procedimiento Mover3VecesAlNorte() que mueva el cabezal tres posiciones al Norte de la actual.",
+          "en_papel": false
+        },
+        {
+          "titulo": "Moviendo tres veces al Este",
+          "imagenes": [],
+          "enunciado": "Escribir un procedimiento Mover3VecesAlEste() que mueva el cabezal tres posiciones al Este de la actual.\n\na. ¿Qué similitudes encuentra entre este procedimiento y el anterior?\n\nb. ¿Qué cambiaría si quisiera hacer un procedimiento que mueva tres veces al Oeste, o tres al Sur?",
+          "en_papel": false
+        },
+        {
+          "titulo": "Y Ahora para algo completamente distinto",
+          "imagenes": [],
+          "enunciado": "Escribir un procedimiento Poner6DeColorNegro() que ponga 6 bolitas de color Negro en la celda actual.",
+          "en_papel": false
+        },
+        {
+          "titulo": "Y 6 Verdes",
+          "imagenes": [],
+          "enunciado": "Escribir un procedimiento Poner6DeColorVerde() que ponga 6 bolitas de color Verde  en la celda actual.",
+          "en_papel": false
+        }
+      ]
+    },
+    {
+      "titulo": "REPETICIÓN SIMPLE EN SUBTAREAS",
+      "ejercicios": [
+        {
+          "titulo": "Dibujando un rectángulo con repeticiones",
+          "imagenes": [
+            "image4.png"
+          ],
+          "enunciado": "Escribir un procedimiento DibujarRectánguloRojoYNegroDe5x3() que dibuje un rectángulo sólido de 5 celdas de largo por 3 de alto, similar al realizado en “P2. 2. Por Arriba”, pero esta vez, utilice repetición para solucionar el problema.\n\n![](media/P3/image4.png)\n\nEl rectángulo es sólido. Es decir, la transformación esperada es similar a la que se muestra en la imagen\n\n.",
+          "en_papel": false
+        },
+        {
+          "titulo": "Pintando el tablero",
+          "imagenes": [],
+          "enunciado": "Escribir un procedimiento PintarElTableroDeAzul() que, asumiendo que el tablero tiene 10 celdas de largo y 7 celdas de alto, pinte absolutamente todo el tablero con bolitas azules, dejando exactamente una bolita azul en cada celda. No es relevante la posición final del cabezal.\n\na. ¿Cuál es la precondición del procedimiento?\n\nb. ¿Se le ocurre otra estrategia para resolver el problema?\n\nImportante: Recuerde que la estrategia de solución debe quedar clara a partir de la lectura del código. Use subtareas con nombres apropiados para dicho objetivo.",
+          "en_papel": false
+        }
+      ]
+    }
+  ]
+}

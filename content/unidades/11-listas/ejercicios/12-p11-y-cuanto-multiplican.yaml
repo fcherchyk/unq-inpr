@@ -1,0 +1,6 @@
+slug: p11-y-cuanto-multiplican
+titulo: ¿Y cuánto multiplican?
+seccion: Recorriendo listas y acumulando
+fuente: Guía P11
+borrador: true
+enunciado: "BIBLIOTECA Escribir la función productoriaDe_, que dada una lista de números, describa el producto de todos los elementos de la misma. Ejemplo: productoriaDe_([1,5,7,9]) describe el número 315, porque 1*5*7*9 es igual a 315."

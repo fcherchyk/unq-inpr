@@ -1,0 +1,57 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-1-3-3-una-vibora-mas-inquieta
+titulo: Una víbora más inquieta
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 1.3.3
+modo: bloques
+enunciado: |
+  Tenés que hacer algo muy parecido a lo que hiciste en los proyectos anteriores: dibujar una víbora de bolitas. 
+  Pero esta vez la víbora es más inquieta, y debe ser como la que se muestra en la figura:
+
+  ![Tablero final a obtener](/media/jr/jr-1-3-3-una-vibora-mas-inquieta/imagen-1.png)
+
+  > **La clave está en la Rosa de los Vientos**
+  >
+  > El comando `Mover` precisa una dirección. En Gobstones, las direcciones son `Norte`, `Este`, `Sur` y `Oeste`. 
+  > Cuando tengas dudas, chequeá la rosa de los vientos que se encuentra arriba a la derecha. 
+  > Ah! Un dato interesante: si leés las direcciones desde la N y hacia la izquierda se forma _No sé_. 
+
+  ![Rosa de los vientos](/media/jr/jr-1-3-3-una-vibora-mas-inquieta/imagen-2.png)
+contratos: ninguno
+limite_pasos: 500000
+tablero: &a1
+  ancho: 4
+  alto: 4
+  cabezal:
+    - 0
+    - 0
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - Mover
+    - EXPRESIONES
+    - Color
+    - Direccion
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><variables></variables><block type="Program" id="xNzh1;YBQXN0{YVlEc#S" deletable="false" movable="false" editable="false" x="30" y="30"><mutation timestamp="1533475499733"></mutation><statement name="program"><shadow type="ComandoCompletar" id="L8;*T4E})QJY_*3f}Y_3"></shadow></statement></block></xml>
+tests:
+  - nombre: Tablero del proyecto
+    inicial: *a1
+    esperado:
+      celdas:
+        0,0:
+          verde: 1
+        1,0:
+          verde: 1
+        1,1:
+          verde: 1
+        3,1:
+          verde: 1
+        1,2:
+          verde: 1
+        2,2:
+          verde: 1
+        3,2:
+          verde: 1
+      cabezal: ignorar
+borrador: false

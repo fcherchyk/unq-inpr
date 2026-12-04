@@ -1,0 +1,9 @@
+slug: p9-contando-celdas-hacia-un-lado
+titulo: Contando celdas hacia un lado
+seccion: Variables y acumulaciones
+fuente: Guía P9
+borrador: true
+enunciado: |-
+  BIBLIOTECA Escribir la función distanciaAlBorde_, que describe la cantidad de celdas que hay entre la celda actual y el borde indicado.
+
+  Observación: si la celda actual se encuentra en el borde, la distancia es 0.

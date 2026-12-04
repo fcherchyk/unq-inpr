@@ -1,0 +1,461 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-11-2-soporte-tecnico
+titulo: Soporte Técnico
+seccion: Práctica integradora (bloques)
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 12.2
+modo: bloques
+enunciado: |
+  Una Empresa encargada del Soporte técnico en un edificio necesita hacer un programa 
+  para limpiar todas las máquinas infectadas de diferentes virus informáticos. 
+  En este caso se brinda la representación de los elementos ya definidos y el trabajo 
+  es completar los procedimientos para que todo funcione.
+
+  La representación es la siguiente:
+   * El hall del edificio se representa en la celda de la esquina SurOeste, con tantas bolitas Azules como la cantidad de pisos del edificio. Es decir, si el edificio tiene 5 pisos habrá 5 bolitas azules, si el edificio tiene 9 pisos habrá 9 bolitas azules.
+   * El hall de cada piso se repesenta en la celda del borde Oeste del piso en cuestión, con tantas bolitas Negras como la cantidad de máquinas del piso. Es decir, por ejemplo si el piso tiene 4 máquinas, entonces habrá 4 bolitas Negras.
+   * Los  virus se representan con diferente cantidad de bolitas Rojas. Hay virus que se representan con 1 bolita Roja, otros 2 bolitas rojas, otros 3, 4, 5, y hasta 6 bolitas rojas.
+   * Una indicación de que la máquina de la celda actual no tiene virus (indicación de OK) se representa con una bolita Verde.
+
+  Completar todos los procedimientos y probar que funcione para todos los edificios ya armados en los tableros propuestos.
+
+  > **Autora**
+  >
+  > Esta actividad fue diseñada por la profesora Valeria De Cristófolo.
+
+  > Es una actividad de exploración: no tiene una solución para comparar.
+contratos: ninguno
+limite_pasos: 500000
+tablero:
+  ancho: 7
+  alto: 8
+  cabezal:
+    - 0
+    - 0
+  celdas:
+    0,0:
+      azul: 5
+    0,1:
+      negro: 3
+    1,1:
+      rojo: 1
+    2,1:
+      rojo: 2
+    3,1:
+      rojo: 3
+    0,2:
+      negro: 5
+    1,2:
+      rojo: 1
+    2,2:
+      rojo: 1
+    3,2:
+      rojo: 1
+    4,2:
+      rojo: 4
+    5,2:
+      rojo: 4
+    0,3:
+      negro: 5
+    1,3:
+      rojo: 6
+    2,3:
+      rojo: 5
+    3,3:
+      rojo: 6
+    4,3:
+      rojo: 5
+    5,3:
+      rojo: 3
+    0,4:
+      negro: 3
+    1,4:
+      rojo: 3
+    2,4:
+      rojo: 2
+    3,4:
+      rojo: 1
+    0,5:
+      negro: 1
+    1,5:
+      rojo: 1
+tableros:
+  - ancho: 5
+    alto: 5
+    cabezal:
+      - 0
+      - 0
+    celdas:
+      0,0:
+        azul: 4
+      0,1:
+        negro: 3
+      1,1:
+        rojo: 1
+      2,1:
+        rojo: 1
+      3,1:
+        rojo: 1
+      0,2:
+        negro: 2
+      1,2:
+        rojo: 1
+      2,2:
+        rojo: 3
+      0,3:
+        negro: 1
+      1,3:
+        rojo: 5
+      0,4:
+        negro: 4
+      1,4:
+        rojo: 5
+      2,4:
+        rojo: 5
+      3,4:
+        rojo: 1
+      4,4:
+        rojo: 2
+  - ancho: 8
+    alto: 8
+    cabezal:
+      - 0
+      - 0
+    celdas:
+      0,0:
+        azul: 4
+      0,1:
+        negro: 2
+      1,1:
+        rojo: 3
+      2,1:
+        rojo: 1
+      0,2:
+        negro: 6
+      1,2:
+        rojo: 1
+      2,2:
+        rojo: 2
+      3,2:
+        rojo: 3
+      4,2:
+        rojo: 4
+      5,2:
+        rojo: 5
+      6,2:
+        rojo: 6
+      0,3:
+        negro: 3
+      1,3:
+        rojo: 2
+      2,3:
+        rojo: 1
+      3,3:
+        rojo: 1
+      0,4:
+        negro: 5
+      1,4:
+        rojo: 6
+      2,4:
+        rojo: 2
+      3,4:
+        rojo: 5
+      4,4:
+        rojo: 1
+      5,4:
+        rojo: 2
+  - ancho: 8
+    alto: 8
+    cabezal:
+      - 0
+      - 0
+    celdas:
+      0,0:
+        azul: 3
+      0,1:
+        negro: 2
+      1,1:
+        rojo: 4
+      2,1:
+        rojo: 3
+      0,2:
+        negro: 4
+      1,2:
+        rojo: 1
+      2,2:
+        rojo: 4
+      3,2:
+        rojo: 1
+      4,2:
+        rojo: 2
+      0,3:
+        negro: 3
+      1,3:
+        rojo: 2
+      2,3:
+        rojo: 6
+      3,3:
+        rojo: 6
+  - ancho: 10
+    alto: 10
+    cabezal:
+      - 0
+      - 0
+    celdas:
+      0,0:
+        azul: 9
+      0,1:
+        negro: 1
+      1,1:
+        rojo: 1
+      0,2:
+        negro: 2
+      1,2:
+        rojo: 2
+      2,2:
+        rojo: 3
+      0,3:
+        negro: 3
+      1,3:
+        rojo: 4
+      2,3:
+        rojo: 6
+      3,3:
+        rojo: 5
+      0,4:
+        negro: 2
+      1,4:
+        rojo: 2
+      2,4:
+        rojo: 1
+      0,5:
+        negro: 2
+      1,5:
+        rojo: 3
+      2,5:
+        rojo: 6
+      0,6:
+        negro: 2
+      1,6:
+        rojo: 4
+      2,6:
+        rojo: 4
+      0,7:
+        negro: 4
+      1,7:
+        rojo: 1
+      2,7:
+        rojo: 5
+      3,7:
+        rojo: 4
+      4,7:
+        rojo: 2
+      0,8:
+        negro: 1
+      1,8:
+        rojo: 6
+      0,9:
+        negro: 1
+      1,9:
+        rojo: 3
+bloques:
+  visibles:
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - Procedimientos primitivos
+    - Mis procedimientos
+    - RepeticionSimple
+    - EXPRESIONES
+    - Color
+    - Direccion
+    - Numero
+    - DEFINICIONES
+    - procedures_defnoreturnnoparams
+    - procedures_defnoreturn
+  deshabilitados:
+    - IrAlBorde
+  inicial: |-
+    <xml xmlns="http://www.w3.org/1999/xhtml"><variables><variable type="" id="pw]B0]dYuws_c2=DY3QU">color a sacar</variable></variables><block type="Program" id="9~bLX:VImX!XEguTJa?9" deletable="false" x="46" y="54"><mutation timestamp="1554402555750"></mutation></block><block type="procedures_defnoreturnnoparams" id="Vq[}0/fRT%jE[-v+52Y$" x="39" y="175"><field name="NAME">Reparar edificio</field><comment pinned="false" h="124" w="424">PROPÓSITO:
+      * reparar todas las máquinas del edificio.
+        El cabezal queda en el Hall del último piso
+        del edificio (el hall más al Norte)
+    PRECONDICIONES:
+      * el cabezal debe estar en la hall del edificio</comment><statement name="STACK"><shadow type="ComandoCompletar" id="?[KTY6*r/n[#^(2.Us!x"></shadow></statement></block><block type="procedures_defnoreturnnoparams" id="VFIr$R}]kPvocs^MNa3z" x="382" y="176"><field name="NAME">Indicar OK</field><comment pinned="false" h="114" w="438">PROPÓSITO:
+      * indicar que la máquina de la celda actual no
+        tiene virus poniendo la indicación de OK
+    PRECONDICIONES:
+      * la máquina de la celda actual no tiene virus ni
+        indicación de OK</comment><statement name="STACK"><shadow type="ComandoCompletar" id="^[3~;#hWx2r4aEkQ8O7]"></shadow></statement></block><block type="procedures_defnoreturnnoparams" id="D)M,J5G$T7Z81jE(S+Im" x="42" y="290"><field name="NAME">Reparar piso</field><comment pinned="false" h="102" w="450">PROPÓSITO:
+      * reparar todas las máquinas del piso actual
+       (sacando todos los Virus de las máquinas del piso)
+    PRECONDICIONES:
+      * la celda actual es el Hall del piso</comment><statement name="STACK"><shadow type="ComandoCompletar" id="35~dQ_u6hYdf[iH$b6qM"></shadow></statement></block><block type="procedures_defnoreturn" id="^2W0/lqk0WKAe)ZMOMC[" x="387" y="360"><mutation><arg name="color a sacar"></arg></mutation><field name="NAME">Sacar todas _</field><field name="ARG0">color a sacar</field><comment pinned="false" h="148" w="430">PROPÓSITO:
+      * sacar de la celda actual todas las bolitas
+        del color dado
+    PRECONDICIONES:
+      * ninguna (es una operación total)
+    PARÁMETROS:
+      * colorASacar es un color, que indica el color
+                    de las bolitas que se deben sacar</comment><statement name="STACK"><shadow type="ComandoCompletar" id="2J8PIjtCtxc:JML)mzHw"></shadow></statement></block><block type="procedures_defnoreturnnoparams" id="4cQ$*Z3x[z5prabO%QYf" x="42" y="400"><field name="NAME">Reparar máquina</field><comment pinned="false" h="114" w="418">PROPÓSITO:
+      * eliminar los virus de la celda actual y dejar
+        la marca de OK
+    PRECONDICIONES:
+      * en la celda actual hay una máquina con virus
+        y sin marcas de OK</comment><statement name="STACK"><shadow type="ComandoCompletar" id="0|uZ1!bvT:s|jR*`kh|/"></shadow></statement></block></xml>
+vestimenta:
+  nombre: Soporte Técnico
+  activa: true
+  reglas:
+    - imagen: jr/vestimentas/495bc7d5d920c89e.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/ef4c2e6b443a3171.png
+      cuando:
+        negro: 2
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/e5ce315ad27605e9.png
+      cuando:
+        negro: 3
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/6cb266b34bc4ba47.png
+      cuando:
+        negro: 4
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/585348227e15e241.png
+      cuando:
+        negro: 5
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/47d984aa70cc1268.png
+      cuando:
+        negro: 6
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/f6592f57284abd59.png
+      cuando:
+        negro: 7
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/94f2f16730c92d01.png
+      cuando:
+        negro: 8
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/88f107aaab449e2c.png
+      cuando:
+        negro: 9
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/5c402ab42b29a053.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/0bcd8003dba47933.png
+      cuando:
+        negro: 0
+        azul: 2
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/f940752f46ff8a8a.png
+      cuando:
+        negro: 0
+        azul: 3
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/490ee1c2d4c19617.png
+      cuando:
+        negro: 0
+        azul: 4
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/63b3df9350492ab5.png
+      cuando:
+        negro: 0
+        azul: 5
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/0dee3a1dd6fdb313.png
+      cuando:
+        negro: 0
+        azul: 6
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/9b8f0ad1180740e5.png
+      cuando:
+        negro: 0
+        azul: 7
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/dd6794133bfa9235.png
+      cuando:
+        negro: 0
+        azul: 8
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/a238217ca0cca8c9.png
+      cuando:
+        negro: 0
+        azul: 9
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/8866dfcb649b18b6.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 1
+    - imagen: jr/vestimentas/62fdba0c953fa5a4.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 2
+    - imagen: jr/vestimentas/a892bcfcd04412fa.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 3
+    - imagen: jr/vestimentas/d129227712b63bc9.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 4
+    - imagen: jr/vestimentas/30500cfee40f4734.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 5
+    - imagen: jr/vestimentas/bd0cc89b2026f0a2.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 6
+    - imagen: jr/vestimentas/7babfd0a5529237c.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 1
+        rojo: 0
+tests: []
+borrador: true

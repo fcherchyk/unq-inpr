@@ -1,0 +1,13 @@
+slug: p5-la-banda-ahora-es-para-todos
+titulo: La banda ahora es para todos
+seccion: Las expresiones se mezclan en el código
+fuente: Guía P5
+borrador: true
+enunciado: |-
+  Los hinchas de otros clubes se quejaron de que la banda que hicimos solo vale para River, y quieren poder hacer otras bandas. Escribir entonces DibujarBandaDeAlto_YAncho_DeColor_(alto, ancho, color) que dibuja una banda diagonal con los parámetros dados.
+
+  ![](media/P5/image17.png)![](media/P5/image16.png)
+
+  La imágen de la izquierda muestra el resultado de ejecutar el procedimiento como DibujarBandaDeAlto_YAncho_DeColor_(3, 5, Negro), mientras que el tablero de la derecha muestra el resultado de ejecutarlo como DibujarBandaDeAlto_YAncho_DeColor_(4, 6, Rojo), siempre partiendo de tableros vacíos con el cabezal en el origen.
+
+  Importante: Nuevamente, debe seguir funcionando el código para casos de borde.

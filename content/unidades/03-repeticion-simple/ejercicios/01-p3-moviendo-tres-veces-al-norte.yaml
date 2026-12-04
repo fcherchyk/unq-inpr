@@ -1,0 +1,46 @@
+slug: p3-moviendo-tres-veces-al-norte
+titulo: Moviendo tres veces al Norte
+seccion: Repetición simple básica
+fuente: Guía P3
+enunciado: Escribir un procedimiento Mover3VecesAlNorte() que mueva el cabezal tres posiciones al Norte de la actual.
+contratos: completo
+ejecutar: Mover3VecesAlNorte()
+estructura:
+  - define_procedimiento: Mover3VecesAlNorte
+  - usa: repeticion
+tablero:
+  ancho: 3
+  alto: 5
+  cabezal:
+    - 1
+    - 0
+tests:
+  - nombre: Columna de 4
+    inicial:
+      ancho: 1
+      alto: 4
+    esperado:
+      cabezal:
+        - 0
+        - 3
+      celdas: {}
+  - nombre: Desde (2,1)
+    inicial:
+      ancho: 5
+      alto: 5
+      cabezal:
+        - 2
+        - 1
+    esperado:
+      cabezal:
+        - 2
+        - 4
+  - nombre: "Sin lugar: BOOM"
+    inicial:
+      ancho: 2
+      alto: 3
+    esperado:
+      boom: true
+hints:
+  - repeat (3) { ... } repite tres veces lo que está entre llaves.
+  - "Adentro del repeat va un solo comando: Mover(Norte)."

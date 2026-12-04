@@ -1,0 +1,144 @@
+slug: variables-y-funciones-con-procesamiento
+numero: 9
+titulo: Variables y funciones con procesamiento
+guia: P9
+resumen: Recordar valores con variables, contar y acumular, y escribir funciones que recorren el tablero.
+herramientas: [ variables, funciones-con-procesamiento ]
+videos:
+  - youtube: qifoeYBOopk
+    titulo: 9.A. Variables
+    duracion: "15:22"
+    capitulos:
+      - { t: "00:37", titulo: Recordar información }
+      - { t: "01:37", titulo: Variables en Gobstones JR }
+      - { t: "03:16", titulo: Variables en texto }
+      - { t: "04:26", titulo: ¿Variable o parámetro? }
+      - { t: "05:26", titulo: Nombre }
+      - { t: "06:05", titulo: Alcance }
+      - { t: "08:21", titulo: Variables innecesarias }
+      - { t: "09:33", titulo: Contador y recorrido de acumulación }
+    diapositivas:
+      - titulo: Variables
+        puntos:
+          - "nombre := expresión recuerda un valor para usarlo después; se puede reasignar, pero siempre con el mismo tipo."
+          - "A diferencia de un parámetro, la variable la asigna el propio procedimiento o función."
+          - "No usar variables innecesarias: si el valor se usa una vez, alcanza con la expresión."
+      - titulo: Contadores y acumuladores
+        puntos:
+          - "Recorrido de acumulación: iniciar el contador en 0 y sumar al procesar cada elemento."
+        codigo: |
+          cantidad := 0
+          while (puedeMover(Este)) {
+            if (hayBolitas(Rojo)) { cantidad := cantidad + 1 }
+            Mover(Este)
+          }
+  - youtube: VFoLNk5BiyI
+    titulo: 9.B. Funciones con procesamiento
+    duracion: "10:42"
+    capitulos:
+      - { t: "00:20", titulo: Funciones con procesamiento }
+      - { t: "01:54", titulo: En Gobstones JR }
+      - { t: "02:23", titulo: En texto }
+      - { t: "04:02", titulo: "Analogía: el espíritu del cabezal" }
+      - { t: "05:24", titulo: Consideraciones }
+      - { t: "08:18", titulo: Resumen de recorridos }
+    diapositivas:
+      - titulo: El espíritu del cabezal
+        puntos:
+          - "Una función puede ejecutar comandos antes del return para calcular su resultado."
+          - "Esos comandos actúan sobre una copia del tablero: al terminar, el tablero real queda igual."
+          - "Así una función puede mover el cabezal para contar o buscar sin efectos visibles."
+        codigo: |
+          function nroBolitasAlEste(color)
+            /*
+              PROPÓSITO: Describe cuántas bolitas de color hay en la celda al Este.
+              PRECONDICIONES: Hay una celda al Este.
+              PARÁMETROS:
+                * color: Color
+              TIPO: Número
+            */
+          {
+            Mover(Este)
+            return (nroBolitas(color))
+          }
+actividades_papel:
+  - titulo: Piedra, Papel o Tijeras
+    enunciado: |-
+      Escribir jugadaGanadoraDePiedraPapelOTijerasEntre_Y_, que dadas dos jugadas, describe la jugada ganadora entre ambas. Para olvidarnos de cómo está codificada la jugada, tenemos las funciones piedra(), papel() y tijeras(), que representan a cada una de las jugadas. Suponer que existe el tipo JugadaPPT y que las funciones mencionadas describen un dato de ese tipo. En piedra papel o tijeras, el jugador puede elegir una de tres opciones, y cada opción pierde contra alguna otra y le gana a alguna otra.
+
+      Jugada
+
+      Pierde contra
+
+      Gana contra
+
+      piedra()
+
+      papel()
+
+      tijeras()
+
+      papel()
+
+      tijeras()
+
+      piedra()
+
+      tijeras()
+
+      piedra()
+
+      papel()
+  - titulo: Piedra, Papel o Tijeras... Lagarto, Spock
+    enunciado: |-
+      La popular variante del juego piedra, papel o tijeras, lagarto, spock, popularizada por Sheldon Cooper, es un juego en esencia idéntico al clásico, pero con mayor número de resultados posibles. El jugador puede elegir entre 5 posibles jugadas, y cada una pierde y/o gana ante dos jugadas, según se muestra en la siguiente tabla:
+
+      Jugada
+
+      Pierde contra
+
+      Gana contra
+
+      piedra()
+
+      papel(), spock()
+
+      tijeras(), lagarto()
+
+      papel()
+
+      tijeras(), lagarto()
+
+      piedra(), spock()
+
+      tijeras()
+
+      piedra(), spock()
+
+      papel(), lagarto()
+
+      lagarto()
+
+      tijeras(), piedra()
+
+      spock(), papel()
+
+      spock()
+
+      papel(), lagarto()
+
+      tijeras(), piedra()
+
+      Escribir jugadaGanadoraDePiedraPapelOTijerasLagartoSpockEntre_Y_, que dadas dos jugadas, describe la jugada ganadora entre ambas. Para olvidarnos de cómo está codificada la jugada, tenemos las funciones piedra(), papel(), tijeras(), lagarto() y spock() que representan a cada una de las jugadas.
+  - titulo: Y volvemos a mirar el tablero
+    enunciado: |-
+      Dado que en el tablero está representada una carretera, y en cada celda puede haber hasta un auto, se pide que realice la función cantidadDeAutosEnLaCarretera. Para realizar esto se puede hacer uso de la siguiente función:
+
+      ```gobstones
+      function hayUnAuto()
+        /*
+          PROPÓSITO: Indica si hay un auto en la celda actual.
+          TIPO: Booleano.
+          PRECONDICIONES: Ninguna.
+        */
+      ```

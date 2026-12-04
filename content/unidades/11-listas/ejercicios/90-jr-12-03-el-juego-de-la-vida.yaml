@@ -1,0 +1,222 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-11-3-el-juego-de-la-vida
+titulo: El juego de la vida
+seccion: Práctica integradora (bloques)
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 12.3
+modo: bloques
+enunciado: |
+  El Juego de la Vida consiste en simular la evolución de ciertas células que habitan el universo y que interactúan entre sí 
+  a lo largo del tiempo. 
+  Una célula puede estar viva o muerta. Como producto de esta interacción algunas células mueren y otras nuevas nacen. 
+  La interacción se produce entre célula vivas que son vecinas (la noción de vecindad se define en la representación). 
+  La interacción entre células vivas sigue las siguientes pautas de evolución:
+    * Toda célula viva con menos de dos vecinas vivas muere (escasez de población).
+    * Toda célula viva con más de tres vecinas vivas muere (sobrepoblación).
+    * Toda célula viva con exactamente dos o tres vecinas vivas pasa a la siguiente generación. 
+    * Toda célula muerta con exactamente tres vecinas vivas se convierte en una célula viva (reproducción).
+    
+  Estas pautas de juego se aplican simultáneamente sobre todas las células del universo. 
+  Cada una de estas aplicaciones simultáneas de las pautas de juego se conoce como un _tick_. 
+  Cada _tick_ produce un nuevo universo.
+
+  El Juego de la Vida se puede modelar en Gobstones de la siguiente manera. 
+  Cada célula del juego puede representarse con una celda del tablero. 
+  La misma tiene una bolita verde si la célula que representa está viva y ninguna bolita verde si está muerta. 
+  Una célula es vecina de otra si sus correspondientes celdas son lindantes al N, NE, E, SE, S, SO, O u NO. 
+  Las siguientes imágenes muestran un universo antes, en medio y después de un tick.
+
+  ![Tablero antes de un tick](/media/jr/jr-11-3-el-juego-de-la-vida/imagen-1.png)
+  ![Tablero durante el procesamiento de un tick](/media/jr/jr-11-3-el-juego-de-la-vida/imagen-2.png)
+  ![Tablero después de un tick](/media/jr/jr-11-3-el-juego-de-la-vida/imagen-3.png)
+
+  Al procesar para realizar un _tick_, hay que tener en cuenta que no se puede eliminar o reanimar una célula 
+  hasta tanto no se hayan aplicado las pautas de juego a **todas** las células del universo, pues sino las células 
+  de la nueva generación se confundirían con aquellas de la generación actual, haciendo que se produzcan resultados 
+  erróneos al procesar las pautas. 
+  En consecuencia, en lugar de eliminar o reanimar una célula directamente, primero se realiza una preparación
+  donde cada célula debe ser **marcada** como que va a ser eliminada o reanimada (lo que sucederá una vez que se 
+  complete el procesamiento de las demás células).
+  Luego de terminar la preparación, se puede completar el procesamiento del _tick_, transformando cada una de las 
+  marcas en las acciones correspondientes.
+
+  Para resolver los siguientes ejercicios, tener en cuenta los procedimientos y funciones primitivos provistos.
+
+  1. Escribir las siguientes funciones:
+      * `esCélulaViva()`, que describe si una célula está viva o no.
+      * `nroDeVecinas()` que describe el número de células vivas que son vecinas de la célula actual.
+  2. Escribir `PrepararCélulaActual()`, que aplique las pautas de juego a la célula actual. 
+  3. Escribir `CompletarElPróximoTick()`, que lee todas las marcas de eliminación/reanimación de células y las 
+     procesa (es decir, efectivamente elimina/reanima esas células).  
+     El resultado será un nuevo universo, en condiciones de poder evolucionar en un _tick_ subsiguiente. 
+  4. Escribir `Simular_Ticks(cantidad)`, que dada una cantidad, simula esa cantidad de _ticks_ sobre el universo.
+
+  > Usa herramientas (por ejemplo listas o registros) que la plataforma todavía no ejecuta.
+contratos: ninguno
+limite_pasos: 500000
+tablero:
+  ancho: 9
+  alto: 9
+  cabezal:
+    - 0
+    - 0
+  celdas:
+    4,0:
+      verde: 1
+    1,2:
+      verde: 1
+    2,2:
+      verde: 1
+    1,3:
+      verde: 1
+    2,3:
+      verde: 1
+    5,4:
+      verde: 1
+    6,4:
+      verde: 1
+    7,4:
+      verde: 1
+    6,5:
+      verde: 1
+    7,5:
+      verde: 1
+    8,5:
+      verde: 1
+    1,6:
+      verde: 1
+    2,6:
+      verde: 1
+    3,6:
+      verde: 1
+    6,7:
+      verde: 1
+tableros:
+  - ancho: 7
+    alto: 7
+    cabezal:
+      - 0
+      - 0
+    celdas:
+      0,0:
+        verde: 1
+      4,0:
+        verde: 1
+      0,1:
+        verde: 1
+      1,1:
+        verde: 1
+      4,1:
+        verde: 1
+      4,2:
+        verde: 1
+      4,3:
+        verde: 1
+      5,3:
+        verde: 1
+      6,3:
+        verde: 1
+      1,5:
+        verde: 1
+      2,5:
+        verde: 1
+      1,6:
+        verde: 1
+      2,6:
+        verde: 1
+  - ancho: 12
+    alto: 12
+    cabezal:
+      - 0
+      - 0
+    celdas:
+      0,9:
+        verde: 1
+      1,9:
+        verde: 1
+      2,9:
+        verde: 1
+      2,10:
+        verde: 1
+      1,11:
+        verde: 1
+bloques:
+  visibles: []
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><variables><variable type="" id="pw]B0]dYuws_c2=DY3QU">color a sacar</variable><variable type="" id="Y/^zp]-a[4h3^}?Sfm0+">cantidad</variable><variable type="" id="(IoaD47Mx0]c,a?[qkM$">dirección</variable><variable type="" id="DEA2CueZ_n.?QT%JiV=U">dirección principal</variable><variable type="" id="PoWG-c-/o0kL4h#N=n95">dirección secundaria</variable><variable type="" id="cYrc,sv`0Yf#E,#T%SD)">cantidad de vecinas vivas</variable></variables><block type="InteractiveProgram" id="Mi]ik)nfgDF(udnqe)a8" deletable="false" x="15" y="-482"><mutation timestamp="1557411050482"></mutation><statement name="interactiveprogram"><block type="InteractiveKeyBinding" id="k,cl*qITOShpaWZ`2ub:"><mutation modifierscount="0"></mutation><field name="InteractiveBindingDropdownKey">UP</field><statement name="block"><block type="procedures_callnoreturnnoparams" id="e?vD_{Bc2QKch0oQ(MYw"><mutation name="Preparar el próximo tick"></mutation></block></statement><next><block type="InteractiveKeyBinding" id="|%y?2GL9mb9bV;_|CTY7"><mutation modifierscount="0"></mutation><field name="InteractiveBindingDropdownKey">RIGHT</field><statement name="block"><block type="procedures_callnoreturnnoparams" id="[P`M{y|iF1*.L.N|B1FZ"><mutation name="Completar el próximo tick"></mutation></block></statement><next><block type="InteractiveKeyBinding" id="d+Ja^mf6c#O#:1G+KbE,"><mutation modifierscount="0"></mutation><field name="InteractiveBindingDropdownKey">RETURN</field><statement name="block"><block type="procedures_callnoreturnnoparams" id="tj=ZXhvfA?FkLmN]^ikp"><mutation name="Simular un tick"></mutation></block></statement></block></next></block></next></block></statement></block><block type="procedures_defreturnsimple" id="+~|ZrO{jbsjl[bjgee6B" x="18" y="-133"><mutation statements="false"></mutation><field name="NAME">es célula viva</field><value name="RETURN"><shadow type="ExpresionCompletar" id="JbU!jO(y_zU/|K|(bUZl"></shadow></value></block><block type="procedures_defnoreturn" id="/F-S|w?qH)}Sp[!c5{%0" x="598" y="-114"><mutation><arg name="cantidad"></arg></mutation><field name="NAME">Simular _ ticks</field><field name="ARG0">cantidad</field><statement name="STACK"><shadow type="ComandoCompletar" id="`DCXB6cvFN./M*L+8;z]"></shadow></statement></block><block type="procedures_defnoreturnnoparams" id="k^x?dEa;B+LmuC_ykB^G" x="1086" y="-127"><field name="NAME">Simular un tick</field><statement name="STACK"><shadow type="ComandoCompletar" id="y|#dT3aaeetkIsV+e}*a"></shadow></statement></block><block type="procedures_defreturnsimple" id="{YQ,OxhJsPvN[$/~18Ii" x="22" y="-41"><mutation statements="false"></mutation><field name="NAME">nro de vecinas vivas</field><value name="RETURN"><shadow type="ExpresionCompletar" id="urN{lnQraG67FrJAfO|v"></shadow></value></block><block type="procedures_defnoreturnnoparams" id="S}ZMM.u/b}Kh/9iCn?A/" x="23" y="92"><field name="NAME">Preparar célula actual</field><statement name="STACK"><shadow type="ComandoCompletar" id="Gg`y#.Z:kUL:8-FCw)wJ"></shadow></statement></block><block type="procedures_defnoreturnnoparams" id="_.:/0(?{zO6~a?nUC{b#" x="596" y="63"><field name="NAME">Preparar el próximo tick</field><statement name="STACK"><shadow type="ComandoCompletar" id="VaRN4)Qo5x|}eC?]aQk."></shadow></statement></block><block type="procedures_defnoreturnnoparams" id="W;fAGOUAlYP=IUdo7I|)" x="1088" y="59"><field name="NAME">Completar el próximo tick</field><statement name="STACK"><shadow type="ComandoCompletar" id="GB?gnh8NNq+/Jj-2z2gk"></shadow></statement></block></xml>
+vestimenta:
+  nombre: Células
+  activa: true
+  reglas:
+    - imagen: jr/vestimentas/36951c9e5bbecd43.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 1
+        rojo: 0
+    - imagen: jr/vestimentas/623f7e6b865414dc.png
+      cuando:
+        negro: 2
+        azul: 0
+        verde: 1
+        rojo: 0
+    - imagen: jr/vestimentas/e74ce2d5965a1237.png
+      cuando:
+        negro: 3
+        azul: 0
+        verde: 1
+        rojo: 0
+    - imagen: jr/vestimentas/c15cd023f433b935.png
+      cuando:
+        negro: 4
+        azul: 0
+        verde: 1
+        rojo: 0
+    - imagen: jr/vestimentas/2544d5afac848e12.png
+      cuando:
+        negro: 5
+        azul: 0
+        verde: 1
+        rojo: 0
+    - imagen: jr/vestimentas/e1bca91689b34e70.png
+      cuando:
+        negro: 6
+        azul: 0
+        verde: 1
+        rojo: 0
+    - imagen: jr/vestimentas/46b5cee8e345cbab.png
+      cuando:
+        negro: 7
+        azul: 0
+        verde: 1
+        rojo: 0
+    - imagen: jr/vestimentas/9d2b9a0d53db6e17.png
+      cuando:
+        negro: 8
+        azul: 0
+        verde: 1
+        rojo: 0
+    - imagen: jr/vestimentas/9714176483a74f4c.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 1
+        rojo: 0
+    - imagen: jr/vestimentas/4b2902fde68a5b0e.png
+      cuando:
+        negro: "*"
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/ff94b367961a488e.png
+      cuando:
+        negro: "*"
+        azul: 1
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/867ba7080885af43.png
+      cuando:
+        negro: "*"
+        azul: 0
+        verde: 1
+        rojo: 1
+tests: []
+borrador: true

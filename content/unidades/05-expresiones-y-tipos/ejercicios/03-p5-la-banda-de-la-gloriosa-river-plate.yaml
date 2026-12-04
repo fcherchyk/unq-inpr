@@ -1,0 +1,13 @@
+slug: p5-la-banda-de-la-gloriosa-river-plate
+titulo: La banda de la gloriosa River Plate
+seccion: Las expresiones se mezclan en el código
+fuente: Guía P5
+borrador: true
+enunciado: |-
+  Escribir  DibujarLaBandaGloriosaDeAncho_(ancho) que dibuja una banda diagonal de color Rojo de cuatro celdas de alto y de tantas celdas de largo como indique el parámetro ancho (dibujando hacia arriba y hacia la derecha). El procedimiento debe poder ser ejecutado en tableros en donde la banda entra justa en el tablero como se muestra a continuación:
+
+  ![](media/P5/image16.png)
+
+  La imágen muestra el resultado de ejecutar el procedimiento como DibujarLaBandaGloriosaDeAncho_(6), con el cabezal posicionado en la esquina Sur-Oeste del tablero al inicio.
+
+  Importante: Sí la banda tiene 6 celdas de largo, el argumento pasado debe ser 6, no 5. Tenga en cuenta que deberá utilizar expresiones en algún lugar de su código para solucionar el problema.

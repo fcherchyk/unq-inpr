@@ -1,0 +1,136 @@
+slug: alternativa-condicional
+numero: 6
+titulo: Alternativa condicional y booleanos
+guia: P6
+resumen: Elegir qué hacer según una condición, y combinar condiciones con operadores lógicos.
+herramientas: [ alternativa-condicional, booleanos ]
+videos:
+  - youtube: 99KvGq5OW-Y
+    titulo: 6.A. Alternativa condicional
+    duracion: "12:51"
+    capitulos:
+      - { t: "00:36", titulo: Alternativa condicional }
+      - { t: "03:35", titulo: Condiciones }
+      - { t: "04:03", titulo: Tipos booleanos }
+      - { t: "05:43", titulo: Alternativa en texto }
+      - { t: "06:55", titulo: Alternativa simple }
+      - { t: "08:30", titulo: Programación a la defensiva }
+      - { t: "09:53", titulo: Multialternativa }
+    diapositivas:
+      - titulo: if / else
+        puntos:
+          - "if (condición) { ... } else { ... }: la condición es una expresión de tipo Booleano."
+          - "Alternativa simple: sin else. Multialternativa: elseif para varias opciones."
+          - "Programar a la defensiva (preguntar antes de actuar) no reemplaza a la precondición."
+        codigo: |
+          procedure SacarRojaSiHay()
+            /*
+              PROPÓSITO: Saca una bolita roja de la celda actual, si hay.
+              PRECONDICIONES: Ninguna.
+            */
+          {
+            if (hayBolitas(Rojo)) { Sacar(Rojo) }
+          }
+  - youtube: H-NGOxBY948
+    titulo: 6.B. Booleanos
+    duracion: "8:29"
+    capitulos:
+      - { t: "00:16", titulo: Expresiones booleanas }
+      - { t: "00:52", titulo: Operadores de comparación }
+      - { t: "03:55", titulo: Operador de negación }
+      - { t: "05:10", titulo: Operadores lógicos }
+      - { t: "06:22", titulo: Lógica proposicional }
+    diapositivas:
+      - titulo: Comparar y combinar
+        puntos:
+          - "Comparaciones entre valores del mismo tipo: ==, /=, <, <=, >, >=."
+          - "not invierte; && es verdadero si ambos lo son; || si alguno lo es."
+          - "&& y || evalúan de izquierda a derecha y cortan apenas saben el resultado."
+        codigo: |
+          if (hayBolitas(Rojo) && not hayBolitas(Azul)) { Poner(Verde) }
+actividades_papel:
+  - titulo: Mis primeros booleanos
+    enunciado: |-
+      Las siguientes expresiones son todas expresiones que representan booleanos. Indicar el valor de cada una evaluada para cada uno de los tableros A, B y C.
+
+      ![](media/P6/image3.png)
+
+      ![](media/P6/image5.png)
+
+      ![](media/P6/image8.png)
+
+      (A)
+
+      (B)
+
+      (C)
+
+      ```gobstones
+      not hayBolitas(Rojo)
+      puedeMover(Sur) && puedeMover(Oeste)
+      puedeMover(Sur) || puedeMover(Oeste)
+      not puedeMover(Sur) && puedeMover(Oeste)
+      nroBolitas(Negro) == nroBolitas(Azul) &&nroBolitas(Negro) == nroBolitas(Verde)
+      puedeMover(opuesto(opuesto(dirección)))
+      ```
+
+      suponiendo que, por alguna razón, esta expresión aparece dentro del cuerpo del procedimiento siguiente:
+
+      ```gobstones
+      procedure Mover_SegúnColor_(dirección, color)
+          /*
+          PROPÓSITO: Mover el cabezal en la dirección dada
+              tantas celdas como el número de bolitas del
+              color dado haya en la celda actual.
+          PRECONDICIONES: Hay al menos tantas celdas en la
+              dirección dada desde la celda actual como
+              número de bolitas del color
+       dado en la celda actual.
+          PARÁMETROS:
+              * dirección: Dirección, hacia donde mover
+                  el cabezal.
+              * color: Color, color de las bolitas cuya
+                  cantidad en la celda actual determina la cantidad
+                  de celdas a mover el cabezal.
+          */
+      ```
+
+      Y considerando que el mismo fue invocado como:
+
+      ```gobstones
+      Mover_SegúnColor_(Norte, Verde)
+      ```
+
+      a. ¿En qué situaciones al invocar Mover_SegúnColor_ la siguiente expresión sería verdadera, en caso de aparecer dentro del cuerpo del procedimiento?
+
+      ```gobstones
+      not puedeMover(dirección) 
+      &&
+      not puedeMover(opuesto(dirección))
+      ```
+  - titulo: ¡Nuevamente Nova tiene problemas!
+    enunciado: |-
+      a.  Como Nova sigue confundido con las buenas prácticas de programación, nos consultó sobre cuál de las siguientes dos soluciones que se le ocurrieron es la correcta. El problema es sacar exactamente 8 bolitas de color Azul y la precondición, como es de esperar, es que haya al menos 8 bolitas azules en la celda actual. Explicarle a Nova cuál es la correcta, y por qué la otra no es una buena opción.
+
+      ```gobstones
+      procedure SacarExactamente8BolitasAzulesOpciónA() {
+          /*
+             PROPÓSITO: Sacar exactamente 8 bolitas de color Azul
+             PRECONDCIONES: Hay al menos 8 bolitas de color azul
+          */
+          repeat (8) {
+              Sacar(Azul)
+          }
+      }
+      procedure SacarExactamente8BolitasAzulesOpciónB() {
+          /*
+             PROPÓSITO: Sacar exactamente 8 bolitas de color Azul
+             PRECONDICIONES: Hay al menos 8 bolitas de color azul
+          */
+          repeat (8) {
+              Sacar_Si_(Azul, hayBolitas(Azul))
+          }
+      }
+      ```
+
+      b. EN PAPEL Ayudar a Nova a generalizar este procedimiento, escribiendoSacarExactamente_BolitasDeColor_(cantidadASacar, colorASAcar)

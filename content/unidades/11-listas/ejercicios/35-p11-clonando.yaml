@@ -1,0 +1,9 @@
+slug: p11-clonando
+titulo: Clonando
+seccion: Otros ejercicios complejos sobre listas
+fuente: Guía P11
+borrador: true
+enunciado: |-
+  1. Escribir la función laLista_Clonada_Veces, que dada una lista de elementos, y un número, describe la lista que resulta de clonar tantas veces como el número dado, con todos los elementos en el orden original.Ejemplo: laLista_Clonada_Veces([Rojo, Verde, Azul], 3) describe la lista [Rojo, Verde, Azul, Rojo, Verde, Azul, Rojo, Verde, Azul].
+
+  2. Escribir la función losElementosDe_Clonados_Veces, que dada una lista de elementos, y un número, describe la lista que resulta de clonar tantas veces como el número dado cada uno de los elementos de la lista en el orden original.Ejemplo: losElementosDe_Clonados_Veces([Rojo, Verde, Azul], 3) describe la lista [Rojo, Rojo, Rojo, Verde, Verde, Verde, Azul, Azul, Azul].

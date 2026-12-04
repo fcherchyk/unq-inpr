@@ -1,0 +1,11 @@
+procedure Poner_DeColor_(cantidad, color)
+  /*
+    PROPÓSITO: Poner cantidad bolitas de color color en la celda actual.
+    PRECONDICIONES: Ninguna.
+    PARÁMETROS:
+      * cantidad: Número - la cantidad de bolitas a poner.
+      * color: Color - el color de las bolitas a poner.
+  */
+{
+  repeat (cantidad) { Poner(color) }
+}

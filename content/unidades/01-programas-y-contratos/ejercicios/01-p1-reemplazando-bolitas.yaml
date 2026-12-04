@@ -1,0 +1,79 @@
+slug: p1-reemplazando-bolitas
+titulo: Reemplazando bolitas
+seccion: Primeros programas
+fuente: Guía P1
+enunciado: Escribir un programa que reemplace una bolita de color Rojo con otra de color Verde en la celda actual. Pruebe su programa en la computadora, modificando el tablero inicial de forma que el programa funcione satisfactoriamente.
+contratos: ninguno
+plantilla: |
+  program {
+    
+  }
+tablero:
+  ancho: 3
+  alto: 3
+  cabezal:
+    - 1
+    - 1
+  celdas:
+    1,1:
+      rojo: 1
+tests:
+  - nombre: Una roja sola
+    inicial:
+      ancho: 3
+      alto: 3
+      cabezal:
+        - 1
+        - 1
+      celdas:
+        1,1:
+          rojo: 1
+    esperado:
+      celdas:
+        1,1:
+          verde: 1
+      cabezal:
+        - 1
+        - 1
+  - nombre: Varias rojas y verdes
+    inicial:
+      ancho: 2
+      alto: 2
+      cabezal:
+        - 0
+        - 1
+      celdas:
+        0,1:
+          rojo: 3
+          verde: 2
+    esperado:
+      celdas:
+        0,1:
+          rojo: 2
+          verde: 3
+      cabezal:
+        - 0
+        - 1
+  - nombre: No toca las otras celdas
+    inicial:
+      ancho: 3
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        0,0:
+          rojo: 1
+        1,0:
+          rojo: 1
+    esperado:
+      celdas:
+        0,0:
+          verde: 1
+        1,0:
+          rojo: 1
+    oculto: true
+hints:
+  - "Reemplazar es dos acciones: sacar una y poner otra."
+  - "Los comandos son Sacar(color) y Poner(color). El color se escribe con mayúscula: Rojo, Verde."
+  - program { Sacar(Rojo) ... } — falta solo un comando.

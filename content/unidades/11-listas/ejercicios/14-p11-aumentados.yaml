@@ -1,0 +1,6 @@
+slug: p11-aumentados
+titulo: Aumentados
+seccion: Recorriendo listas y construyendo otras
+fuente: Guía P11
+borrador: true
+enunciado: "Escribir la función elementosDe_aumentadosEn_, que dada una lista de números, y un número que representa una cantidad a aumentar, describe la lista en donde cada elemento fue aumentado en la cantidad dada. Ejemplo: elementosDe_aumentadosEn_([1,5,7,9], 3) describe la lista [4,8,10,12]."

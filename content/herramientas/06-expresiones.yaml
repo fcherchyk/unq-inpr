@@ -1,0 +1,5 @@
+slug: expresiones
+nombre: Expresiones y tipos
+descripcion: >-
+  Números, colores, direcciones y booleanos. Operadores numéricos, funciones primitivas (nroBolitas, hayBolitas, puedeMover) y operadores de enumeración.
+habilita: [numericas, sensores, enumeraciones, literales_booleanos]

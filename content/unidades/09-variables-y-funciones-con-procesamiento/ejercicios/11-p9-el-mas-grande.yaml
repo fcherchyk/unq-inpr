@@ -1,0 +1,6 @@
+slug: p9-el-mas-grande
+titulo: El más grande
+seccion: Alternativa condicional en expresiones
+fuente: Guía P9
+borrador: true
+enunciado: BIBLIOTECA Escribir ahora la función máximoEntre_Y_ que dados dos valores describe aquel que sea el más grande.

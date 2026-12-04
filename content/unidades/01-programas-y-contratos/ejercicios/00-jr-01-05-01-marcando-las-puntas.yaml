@@ -1,0 +1,606 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-1-5-1-marcando-las-puntas
+titulo: Marcando las puntas
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 1.5.1
+modo: bloques
+enunciado: |
+  Construí un programa que ponga 4 bolitas verdes una en cada esquina del tablero; 
+  es como si pusieses algo en cada rincón de una habitación. 
+  El desafío es construir **_un solo programa_**, pero ese programa tiene que 
+  funcionar **_en cualquier tablero inicial_** que se nos ocurra. 
+  Te mostramos algunos ejemplos de cómo deberían quedar diferentes tableros finales:
+                  
+
+  ![Algunos tableros finales resultado del programa](/media/jr/jr-1-5-1-marcando-las-puntas/imagen-1.png)
+
+  Investigá el entorno para descubrir algo que te permita conseguir este objetivo. 
+  ¡Atención! Puede ser que a veces el cabezal no empiece posicionado en una esquina...
+
+  > **Probá, probá y probá**
+  >
+  > Asegurate de ejecutar el programa varias veces. 
+  > Cada vez que ejecutás este proyecto, el entorno usa un tablero inicial diferente. 
+  > Así podés ver que **_el mismo programa_** da siempre el resultado que esperás, sin 
+  > importar cuál es el tablero inicial. 
+  > Si querés elegir el tablero inicial vos, deshabilitá la opción de tablero aleatorio 
+  > (las flechitas al lado del botón de ejecución), y elegí el tablero que quieras 
+  > (con el menú de selección de tablero inicial, arriba a la izquierda del sector del tablero).
+
+  > ![Opción de tablero aleatorio y menú de tableros](/media/jr/jr-1-5-1-marcando-las-puntas/imagen-2.png)
+
+  &nbsp;
+
+  > **Recordatorio**
+  >
+  > Acordate que decimos que _“el programa pone bolitas”_, pero en realidad es la máquina que 
+  > lo ejecuta la que pone las bolitas. 
+  > De la misma forma, decimos _“el programa falló”_, cuando en realidad fue la ejecución del 
+  > programa lo que falló.
+contratos: ninguno
+limite_pasos: 500000
+tablero: &a1
+  ancho: 3
+  alto: 8
+  cabezal:
+    - 0
+    - 0
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - EXPRESIONES
+    - Color
+    - Direccion
+  deshabilitados:
+    - Sacar
+    - Mover
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><block type="Program" id="xNzh1;YBQXN0{YVlEc#S" deletable="false" movable="false" editable="false" x="30" y="30"></block></xml>
+tests:
+  - nombre: Tablero 1
+    inicial: *a1
+    esperado:
+      celdas:
+        0,0:
+          verde: 1
+        2,0:
+          verde: 1
+        0,7:
+          verde: 1
+        2,7:
+          verde: 1
+      cabezal: ignorar
+  - nombre: Tablero 2
+    inicial:
+      ancho: 4
+      alto: 6
+      cabezal:
+        - 1
+        - 2
+    esperado:
+      celdas:
+        0,0:
+          verde: 1
+        3,0:
+          verde: 1
+        0,5:
+          verde: 1
+        3,5:
+          verde: 1
+      cabezal: ignorar
+  - nombre: Tablero 3
+    inicial:
+      ancho: 4
+      alto: 8
+      cabezal:
+        - 0
+        - 4
+    esperado:
+      celdas:
+        0,0:
+          verde: 1
+        3,0:
+          verde: 1
+        0,7:
+          verde: 1
+        3,7:
+          verde: 1
+      cabezal: ignorar
+  - nombre: Tablero 4
+    inicial:
+      ancho: 4
+      alto: 10
+      cabezal:
+        - 3
+        - 9
+    esperado:
+      celdas:
+        0,0:
+          verde: 1
+        3,0:
+          verde: 1
+        0,9:
+          verde: 1
+        3,9:
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 5
+    inicial:
+      ancho: 6
+      alto: 8
+      cabezal:
+        - 3
+        - 0
+    esperado:
+      celdas:
+        0,0:
+          verde: 1
+        5,0:
+          verde: 1
+        0,7:
+          verde: 1
+        5,7:
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 6
+    inicial:
+      ancho: 6
+      alto: 10
+      cabezal:
+        - 0
+        - 0
+    esperado:
+      celdas:
+        0,0:
+          verde: 1
+        5,0:
+          verde: 1
+        0,9:
+          verde: 1
+        5,9:
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 7
+    inicial:
+      ancho: 6
+      alto: 12
+      cabezal:
+        - 0
+        - 0
+    esperado:
+      celdas:
+        0,0:
+          verde: 1
+        5,0:
+          verde: 1
+        0,11:
+          verde: 1
+        5,11:
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 8
+    inicial:
+      ancho: 8
+      alto: 10
+      cabezal:
+        - 0
+        - 0
+    esperado:
+      celdas:
+        0,0:
+          verde: 1
+        7,0:
+          verde: 1
+        0,9:
+          verde: 1
+        7,9:
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 9
+    inicial:
+      ancho: 8
+      alto: 12
+      cabezal:
+        - 0
+        - 0
+    esperado:
+      celdas:
+        0,0:
+          verde: 1
+        7,0:
+          verde: 1
+        0,11:
+          verde: 1
+        7,11:
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 10
+    inicial:
+      ancho: 10
+      alto: 12
+      cabezal:
+        - 6
+        - 6
+    esperado:
+      celdas:
+        0,0:
+          verde: 1
+        9,0:
+          verde: 1
+        0,11:
+          verde: 1
+        9,11:
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 11
+    inicial:
+      ancho: 4
+      alto: 3
+      cabezal:
+        - 0
+        - 0
+    esperado:
+      celdas:
+        0,0:
+          verde: 1
+        3,0:
+          verde: 1
+        0,2:
+          verde: 1
+        3,2:
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 12
+    inicial:
+      ancho: 4
+      alto: 4
+      cabezal:
+        - 3
+        - 2
+    esperado:
+      celdas:
+        0,0:
+          verde: 1
+        3,0:
+          verde: 1
+        0,3:
+          verde: 1
+        3,3:
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 13
+    inicial:
+      ancho: 6
+      alto: 3
+      cabezal:
+        - 1
+        - 1
+    esperado:
+      celdas:
+        0,0:
+          verde: 1
+        5,0:
+          verde: 1
+        0,2:
+          verde: 1
+        5,2:
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 14
+    inicial:
+      ancho: 8
+      alto: 3
+      cabezal:
+        - 0
+        - 0
+    esperado:
+      celdas:
+        0,0:
+          verde: 1
+        7,0:
+          verde: 1
+        0,2:
+          verde: 1
+        7,2:
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 15
+    inicial:
+      ancho: 6
+      alto: 4
+      cabezal:
+        - 0
+        - 0
+    esperado:
+      celdas:
+        0,0:
+          verde: 1
+        5,0:
+          verde: 1
+        0,3:
+          verde: 1
+        5,3:
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 16
+    inicial:
+      ancho: 8
+      alto: 4
+      cabezal:
+        - 0
+        - 0
+    esperado:
+      celdas:
+        0,0:
+          verde: 1
+        7,0:
+          verde: 1
+        0,3:
+          verde: 1
+        7,3:
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 17
+    inicial:
+      ancho: 10
+      alto: 4
+      cabezal:
+        - 0
+        - 0
+    esperado:
+      celdas:
+        0,0:
+          verde: 1
+        9,0:
+          verde: 1
+        0,3:
+          verde: 1
+        9,3:
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 18
+    inicial:
+      ancho: 8
+      alto: 6
+      cabezal:
+        - 0
+        - 0
+    esperado:
+      celdas:
+        0,0:
+          verde: 1
+        7,0:
+          verde: 1
+        0,5:
+          verde: 1
+        7,5:
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 19
+    inicial:
+      ancho: 10
+      alto: 6
+      cabezal:
+        - 0
+        - 0
+    esperado:
+      celdas:
+        0,0:
+          verde: 1
+        9,0:
+          verde: 1
+        0,5:
+          verde: 1
+        9,5:
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 20
+    inicial:
+      ancho: 12
+      alto: 6
+      cabezal:
+        - 0
+        - 0
+    esperado:
+      celdas:
+        0,0:
+          verde: 1
+        11,0:
+          verde: 1
+        0,5:
+          verde: 1
+        11,5:
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 21
+    inicial:
+      ancho: 10
+      alto: 8
+      cabezal:
+        - 2
+        - 4
+    esperado:
+      celdas:
+        0,0:
+          verde: 1
+        9,0:
+          verde: 1
+        0,7:
+          verde: 1
+        9,7:
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 22
+    inicial:
+      ancho: 12
+      alto: 8
+      cabezal:
+        - 0
+        - 0
+    esperado:
+      celdas:
+        0,0:
+          verde: 1
+        11,0:
+          verde: 1
+        0,7:
+          verde: 1
+        11,7:
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 23
+    inicial:
+      ancho: 6
+      alto: 6
+      cabezal:
+        - 2
+        - 1
+    esperado:
+      celdas:
+        0,0:
+          verde: 1
+        5,0:
+          verde: 1
+        0,5:
+          verde: 1
+        5,5:
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 24
+    inicial:
+      ancho: 12
+      alto: 10
+      cabezal:
+        - 0
+        - 0
+    esperado:
+      celdas:
+        0,0:
+          verde: 1
+        11,0:
+          verde: 1
+        0,9:
+          verde: 1
+        11,9:
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 25
+    inicial:
+      ancho: 8
+      alto: 8
+      cabezal:
+        - 0
+        - 0
+    esperado:
+      celdas:
+        0,0:
+          verde: 1
+        7,0:
+          verde: 1
+        0,7:
+          verde: 1
+        7,7:
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 26
+    inicial:
+      ancho: 10
+      alto: 10
+      cabezal:
+        - 0
+        - 0
+    esperado:
+      celdas:
+        0,0:
+          verde: 1
+        9,0:
+          verde: 1
+        0,9:
+          verde: 1
+        9,9:
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 27
+    inicial:
+      ancho: 12
+      alto: 12
+      cabezal:
+        - 0
+        - 0
+    esperado:
+      celdas:
+        0,0:
+          verde: 1
+        11,0:
+          verde: 1
+        0,11:
+          verde: 1
+        11,11:
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 28
+    inicial:
+      ancho: 3
+      alto: 4
+      cabezal:
+        - 2
+        - 3
+    esperado:
+      celdas:
+        0,0:
+          verde: 1
+        2,0:
+          verde: 1
+        0,3:
+          verde: 1
+        2,3:
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 29
+    inicial:
+      ancho: 3
+      alto: 6
+      cabezal:
+        - 1
+        - 4
+    esperado:
+      celdas:
+        0,0:
+          verde: 1
+        2,0:
+          verde: 1
+        0,5:
+          verde: 1
+        2,5:
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+borrador: false

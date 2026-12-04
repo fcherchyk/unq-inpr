@@ -1,0 +1,21 @@
+slug: p9-la-torre-de-control
+titulo: La torre de control
+seccion: Ejercicios integradores
+fuente: Guía P9
+borrador: true
+enunciado: |-
+  En este ejercicio las columnas del tablero representan cada una una pista de aterrizaje en la que despegan y aterrizan aviones. Se considera que una pista está libre para aterrizar si no hay avión en ninguna de las posiciones de esa pista. Los aviones se representan con tantas bolitas azules como el número de su vuelo, y con una bolita Roja en la misma celda si está aterrizando o con una bolita Verde si está despegando. El tablero representa a todo el aeropuerto. Además sabemos que en cada celda hay a lo sumo un avión, y que en una misma pista pueden haber varios aviones. Implementar las siguientes funciones y procedimientos.
+
+  1. La función cantidadDePistasLibres, que devuelva la cantidad de pistas de aterrizaje sin aviones en ella.
+
+  2. La función cantidadDeAvionesDespegando, que devuelva la cantidad total de aviones que están despegando en todo el aeropuerto.
+
+  3. El procedimiento IrAPistaLibreParaDespegar, que deje el cabezal en la primera pista libre más cerca al Este del aeropuerto, en la posición más al Sur de la pista.
+
+  4. La función cantidadDeAvionesTotales, que devuelva la cantidad total de aviones que están despegando o aterrizando en todo el aeropuerto.
+
+  5. El procedimiento IrAPistaLibreParaAterrizar, que debe dejar al cabezal en la primera pista libre más al Oeste del aeropuerto, en la celda más al Norte de la misma.
+
+  6. La función cantidadDePistasConColisiónInminente, que devuelva la cantidad de pistas con posibles colisiones en todo el aeropuerto. Se considera que hay una colisión posible si en la misma pista hay un avión que está despegando debajo (más al Sur) de un avión que está aterrizando.
+
+  7. El procedimiento IrAPistaConColisiónInminente, que deje el cabezal en la primera pista con una colisión inminente contando desde el Oeste, y en la celda más al Sur de la pista.

@@ -1,0 +1,150 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-4-3-2-dibujar-figuras-con-subtareas-revisado
+titulo: Dibujar figuras con subtareas, revisado
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 4.3.2
+modo: bloques
+enunciado: |
+  Otra vez más, tenés que dibujar cuatro cuadrados, tal como en la actividad _“Dibujar figuras con subtareas”_, o sea, obtener 
+  el siguiente tablero final (mostrado con y sin vestimenta):
+
+  ![Tablero final esperado, con y sin vestimenta](/media/jr/jr-4-3-2-dibujar-figuras-con-subtareas-revisado/imagen-1.png)
+
+  Pero esta vez hay que definir un único procedimiento para dibujar líneas. 
+  Para hacerlo, tenés que usar el parámetro de dirección, como hiciste en _"Tablero de ludo, toma 3"_.
+
+  Para completar la actividad probá hacer más dibujos utilizando el procedimiento para definir líneas, como los de la figura, 
+  u otros. ¿Ves qué útil que resulta tener un procedimiento con parámetros?
+
+  ![Algunas figuras adicionales que se pueden hacer con las subtareas para dibujar líneas](/media/jr/jr-4-3-2-dibujar-figuras-con-subtareas-revisado/imagen-2.png)
+contratos: ninguno
+limite_pasos: 500000
+api: |-
+  procedure PosicionarseEnLaEsquina__ParaUnCuadradoDeTamaño_(dirección1, dirección2, tamaño) {
+      if (not auxDeterminanUnaEsquina(dirección1, dirección2)) { BOOM("Las direcciones no determinan una esquina") }
+      IrAlBorde(dirección1)
+  	AuxAjustar(dirección1, tamaño)
+      IrAlBorde(dirección2)
+  	AuxAjustar(dirección2, tamaño)
+  }
+
+  procedure AuxAjustar(dirección, tamaño) {
+      if (dirección == Este || dirección == Norte) {
+  		repeat (tamaño - 1) { Mover(opuesto(dirección)) }
+  	}
+  }
+
+  function auxDeterminanUnaEsquina(d1, d2) {
+  	return (d1 /= d2 && d1 /= opuesto(d2))
+  }
+tablero: &a1
+  ancho: 12
+  alto: 12
+  cabezal:
+    - 0
+    - 0
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - Procedimientos primitivos
+    - Mis procedimientos
+    - RepeticionSimple
+    - EXPRESIONES
+    - Color
+    - Direccion
+    - Numero
+    - OperadorNumerico
+    - DEFINICIONES
+    - procedures_defnoreturnnoparams
+    - procedures_defnoreturn
+  deshabilitados:
+    - Sacar
+    - IrAlBorde
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><variables><variable type="" id="1YCwi-hzU;9m,j,XgDaw">color del cuadrado</variable><variable type="" id="w{HHo$Y?W2v`nJ#C;a[S">longitud del lado</variable><variable type="" id="IJNE/i^:`tJafLELCube">dirección a dibujar</variable><variable type="" id="FgWu[,~l7DDS~*SH;vtM">color de la línea</variable><variable type="" id="AdC;GUMg,hw0H`qZMd~;">longitud de la línea</variable></variables><block type="Program" id="dZX~(x|/_?$Y/*uc6DpD" deletable="false" x="97" y="30"><mutation timestamp="1534939880501"></mutation><statement name="program"><block type="PosicionarseEnLaEsquina__ParaUnCuadradoDeTamaño_" id="B*flzxW=+:KGz/.m7FQV"><value name="arg1"><block type="DireccionSelector" id="XR8f3L273aU%=,bL4|Ci"><field name="DireccionDropdown">Sur</field></block></value><value name="arg2"><block type="DireccionSelector" id="vm:gvN2Q5oE4vl0v]SoW"><field name="DireccionDropdown">Oeste</field></block></value><value name="arg3"><block type="math_number" id="{QTc=,c`/x6j[xk|]IV:"><field name="NUM">4</field></block></value><next><block type="procedures_callnoreturn" id="h.}#5akpWY|,3?=)#1:a"><mutation name="Dibujar cuadrado"><arg name="color del cuadrado"></arg><arg name="longitud del lado"></arg></mutation><value name="ARG0"><block type="ColorSelector" id="rQGhwJ]0Y^1.Pi8#y-S}"><field name="ColorDropdown">Rojo</field></block></value><value name="ARG1"><block type="math_number" id="LHHF#bx(onv08jfRu!Vq"><field name="NUM">4</field></block></value><next><shadow type="ComandoCompletar" id="Z7DjmTb~_ffJXy2UF8$u"></shadow></next></block></next></block></statement></block><block type="procedures_defnoreturn" id="H*prFpS4eB?9[IQO)AXz" x="101" y="494"><mutation><arg name="color del cuadrado"></arg><arg name="longitud del lado"></arg></mutation><field name="NAME">Dibujar cuadrado</field><field name="ARG0">color del cuadrado</field><field name="ARG1">longitud del lado</field><statement name="STACK"><block type="procedures_callnoreturn" id="Q-76]3.F5TH}H[*4?a.x"><mutation name="Dibujar línea"><arg name="dirección a dibujar"></arg><arg name="color de la línea"></arg><arg name="longitud de la línea"></arg></mutation><value name="ARG0"><block type="DireccionSelector" id="F8J;a#36ynaTE|?`$gPf"><field name="DireccionDropdown">Norte</field></block></value><value name="ARG1"><block type="variables_get" id="o-O8N.QAHk;!-o|gPtr?"><mutation var="color del cuadrado"></mutation><field name="VAR">color del cuadrado</field></block></value><value name="ARG2"><block type="OperadorNumerico" id="Ix)zgpMW6z;K1S=/[WU2" inline="true"><field name="OPERATOR">-</field><value name="arg1"><block type="variables_get" id="d:D?pW~cI$!fq-]h^EqD"><mutation var="longitud del lado"></mutation><field name="VAR">longitud del lado</field></block></value><value name="arg2"><block type="math_number" id="~l3-DJDu%G}BL3T)2=`E"><field name="NUM">1</field></block></value></block></value><next><block type="procedures_callnoreturn" id="3~v$,di~blXv,z?0~pdn"><mutation name="Dibujar línea"><arg name="dirección a dibujar"></arg><arg name="color de la línea"></arg><arg name="longitud de la línea"></arg></mutation><value name="ARG0"><block type="DireccionSelector" id="n!e^!h*Dr,k.0hHpOa;`"><field name="DireccionDropdown">Este</field></block></value><value name="ARG1"><block type="variables_get" id="pg-H$ABxUkFzr0{~WgRc"><mutation var="color del cuadrado"></mutation><field name="VAR">color del cuadrado</field></block></value><value name="ARG2"><block type="OperadorNumerico" id="J~RpWnD*6TSqDUvREq+u" inline="true"><field name="OPERATOR">-</field><value name="arg1"><block type="variables_get" id="(o2e}8Oti2|r2-pt.b[c"><mutation var="longitud del lado"></mutation><field name="VAR">longitud del lado</field></block></value><value name="arg2"><block type="math_number" id="!,i/Eh]p!YD)|p$C(6m,"><field name="NUM">1</field></block></value></block></value><next><block type="procedures_callnoreturn" id="{r]/6]aThAEYtwJ9};]~"><mutation name="Dibujar línea"><arg name="dirección a dibujar"></arg><arg name="color de la línea"></arg><arg name="longitud de la línea"></arg></mutation><value name="ARG0"><block type="DireccionSelector" id="Ia2I6px`vqYkYNhsv^y!"><field name="DireccionDropdown">Sur</field></block></value><value name="ARG1"><block type="variables_get" id="HmXJeYnXAZ`{625w+?Ny"><mutation var="color del cuadrado"></mutation><field name="VAR">color del cuadrado</field></block></value><value name="ARG2"><block type="OperadorNumerico" id="ca~QNa2SJH4G;C7tuDD%" inline="true"><field name="OPERATOR">-</field><value name="arg1"><block type="variables_get" id="gi$Ol_oK{2jFwFaIW%5M"><mutation var="longitud del lado"></mutation><field name="VAR">longitud del lado</field></block></value><value name="arg2"><block type="math_number" id="y|DyAWXo5$Eg|co)aY^y"><field name="NUM">1</field></block></value></block></value><next><block type="procedures_callnoreturn" id="=PxsQKXW[UmAq%{5V)UP"><mutation name="Dibujar línea"><arg name="dirección a dibujar"></arg><arg name="color de la línea"></arg><arg name="longitud de la línea"></arg></mutation><value name="ARG0"><block type="DireccionSelector" id="ARNL3ksqwV_}vpf(v11["><field name="DireccionDropdown">Oeste</field></block></value><value name="ARG1"><block type="variables_get" id="oKx+9n;xI5qQcb[]MU-i"><mutation var="color del cuadrado"></mutation><field name="VAR">color del cuadrado</field></block></value><value name="ARG2"><block type="OperadorNumerico" id="UD.xEM{IvS/A]g.u0.C3" inline="true"><field name="OPERATOR">-</field><value name="arg1"><block type="variables_get" id="]unr0b=PpyV%,A]+,ag^"><mutation var="longitud del lado"></mutation><field name="VAR">longitud del lado</field></block></value><value name="arg2"><block type="math_number" id="l7)8W}t2?gL]EX+A0`-/"><field name="NUM">1</field></block></value></block></value></block></next></block></next></block></next></block></statement></block><block type="procedures_defnoreturn" id="*xh:2yFDuL8-a9^GqL4+" x="592" y="496"><mutation><arg name="dirección a dibujar"></arg><arg name="color de la línea"></arg><arg name="longitud de la línea"></arg></mutation><field name="NAME">Dibujar línea</field><field name="ARG0">dirección a dibujar</field><field name="ARG1">color de la línea</field><field name="ARG2">longitud de la línea</field><statement name="STACK"><shadow type="ComandoCompletar" id="OGOz-o8L./8*`l=oZy30"></shadow></statement></block></xml>
+vestimenta:
+  nombre: Cuadrados
+  activa: true
+  reglas:
+    - imagen: jr/vestimentas/be95ded871de8458.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/2ea0e126452c25eb.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/5497e685246ef8da.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/2c278e7d752683c4.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 1
+    - imagen: jr/vestimentas/71b3a04fdb77fb8c.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 1
+        rojo: 0
+    - imagen: jr/vestimentas/2c0815b772288eef.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 0
+        rojo: 1
+tests:
+  - nombre: Tablero del proyecto
+    inicial: *a1
+    esperado:
+      celdas:
+        0,0:
+          rojo: 1
+        1,0:
+          rojo: 1
+        2,0:
+          rojo: 1
+        3,0:
+          rojo: 1
+        4,0:
+          rojo: 1
+        5,0:
+          rojo: 1
+        6,0:
+          rojo: 1
+        7,0:
+          rojo: 1
+        0,1:
+          rojo: 1
+        7,1:
+          rojo: 1
+        0,2:
+          rojo: 1
+        7,2:
+          rojo: 1
+        1,3:
+          rojo: 1
+        6,3:
+          rojo: 1
+        2,4:
+          rojo: 1
+        3,4:
+          rojo: 1
+        4,4:
+          rojo: 1
+        5,4:
+          rojo: 1
+      cabezal: ignorar
+borrador: false

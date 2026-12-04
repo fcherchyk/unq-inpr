@@ -1,0 +1,5 @@
+slug: repeticion-condicional
+nombre: Repetición condicional
+descripcion: >-
+  while (condición) { ... } repite mientras la condición sea verdadera. Cuidado con los bucles infinitos.
+habilita: [mientras]

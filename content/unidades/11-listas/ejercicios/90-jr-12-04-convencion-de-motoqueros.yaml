@@ -1,0 +1,727 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-11-4-convencion-de-motoqueros
+titulo: Convención de motoqueros
+seccion: Práctica integradora (bloques)
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 12.4
+modo: bloques
+enunciado: |
+  Convención de Motoqueros es una simulación del comportamiento de motoqueros a lo largo de una convención. 
+  En las convenciones, a los motoqueros les gusta interactuar con otros motoqueros y asociarse a clubes.
+
+  Convención de Motoqueros se puede modelar en Gobstones. 
+  Cada motoquero puede representarse con una celda del tablero. 
+  Una motoquero es vecino de otro si sus correspondientes celdas son lindantes en cualquiera de las 4 
+  direcciones ortogonales. 
+  La imagen de la izquierda de muestra una convención posible.
+
+  Durante una convención, se arman clubes, es decir, grupos de motoqueros activos que están conectados entre sí. 
+  Dos motoqueros se dicen conectados cuando hay una secuencia de motoqueros activos vecinos que los unen. Podemos además asignarles números a cada club, para diferenciarlos unos de otros y determinar cosas como qué grupo tiene más miembros, o cuál tiene menos. La imagen de la derecha de la Figura 1 muestra diversos grupos en la convención anterior, habiendo asignado un número a cada grupo.
+
+  ![Un tablero posible](/media/jr/jr-11-4-convencion-de-motoqueros/imagen-1.png)
+  ![El tablero después de asignar clubes](/media/jr/jr-11-4-convencion-de-motoqueros/imagen-2.png)
+
+  1. Realizar la función `cantidadDeClubesEnLaConvención()` que determine la cantidad total de clubes de 
+  motoqueros que hay en la convención. 
+  Para ello se propone una estrategia _top-down_ para contar los clubes: asignar un número de club distinto 
+  y consecutivo a cada club, hasta no tener más clubes. 
+  El último número de club asignado debería permitir determinar la cantidad de clubes. 
+  Para esto se propone realizar las siguientes funciones y procedimientos (aunque pueden requerirse o ser 
+  útil algunos adicionales):
+      * La función `hayMotoquerosActivosSinClub()` que indica si en la convención hay algún motoquero activo 
+      que todavía no tenga un club.
+      * El procedimiento `IrAMotoqueroActivoSinClub()` que asumiendo que hay un motoquero activo sin club, 
+      deja el cabezal en el mismo.
+      * El procedimiento `AsignarClub_AMotoquerosConectados(númeroDeClub)` que marca al motoquero actual y a 
+      todos los motoqueros conectados a él como pertenecientes al club `númeroDeClub`.  
+      Dichos motoqueros no deben tener un club previamente asignado. 
+      Este problema es a su vez complejo, y se propone la siguiente estrategia para solucionarlo. 
+          1. Paso 1, marcar al motoquero actual como perteneciente al club, y también a todos sus vecinos activos 
+          que no tengan club asignado. 
+          2. Paso 2, buscar en la convención algún motoquero activo sin club que tenga como vecino un motoquero 
+          del club `númeroDeClub` e ir hasta el mismo.
+          3. Repetir sucesivamente los pasos 1 y 2 hasta que no haya más motoqueros activos en la convención que 
+          sean vecinos de otros con el club `númeroDeClub`.
+      * El procedimiento `AsignarClub_AVecinos(númeroDeClub)` que marca todos los motoqueros vecinos al motoquero 
+      actual que estén activos y sin club como pertenecientes al club número `númeroDeClub`.
+      * La función `hayMotoqueroActivoYSinClubConVecinoEn_(númeroDeClub)` que indica si en la convención hay algún 
+      motoquero activo sin club todavía que tenga de vecino otro motoquero activo que tenga por club `númeroDeClub`.
+      * El procedimiento `IrHastaElMotoqueroActivoYSinClubConVecinoEn_(númeroDeClub)` que posiciona el cabezal sobre 
+      un motoquero activo que no tenga club todavía y que tenga por vecino un motoquero en el club `númeroDeClub`.
+  2. Escribir la función `clubConMásMotoqueros()` que determina cuál es el club que tiene más motoqueros activos en 
+  la convención. Se propone como estrategia marcar primero los clubes, y luego contabilizar la cantidad de miembros 
+  de cada club, para luego saber cuál tiene más. 
+  De esto surgen los siguientes procedimientos y funciones (nuevamente, realizar adicionales puede resultar útil):
+      * El procedimiento `AsignarClubATodosLosMotoquerosActivos()` que asigna un club a cada motoquero activo de la 
+      convención.
+      * El procedimiento `IrAAlgúnMotoqueroDelClub_(númeroDeClub)` que posiciona el cabezal en algún motoquero activo 
+      miembro del club `númeroDeClub`.
+      * La función `cantidadDeMiembrosDelClubActual()`  que determina la cantidad de miembros que posee el club del 
+      cual el motoquero actual es miembro. El cabezal debe encontrarse sobre un motoquero que tenga un club asignado. 
+      AYUDA: estructurarlo como un recorrido sobre todos los motoqueros.
+contratos: ninguno
+limite_pasos: 500000
+api: |-
+  ////////////////////////////////////////////////////////
+  // Procedimientos y funciones primitivas
+  ////////////////////////////////////////////////////////
+  /*@ATTRIBUTE@tooltip@
+       PROPÓSITO: Indica si el motoquero actual está activo o no.
+       PRECONDICIONES: Ninguna.
+       RESULTADO: Un valor de verdad.
+  @*/
+  function elMotoqueroEstáActivo() { return(aux_hayMotoqueroActivo()) }
+
+  /*@ATTRIBUTE@tooltip@
+       PROPÓSITO: Indica si el motoquero actual pertenece a algún club.
+       PRECONDICIONES: El motoquero actual se encuentra activo.
+       RESULTADO: Un valor de verdad.
+  @*/
+  function elMotoqueroPerteneceAUnClub() { 
+    if (not aux_hayMotoqueroActivo()) { BOOM("No hay un motoquero activo") }
+    return(aux_elMotoqueroPerteneceAUnClub()) 
+  }
+
+  /*@ATTRIBUTE@tooltip@
+       PROPÓSITO: Describe el número del club al cual pertenece el motoquero actual.
+       PRECONDICIONES: El motoquero actual se encuentra activo y pertenece a un club.
+       RESULTADO: Un número de club válido.
+  @*/
+  function clubAlQuePerteneceElMotoquero() {
+    if (not aux_hayMotoqueroActivo())          { BOOM("No hay un motoquero activo")                     }
+    if (not aux_elMotoqueroPerteneceAUnClub()) { BOOM("El motoquero activo no pertenece a ningún club") }
+    return(nroBolitas(Rojo))
+  }
+
+  /*@ATTRIBUTE@tooltip@
+       PROPÓSITO: Incluye al motoquero actual como perteneciente al club con el número dado.
+       PRECONDICIONES: El motoquero actual se encuentra activo y no pertenece todavía a ningún club.
+  @*/
+  procedure IncluirEnElClubNúmero_(número) {
+    if (not aux_hayMotoqueroActivo())      { BOOM("No hay un motoquero activo para incluir en el club") }
+    if (aux_elMotoqueroPerteneceAUnClub()) { BOOM("El motoquero actual ya pertenece a un club")         }
+    repeat (número) { Poner(Rojo) }
+  }
+
+  function aux_hayMotoqueroActivo()          { return (hayBolitas(Negro)) }
+  function aux_elMotoqueroPerteneceAUnClub() { return (hayBolitas(Rojo))  }
+
+  ////////////////////////////////////////////////////////
+  // Procedimientos y funciones auxiliares
+  ////////////////////////////////////////////////////////
+  procedure IniciarRecorrido__(direcciónPrincipal, direcciónSecundaria) {
+    IrAlBorde(opuesto(direcciónPrincipal))
+    IrAlBorde(opuesto(direcciónSecundaria))
+  }
+
+  function esFinDeRecorrido__(direcciónPrincipal, direcciónSecundaria) {
+    return (not(puedeMover(direcciónPrincipal)) && not(puedeMover(direcciónSecundaria)))
+  }
+
+  procedure PasarALaSiguienteCeldaDelRecorrido__(direcciónPrincipal, direcciónSecundaria) {
+    if (puedeMover(direcciónPrincipal)) 
+         { Mover(direcciónPrincipal) }
+    else { IrAlBorde(opuesto(direcciónPrincipal)) Mover(direcciónSecundaria) }
+  }
+tablero: &a1
+  ancho: 8
+  alto: 8
+  cabezal:
+    - 0
+    - 0
+  celdas:
+    1,0:
+      negro: 1
+    6,0:
+      negro: 2
+    7,0:
+      negro: 5
+    0,1:
+      negro: 5
+    1,1:
+      negro: 3
+    0,2:
+      negro: 3
+    1,2:
+      negro: 4
+    4,2:
+      negro: 1
+    3,3:
+      negro: 5
+    4,3:
+      negro: 2
+    5,3:
+      negro: 4
+    4,4:
+      negro: 1
+    5,4:
+      negro: 2
+    1,5:
+      negro: 3
+    0,6:
+      negro: 1
+    1,6:
+      negro: 2
+    5,7:
+      negro: 2
+    6,7:
+      negro: 3
+    7,7:
+      negro: 4
+bloques:
+  visibles: []
+vestimenta:
+  nombre: Motoqueros
+  activa: true
+  reglas:
+    - imagen: jr/vestimentas/1dacebbdb6f41056.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/51851e0939d99213.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/c17fe6721caf97cf.png
+      cuando:
+        negro: 2
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/44a0c0e6c4ca6cfd.png
+      cuando:
+        negro: 3
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/e756bccadc1f8aed.png
+      cuando:
+        negro: 4
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/c1b0e668d953f428.png
+      cuando:
+        negro: 5
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/36048cd033399308.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 0
+        rojo: 1
+    - imagen: jr/vestimentas/c283ad624602d569.png
+      cuando:
+        negro: 2
+        azul: 0
+        verde: 0
+        rojo: 1
+    - imagen: jr/vestimentas/ae8c1951a13036a4.png
+      cuando:
+        negro: 3
+        azul: 0
+        verde: 0
+        rojo: 1
+    - imagen: jr/vestimentas/057300bd465bf130.png
+      cuando:
+        negro: 4
+        azul: 0
+        verde: 0
+        rojo: 1
+    - imagen: jr/vestimentas/e09d933b0d593f0f.png
+      cuando:
+        negro: 5
+        azul: 0
+        verde: 0
+        rojo: 1
+    - imagen: jr/vestimentas/b44f13d67144e278.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 0
+        rojo: 2
+    - imagen: jr/vestimentas/36ba723a9565a501.png
+      cuando:
+        negro: 2
+        azul: 0
+        verde: 0
+        rojo: 2
+    - imagen: jr/vestimentas/a5e9dda15241cda5.png
+      cuando:
+        negro: 3
+        azul: 0
+        verde: 0
+        rojo: 2
+    - imagen: jr/vestimentas/d257387871dd51b6.png
+      cuando:
+        negro: 4
+        azul: 0
+        verde: 0
+        rojo: 2
+    - imagen: jr/vestimentas/e0a035060abcd59e.png
+      cuando:
+        negro: 5
+        azul: 0
+        verde: 0
+        rojo: 2
+    - imagen: jr/vestimentas/7433c187af5ebe7c.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 0
+        rojo: 3
+    - imagen: jr/vestimentas/ae962fdb7451de31.png
+      cuando:
+        negro: 2
+        azul: 0
+        verde: 0
+        rojo: 3
+    - imagen: jr/vestimentas/0c35b27a473ed482.png
+      cuando:
+        negro: 3
+        azul: 0
+        verde: 0
+        rojo: 3
+    - imagen: jr/vestimentas/8ebff52c81ef247a.png
+      cuando:
+        negro: 4
+        azul: 0
+        verde: 0
+        rojo: 3
+    - imagen: jr/vestimentas/90ff8d153a66bc07.png
+      cuando:
+        negro: 5
+        azul: 0
+        verde: 0
+        rojo: 3
+    - imagen: jr/vestimentas/7e5e9539e7d6f5ef.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 0
+        rojo: 4
+    - imagen: jr/vestimentas/ddf1cb8d594ba378.png
+      cuando:
+        negro: 2
+        azul: 0
+        verde: 0
+        rojo: 4
+    - imagen: jr/vestimentas/2e45518834dd8075.png
+      cuando:
+        negro: 3
+        azul: 0
+        verde: 0
+        rojo: 4
+    - imagen: jr/vestimentas/a137417eb9f71afc.png
+      cuando:
+        negro: 4
+        azul: 0
+        verde: 0
+        rojo: 4
+    - imagen: jr/vestimentas/410b8d08ff83333b.png
+      cuando:
+        negro: 5
+        azul: 0
+        verde: 0
+        rojo: 4
+    - imagen: jr/vestimentas/9a58f96f243d5e88.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 0
+        rojo: 5
+    - imagen: jr/vestimentas/39196823e53a95c0.png
+      cuando:
+        negro: 2
+        azul: 0
+        verde: 0
+        rojo: 5
+    - imagen: jr/vestimentas/922e0a3ede4e6f8e.png
+      cuando:
+        negro: 3
+        azul: 0
+        verde: 0
+        rojo: 5
+    - imagen: jr/vestimentas/72a1285532f76683.png
+      cuando:
+        negro: 4
+        azul: 0
+        verde: 0
+        rojo: 5
+    - imagen: jr/vestimentas/930a13b86f168d49.png
+      cuando:
+        negro: 5
+        azul: 0
+        verde: 0
+        rojo: 5
+    - imagen: jr/vestimentas/8009e3d5244706a1.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 0
+        rojo: 6
+    - imagen: jr/vestimentas/f3c0a2ab9ebfb5d3.png
+      cuando:
+        negro: 2
+        azul: 0
+        verde: 0
+        rojo: 6
+    - imagen: jr/vestimentas/414fc58c37b9f156.png
+      cuando:
+        negro: 3
+        azul: 0
+        verde: 0
+        rojo: 6
+    - imagen: jr/vestimentas/46047fdcd85d82da.png
+      cuando:
+        negro: 4
+        azul: 0
+        verde: 0
+        rojo: 6
+    - imagen: jr/vestimentas/348fb3f460ab535e.png
+      cuando:
+        negro: 5
+        azul: 0
+        verde: 0
+        rojo: 6
+    - imagen: jr/vestimentas/ba0ac652fd33bb0e.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 0
+        rojo: 7
+    - imagen: jr/vestimentas/54e72f73d4af6f98.png
+      cuando:
+        negro: 2
+        azul: 0
+        verde: 0
+        rojo: 7
+    - imagen: jr/vestimentas/6bd919400b23389a.png
+      cuando:
+        negro: 3
+        azul: 0
+        verde: 0
+        rojo: 7
+    - imagen: jr/vestimentas/4e8599503407437f.png
+      cuando:
+        negro: 4
+        azul: 0
+        verde: 0
+        rojo: 7
+    - imagen: jr/vestimentas/b207ed7bc36e4118.png
+      cuando:
+        negro: 5
+        azul: 0
+        verde: 0
+        rojo: 7
+    - imagen: jr/vestimentas/591cd13e4530085a.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 0
+        rojo: 8
+    - imagen: jr/vestimentas/635ce95574655d18.png
+      cuando:
+        negro: 2
+        azul: 0
+        verde: 0
+        rojo: 8
+    - imagen: jr/vestimentas/8ab29e5950936178.png
+      cuando:
+        negro: 3
+        azul: 0
+        verde: 0
+        rojo: 8
+    - imagen: jr/vestimentas/1f7c336bf13e1f63.png
+      cuando:
+        negro: 4
+        azul: 0
+        verde: 0
+        rojo: 8
+    - imagen: jr/vestimentas/45d1231b70ff8bff.png
+      cuando:
+        negro: 5
+        azul: 0
+        verde: 0
+        rojo: 8
+    - imagen: jr/vestimentas/0e88a0933e6716cc.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 0
+        rojo: 9
+    - imagen: jr/vestimentas/124d97fb0154bb39.png
+      cuando:
+        negro: 2
+        azul: 0
+        verde: 0
+        rojo: 9
+    - imagen: jr/vestimentas/f688214b1e75aaad.png
+      cuando:
+        negro: 3
+        azul: 0
+        verde: 0
+        rojo: 9
+    - imagen: jr/vestimentas/e3c037885aa401b6.png
+      cuando:
+        negro: 4
+        azul: 0
+        verde: 0
+        rojo: 9
+    - imagen: jr/vestimentas/fde9b44f390a8527.png
+      cuando:
+        negro: 5
+        azul: 0
+        verde: 0
+        rojo: 9
+tests:
+  - nombre: Tablero 1
+    inicial: *a1
+    esperado:
+      celdas:
+        1,0:
+          negro: 1
+          rojo: 1
+        6,0:
+          negro: 2
+          rojo: 5
+        7,0:
+          negro: 5
+          rojo: 5
+        0,1:
+          negro: 5
+          rojo: 1
+        1,1:
+          negro: 3
+          rojo: 1
+        0,2:
+          negro: 3
+          rojo: 1
+        1,2:
+          negro: 4
+          rojo: 1
+        4,2:
+          negro: 1
+          rojo: 3
+        3,3:
+          negro: 5
+          rojo: 3
+        4,3:
+          negro: 2
+          rojo: 3
+        5,3:
+          negro: 4
+          rojo: 3
+        4,4:
+          negro: 1
+          rojo: 3
+        5,4:
+          negro: 2
+          rojo: 3
+        1,5:
+          negro: 3
+          rojo: 2
+        0,6:
+          negro: 1
+          rojo: 2
+        1,6:
+          negro: 2
+          rojo: 2
+        5,7:
+          negro: 2
+          rojo: 4
+        6,7:
+          negro: 3
+          rojo: 4
+        7,7:
+          negro: 4
+          rojo: 4
+      cabezal: ignorar
+  - nombre: Tablero 2
+    inicial:
+      ancho: 12
+      alto: 7
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        3,0:
+          negro: 5
+        8,1:
+          negro: 1
+        9,1:
+          negro: 2
+        10,1:
+          negro: 4
+        11,1:
+          negro: 2
+        7,2:
+          negro: 4
+        8,2:
+          negro: 3
+        2,3:
+          negro: 3
+        3,3:
+          negro: 1
+        8,3:
+          negro: 1
+        9,3:
+          negro: 2
+        0,4:
+          negro: 3
+        1,4:
+          negro: 2
+        2,4:
+          negro: 5
+        3,4:
+          negro: 4
+        2,5:
+          negro: 1
+        3,5:
+          negro: 2
+        4,5:
+          negro: 4
+        9,5:
+          negro: 2
+        10,5:
+          negro: 2
+        4,6:
+          negro: 1
+        5,6:
+          negro: 3
+        9,6:
+          negro: 2
+        10,6:
+          negro: 2
+    esperado:
+      celdas:
+        3,0:
+          negro: 5
+          rojo: 2
+        8,1:
+          negro: 1
+          rojo: 3
+        9,1:
+          negro: 2
+          rojo: 3
+        10,1:
+          negro: 4
+          rojo: 3
+        11,1:
+          negro: 2
+          rojo: 3
+        7,2:
+          negro: 4
+          rojo: 3
+        8,2:
+          negro: 3
+          rojo: 3
+        2,3:
+          negro: 3
+          rojo: 1
+        3,3:
+          negro: 1
+          rojo: 1
+        8,3:
+          negro: 1
+          rojo: 3
+        9,3:
+          negro: 2
+          rojo: 3
+        0,4:
+          negro: 3
+          rojo: 1
+        1,4:
+          negro: 2
+          rojo: 1
+        2,4:
+          negro: 5
+          rojo: 1
+        3,4:
+          negro: 4
+          rojo: 1
+        2,5:
+          negro: 1
+          rojo: 1
+        3,5:
+          negro: 2
+          rojo: 1
+        4,5:
+          negro: 4
+          rojo: 1
+        9,5:
+          negro: 2
+          rojo: 4
+        10,5:
+          negro: 2
+          rojo: 4
+        4,6:
+          negro: 1
+          rojo: 1
+        5,6:
+          negro: 3
+          rojo: 1
+        9,6:
+          negro: 2
+          rojo: 4
+        10,6:
+          negro: 2
+          rojo: 4
+      cabezal: ignorar
+  - nombre: Tablero 3
+    inicial:
+      ancho: 4
+      alto: 4
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        2,0:
+          negro: 4
+        3,0:
+          negro: 2
+        0,1:
+          negro: 1
+        3,1:
+          negro: 5
+        0,2:
+          negro: 2
+        1,2:
+          negro: 3
+        3,2:
+          negro: 3
+        1,3:
+          negro: 1
+    esperado:
+      celdas:
+        2,0:
+          negro: 4
+          rojo: 2
+        3,0:
+          negro: 2
+          rojo: 2
+        0,1:
+          negro: 1
+          rojo: 1
+        3,1:
+          negro: 5
+          rojo: 2
+        0,2:
+          negro: 2
+          rojo: 1
+        1,2:
+          negro: 3
+          rojo: 1
+        3,2:
+          negro: 3
+          rojo: 2
+        1,3:
+          negro: 1
+          rojo: 1
+      cabezal: ignorar
+borrador: false

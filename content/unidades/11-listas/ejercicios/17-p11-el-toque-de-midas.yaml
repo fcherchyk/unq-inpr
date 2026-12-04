@@ -1,0 +1,6 @@
+slug: p11-el-toque-de-midas
+titulo: El toque de Midas
+seccion: Recorriendo listas y construyendo otras
+fuente: Guía P11
+borrador: true
+enunciado: Escribir la función transformadasTodasEnOro_, que dada una lista de cartas describe la lista donde cada elemento es la misma carta, pero de Oros. Por ejemplo, s la lista tiene el 7 de Bastos y el 3 de Espadas, se debe devolver la lista con el 7 de Oros y el 3 de Oros.

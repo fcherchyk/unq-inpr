@@ -1,0 +1,5 @@
+slug: alternativa-condicional
+nombre: Alternativa condicional
+descripcion: >-
+  if / elseif / else: elegir qué comandos ejecutar según una condición. Comparaciones entre valores del mismo tipo.
+habilita: [alternativa, comparaciones]

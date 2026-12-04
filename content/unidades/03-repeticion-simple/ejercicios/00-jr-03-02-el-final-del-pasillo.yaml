@@ -1,0 +1,205 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-3-2-el-final-del-pasillo
+titulo: El final del pasillo
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 3.2
+modo: bloques
+enunciado: |
+  Escribí un procedimiento al que tenés que ponerle como nombre "`Llegar al final del pasillo`" que permita al Beto moverse por un pasillo 
+  en forma de L, como el que muestra la figura, hasta llegar a la otra punta:
+
+  ![Tablero inicial](/media/jr/jr-3-2-el-final-del-pasillo/imagen-1.png)
+
+  Una vez más, los procedimientos primitivos para representar al Beto ya vienen definidos. 
+  Tené en cuenta que en esta actividad Beto no puede moverse a donde hay una pared (representada por bolitas negras), 
+  ya que éstas tienen dispositivos explosivos que se activan por contacto.
+
+  Acordate de usar una repetición para las tareas que se repiten mucho.
+contratos: ninguno
+limite_pasos: 500000
+api: |-
+  /*@ATTRIBUTE@block_name@Mover al Beto al _@*/
+  procedure MoverAlBetoAl_(dir) {
+      if (not hayBolitas(Azul)) { BOOM("Beto no está en esta celda") }
+  	if (not puedeMover(dir))  { BOOM("Beto no se puede mover fuera del escenario") }
+      Sacar(Azul)
+      Mover(dir)
+      if (hayBolitas(Negro))    { BOOM("Tocaste una pared explosiva") }
+      Poner(Azul)
+  }
+tablero: &a1
+  ancho: 12
+  alto: 4
+  cabezal:
+    - 10
+    - 2
+  celdas:
+    9,3:
+      negro: 1
+    10,3:
+      negro: 1
+    11,3:
+      negro: 1
+    0,2:
+      negro: 1
+    1,2:
+      negro: 1
+    2,2:
+      negro: 1
+    3,2:
+      negro: 1
+    4,2:
+      negro: 1
+    5,2:
+      negro: 1
+    6,2:
+      negro: 1
+    7,2:
+      negro: 1
+    8,2:
+      negro: 1
+    9,2:
+      negro: 1
+    10,2:
+      azul: 1
+    11,2:
+      negro: 1
+    0,1:
+      negro: 1
+    11,1:
+      negro: 1
+    0,0:
+      negro: 1
+    1,0:
+      negro: 1
+    2,0:
+      negro: 1
+    3,0:
+      negro: 1
+    4,0:
+      negro: 1
+    5,0:
+      negro: 1
+    6,0:
+      negro: 1
+    7,0:
+      negro: 1
+    8,0:
+      negro: 1
+    9,0:
+      negro: 1
+    10,0:
+      negro: 1
+    11,0:
+      negro: 1
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - Procedimientos primitivos
+    - Mis procedimientos
+    - RepeticionSimple
+    - EXPRESIONES
+    - Color
+    - Direccion
+    - Numero
+    - DEFINICIONES
+    - procedures_defnoreturnnoparams
+    - procedures_defnoreturn
+  deshabilitados:
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - Color
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><variables></variables><block type="Program" id="sah?W8uHl^-|KV#J_g2i" deletable="false" x="87" y="44"><mutation timestamp="1534896594903"></mutation></block></xml>
+vestimenta:
+  nombre: El final del pasillo
+  activa: true
+  reglas:
+    - imagen: jr/vestimentas/9396098dcdf33f62.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/473a9095712b4040.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/d1bb3da1f522213d.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 0
+        rojo: 0
+tests:
+  - nombre: Tablero del proyecto
+    inicial: *a1
+    esperado:
+      celdas:
+        0,0:
+          negro: 1
+        1,0:
+          negro: 1
+        2,0:
+          negro: 1
+        3,0:
+          negro: 1
+        4,0:
+          negro: 1
+        5,0:
+          negro: 1
+        6,0:
+          negro: 1
+        7,0:
+          negro: 1
+        8,0:
+          negro: 1
+        9,0:
+          negro: 1
+        10,0:
+          negro: 1
+        11,0:
+          negro: 1
+        0,1:
+          negro: 1
+        1,1:
+          azul: 1
+        11,1:
+          negro: 1
+        0,2:
+          negro: 1
+        1,2:
+          negro: 1
+        2,2:
+          negro: 1
+        3,2:
+          negro: 1
+        4,2:
+          negro: 1
+        5,2:
+          negro: 1
+        6,2:
+          negro: 1
+        7,2:
+          negro: 1
+        8,2:
+          negro: 1
+        9,2:
+          negro: 1
+        11,2:
+          negro: 1
+        9,3:
+          negro: 1
+        10,3:
+          negro: 1
+        11,3:
+          negro: 1
+      cabezal: ignorar
+borrador: false

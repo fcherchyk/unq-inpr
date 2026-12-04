@@ -1,0 +1,302 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-2-4-la-gran-aventura-del-mar-encantado
+titulo: La gran aventura del mar encantado
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 2.4
+modo: bloques
+enunciado: |
+  *“La mañana empezó mal para nuestra heroína: el Caballero Negro había secuestrado al Príncipe 
+  y ella aún no había arreglado las cosas con el Mago. 
+  Hacía dos días había discutido con el Mago, y le había sacado su sombrero mágico, escondiéndolo en un cofre. 
+  Pero el Mago era el único que podía darle la espada encantada que le iba a permitir vencer al Caballero Negro. 
+  La cosa no podía quedar así: tenía que salvar al Príncipe. 
+  Y cumplir juntos el sueño de pasear en Unicornio”*
+
+  Tenés que escribir un programa que cuente la historia de *“La gran aventura del mar encantado”*. 
+  La idea es ayudar a la protagonista a rescatar a su príncipe. 
+  Para hacerlo tiene que cumplir con una serie de tareas, en orden. 
+  Primero tiene que buscar la llave; cuando la tenga, la tiene que usar para abrir el cofre y sacar el 
+  sombrero mágico; luego le cambia el sombrero mágico al mago por la espada encantada, y con la espada va
+  a atacar al caballero, cumpliendo su misión de rescate; la aventura termina cuando la protagonista lleva 
+  al príncipe hasta el unicornio y escapan juntos.
+
+  ![Tablero inicial con vestimenta](/media/jr/jr-2-4-la-gran-aventura-del-mar-encantado/imagen-1.png)
+
+  Para contar la historia, lo mejor es escribir un procedimiento para cada parte. 
+  Para que no te preocupes por la representación, en el proyecto ya están hechos los procedimientos 
+  primitivos que te permiten hacer las acciones básicas y la vestimenta para que veas la historia con 
+  imágenes, y no con bolitas; vos solamente tenés que contar la historia. 
+  Tenés que tener cuidado: si la protagonista se cae o pasa por alguno de los lugares de las pruebas sin tener 
+  los elementos necesarios, el programa va a fallar. 
+
+  > **El dato**
+  >
+  > Si bien podés resolverlo sin procedimientos, lo interesante es que el programa resultante se lea como una 
+  > historia. Vos tenés que elegir bien los nombres de los procedimientos para que esto sea así. Por ejemplo, para la primera prueba podés hacer un procedimiento 'Ir a la llave', y otro 'Buscar la llave' que use al procedimiento anterior para ir a la llave y agarrarla.
+
+  Los procedimientos, además de ayudar a que los programas sean más cortos y fáciles de modificar, también 
+  hacen que el programa sea más fácil de entender, al permitir expresar la solución utilizando el vocabulario 
+  del problema. 
+  Si los procedimientos se eligen y nombran bien, cualquier persona que lea el programa podrá entender cuál 
+  fue la intención de quien lo programó, cuál es el problema y cómo se soluciona.
+contratos: ninguno
+limite_pasos: 500000
+api: |-
+  procedure MoverProtagonistaAl_(dir) {
+      if (not auxHayProtagonista()) { BOOM("La protagonista no está en esta celda") }
+      if (not auxTodaviaNoHuyo())   { BOOM("La protagonista ya huyó") }
+      nroAzules := nroBolitas(Azul)
+      repeat (nroAzules) { Sacar(Azul) }
+      Mover(dir)
+      if ((nroBolitas(Verde) > nroAzules)) { BOOM("Todavia no estoy lista para enfrentar este desafío") }
+      if (hayBolitas(Negro)) { BOOM("Ya resolví este desafío") }
+      repeat (nroAzules) { Poner(Azul) }
+  }
+
+  procedure AgarrarLaLlave() {
+      if (not auxHayProtagonista()) { BOOM("La protagonista no está en esta celda") }
+      if (not auxHayLlave())        { BOOM("No estoy sobre la llave") }
+      Sacar(Verde) Poner(Azul)
+  }
+
+  procedure AbrirElCofreYAgarrarElSombrero() {
+      if (not auxHayProtagonista()) { BOOM("La protagonista no está en esta celda") }
+      if (not auxHayCofre())        { BOOM("No estoy sobre el cofre") }
+      if (not auxTieneLlave())      { BOOM("No tengo la llave") }
+      Poner(Negro) Poner(Azul)
+  }
+
+  procedure DarElSombreroAlMago() {
+      if (not auxHayProtagonista()) { BOOM("La protagonista no está en esta celda") }
+      if (not auxHayMago())         { BOOM("No estoy sobre el mago") }
+      if (not auxTieneSombrero())   { BOOM("No tengo el sombrero") }
+      Poner(Negro) Poner(Azul)
+  }
+
+  procedure AtacarAlCaballeroConLaEspada() {
+      if (not auxHayProtagonista()) { BOOM("La protagonista no está en esta celda") }
+      if (not auxHayCaballero())    { BOOM("No estoy donde está el caballero") }
+      if (not auxTieneEspada())     { BOOM("No tengo la espada") }
+      Poner(Negro) Poner(Azul)
+  }
+
+  procedure HuirEnElUnicornio() {
+      if (not auxHayProtagonista()) { BOOM("La protagonista no está en esta celda") }
+      if (not auxHayUnicornio())    { BOOM("No estoy donde está el unicornio") }
+      if (not auxTieneAlNovio())    { BOOM("No rescate aun a mi novio") }
+      Poner(Negro) Poner(Azul)
+  }
+
+  function auxTodaviaNoHuyo()   { IrAlBorde(Sur) IrAlBorde(Este) return(not hayBolitas(Negro)) }
+  function auxHayProtagonista() { return(hayBolitas(Azul)) }
+  function auxTieneLlave()      { return(nroBolitas(Azul)  == 2) }
+  function auxTieneSombrero()   { return(nroBolitas(Azul)  == 3) }
+  function auxTieneEspada()     { return(nroBolitas(Azul)  == 4) }
+  function auxTieneAlNovio()    { return(nroBolitas(Azul)  == 5) }
+  function auxHayLlave()        { return(nroBolitas(Verde) == 1) }
+  function auxHayCofre()        { return(nroBolitas(Verde) == 2) }
+  function auxHayMago()         { return(nroBolitas(Verde) == 3) }
+  function auxHayCaballero()    { return(nroBolitas(Verde) == 4) }
+  function auxHayUnicornio()    { return(nroBolitas(Verde) == 5) }
+tablero: &a1
+  ancho: 5
+  alto: 5
+  cabezal:
+    - 0
+    - 0
+  celdas:
+    0,0:
+      azul: 1
+    1,0:
+      verde: 3
+    4,0:
+      verde: 5
+    2,2:
+      verde: 4
+    4,3:
+      verde: 1
+    0,4:
+      verde: 2
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - Procedimientos primitivos
+    - Mis procedimientos
+    - EXPRESIONES
+    - Color
+    - Direccion
+    - DEFINICIONES
+    - procedures_defnoreturnnoparams
+  deshabilitados:
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - Color
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><variables></variables><block type="Program" id="BNMJ!qW1yl0MS4-/Vsn[" deletable="false" x="30" y="30"><mutation timestamp="1646328937592"></mutation></block></xml>
+vestimenta:
+  nombre: La gran aventura
+  activa: true
+  reglas:
+    - imagen: jr/vestimentas/d6f23a0ae6ba0e16.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/326842e101dd7bbd.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/93acd5a14d0a1e69.png
+      cuando:
+        negro: 0
+        azul: 2
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/b0c69fc944e939c3.png
+      cuando:
+        negro: 0
+        azul: 3
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/875c01bd01968602.png
+      cuando:
+        negro: 0
+        azul: 4
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/1dd68252e498d21c.png
+      cuando:
+        negro: 0
+        azul: 5
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/b503c15fb1b4770b.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 1
+        rojo: 0
+    - imagen: jr/vestimentas/03d8f1a96d04b45c.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 1
+        rojo: 0
+    - imagen: jr/vestimentas/bf7ac7440c0b4bee.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 2
+        rojo: 0
+    - imagen: jr/vestimentas/857811fadbbe59ff.png
+      cuando:
+        negro: 0
+        azul: 2
+        verde: 2
+        rojo: 0
+    - imagen: jr/vestimentas/b3548b2a63702f21.png
+      cuando:
+        negro: 1
+        azul: 3
+        verde: 2
+        rojo: 0
+    - imagen: jr/vestimentas/b9ebef9658e300fa.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 2
+        rojo: 0
+    - imagen: jr/vestimentas/4514e9941aaed377.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 3
+        rojo: 0
+    - imagen: jr/vestimentas/1b1e8309e0861cd7.png
+      cuando:
+        negro: 0
+        azul: 3
+        verde: 3
+        rojo: 0
+    - imagen: jr/vestimentas/1a0655d428e6d453.png
+      cuando:
+        negro: 1
+        azul: 4
+        verde: 3
+        rojo: 0
+    - imagen: jr/vestimentas/fb6870b6d4e0a26c.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 3
+        rojo: 0
+    - imagen: jr/vestimentas/85655944019a1a77.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 4
+        rojo: 0
+    - imagen: jr/vestimentas/ecf967a1f7acc3bb.png
+      cuando:
+        negro: 0
+        azul: 4
+        verde: 4
+        rojo: 0
+    - imagen: jr/vestimentas/eabc5dd6beb9279a.png
+      cuando:
+        negro: 1
+        azul: 5
+        verde: 4
+        rojo: 0
+    - imagen: jr/vestimentas/7faf66121ea0825c.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 4
+        rojo: 0
+    - imagen: jr/vestimentas/be05fcdddc4a7ef6.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 5
+        rojo: 0
+    - imagen: jr/vestimentas/2fbc9e5780b1744a.png
+      cuando:
+        negro: 0
+        azul: 5
+        verde: 5
+        rojo: 0
+    - imagen: jr/vestimentas/bc8bcd15bbb1146f.png
+      cuando:
+        negro: 1
+        azul: 6
+        verde: 5
+        rojo: 0
+tests:
+  - nombre: Tablero del proyecto
+    inicial: *a1
+    esperado:
+      celdas:
+        1,0:
+          negro: 1
+          verde: 3
+        4,0:
+          azul: 6
+          negro: 1
+          verde: 5
+        2,2:
+          negro: 1
+          verde: 4
+        0,4:
+          negro: 1
+          verde: 2
+      cabezal: ignorar
+borrador: false

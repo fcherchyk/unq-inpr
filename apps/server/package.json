@@ -1,0 +1,19 @@
+{
+  "name": "@pg/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --clear-screen=false src/main.ts",
+    "start": "tsx src/main.ts",
+    "seed": "tsx src/main.ts --solo-seed"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.1",
+    "@fastify/cookie": "^11.1.5",
+    "@pg/content": "*",
+    "@pg/lang-core": "*",
+    "fastify": "^5.12.8",
+    "zod": "^3.24.0"
+  }
+}

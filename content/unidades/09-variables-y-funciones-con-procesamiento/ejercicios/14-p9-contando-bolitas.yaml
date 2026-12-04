@@ -1,0 +1,11 @@
+slug: p9-contando-bolitas
+titulo: Contando bolitas
+seccion: Variables y acumulaciones
+fuente: Guía P9
+borrador: true
+enunciado: |-
+  Escribir la función nroBolitas_EnLaFilaActual que describa la cantidad de bolitas del color dado en la fila actual.
+
+  a. Escribir la solución con un recorrido de la fila actual que utilice una variable cantidadDeBolitasYaVistas cuyo propósito sea describir la cantidad de bolitas del color correspondiente que se contaron en cada momento. ¿Cuántas se vieron antes de empezar a contar? ¿Cómo estar seguro que se consideraron todas las celdas para contarlas?
+
+  b. ¿En qué celda queda el cabezal al utilizar la función desde cualquier punto del programa? ¿Por qué?

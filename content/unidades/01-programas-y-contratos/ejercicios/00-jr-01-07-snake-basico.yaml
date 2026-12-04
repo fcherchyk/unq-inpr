@@ -1,0 +1,96 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-1-7-snake-basico
+titulo: Snake básico
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 1.7
+modo: bloques
+enunciado: |
+  Como verás, el tablero inicial muestra algunas bolitas rojas (siempre en la misma posición) 
+  que representan manzanas. El objetivo de la actividad es que dibujes una serie de bolitas verdes, 
+  que representen a una víbora avanzando hasta cada una de las “manzanas” donde se las “come” 
+  (o sea, saca la bolita roja). Las manzanas se pueden comer en cualquier orden. 
+  La víbora no puede pasar por encima de ella misma; es decir, no puede pasar por lugares que ya 
+  tengan una bolita verde.
+  El tablero inicial se muestra en la siguiente imagen. 
+  Tené en cuenta que el cabezal siempre empieza en la esquina suroeste:
+
+  ![Tablero inicial](/media/jr/jr-1-7-snake-basico/imagen-1.png)
+
+  Algunos posibles tableros finales se muestran en las imágenes siguientes. 
+  La variación está en el orden en que se comieron las manzanas. 
+  Tu programa debería producir un tablero final que coma todas las manzanas, y que podría ser 
+  uno de los que se muestran u otros diferentes. 
+  ¿Te atrevés a conseguir uno que no sea de los que se muestran?
+
+  ![Algunos tableros finales posibles](/media/jr/jr-1-7-snake-basico/imagen-2.png)
+
+  > **Comentá lo que hiciste**
+  >
+  > Sería bueno que agregues un comentario que sirva de
+  > recordatorio para saber que recorrido hace la vibora
+  > para comer las manzanas. De esta forma _no hace falta_
+  > _leer todo el código para entender cómo va a funcionar_
+  > _tu programa_.
+contratos: ninguno
+limite_pasos: 500000
+tablero: &a1
+  ancho: 6
+  alto: 6
+  cabezal:
+    - 0
+    - 0
+  celdas:
+    3,1:
+      rojo: 1
+    1,4:
+      rojo: 1
+    4,5:
+      rojo: 1
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - Sacar
+    - Mover
+    - IrAlBorde
+    - EXPRESIONES
+    - Color
+    - Direccion
+  deshabilitados:
+    - IrAlBorde
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><variables></variables><block type="Program" id="xNzh1;YBQXN0{YVlEc#S" deletable="false" movable="false" editable="false" x="30" y="30"><mutation timestamp="1645891974045"></mutation></block></xml>
+tests:
+  - nombre: Tablero del proyecto
+    inicial: *a1
+    esperado:
+      celdas:
+        0,0:
+          verde: 1
+        1,0:
+          verde: 1
+        2,0:
+          verde: 1
+        3,0:
+          verde: 1
+        3,1:
+          verde: 1
+        4,1:
+          verde: 1
+        4,2:
+          verde: 1
+        4,3:
+          verde: 1
+        1,4:
+          verde: 1
+        4,4:
+          verde: 1
+        1,5:
+          verde: 1
+        2,5:
+          verde: 1
+        3,5:
+          verde: 1
+        4,5:
+          verde: 1
+      cabezal: ignorar
+borrador: false

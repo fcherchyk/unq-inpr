@@ -1,0 +1,270 @@
+import { cpSync, mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { buildApp } from '../src/app.ts';
+import { hashPassword } from '../src/auth.ts';
+import { migrate, openPglite, type Db } from '../src/db.ts';
+import { memoryMailer } from '../src/mailer.ts';
+
+const root = resolve(import.meta.dirname, '../../..');
+const contenidoReal = join(root, 'content');
+// the text-exercise tests assume the guide without the Gobstones Jr blocks activities (imported separately)
+const contentDir = mkdtempSync(join(tmpdir(), 'contenido-'));
+cpSync(contenidoReal, contentDir, { recursive: true, filter: (f) => !/[/\\](00|90)-jr-[^/\\]*$|[/\\]media[/\\]jr$/.test(f) });
+const sol = (f: string) => readFileSync(join(contentDir, 'unidades', f + '.solucion.gbs'), 'utf8');
+
+let db: Db;
+let app: Awaited<ReturnType<typeof buildApp>>;
+const mailer = memoryMailer();
+
+async function user(email: string, rol: string, password = 'clave-1234') {
+  const { rows } = await db.query<{ id: number }>(
+    'INSERT INTO usuarios (email, nombre, perfil_actual, password_hash, password_temporal) VALUES ($1, $2, $3, $4, false) RETURNING id',
+    [email, email.split('@')[0], rol, await hashPassword(password)],
+  );
+  await db.query('INSERT INTO perfiles (usuario_id, rol) VALUES ($1, $2)', [rows[0]!.id, rol]);
+}
+
+async function login(email: string, password = 'clave-1234') {
+  const r = await app.inject({ method: 'POST', url: '/api/auth/login', payload: { email, password } });
+  expect(r.statusCode, r.body).toBe(200);
+  const c = r.cookies.find((c) => c.name === 'sid')!;
+  return (method: 'GET' | 'POST' | 'PUT' | 'DELETE', url: string, payload?: object) => app.inject({ method, url, payload, cookies: { sid: c.value } });
+}
+
+beforeAll(async () => {
+  db = await openPglite();
+  await migrate(db);
+  app = await buildApp({ db, mailer, contentDir });
+  await user('admin@x.test', 'admin');
+  await user('docente@x.test', 'docente');
+  await user('ayudante@x.test', 'ayudante');
+  await user('ana@x.test', 'alumno');
+  await db.query(`INSERT INTO herramientas_habilitadas (herramienta) VALUES ('programas'), ('contratos')`);
+}, 60_000);
+
+afterAll(async () => {
+  await app.close();
+  await db.close();
+});
+
+describe('auth', () => {
+  it('rejects a wrong password', async () => {
+    const r = await app.inject({ method: 'POST', url: '/api/auth/login', payload: { email: 'ana@x.test', password: 'nope' } });
+    expect(r.statusCode).toBe(401);
+  });
+
+  it('imports students by CSV, mails a temporary password and forces a change', async () => {
+    const admin = await login('admin@x.test');
+    const r = await admin('POST', '/api/admin/usuarios/importar', { csv: 'email,nombre\nbeto@x.test,Beto\nmal-email,Nadie\nana@x.test,Ana' });
+    expect(r.json()).toMatchObject({ creados: ['beto@x.test'], existentes: ['ana@x.test'] });
+    expect(r.json().errores).toHaveLength(1);
+    const mail = mailer.sent.find((m) => m.to === 'beto@x.test')!;
+    const temp = /^\s{4}(\S+)$/m.exec(mail.text)![1]!;
+
+    const beto = await login('beto@x.test', temp);
+    expect((await beto('GET', '/api/guia')).json().code).toBe('DEBE_CAMBIAR_PASSWORD');
+    expect((await beto('POST', '/api/auth/cambiar-password', { actual: temp, nueva: 'corta' })).statusCode).toBe(400);
+    expect((await beto('POST', '/api/auth/cambiar-password', { actual: temp, nueva: 'nueva-clave-1' })).statusCode).toBe(200);
+    const beto2 = await login('beto@x.test', 'nueva-clave-1');
+    expect((await beto2('GET', '/api/guia')).statusCode).toBe(200);
+  });
+
+  it('expired temporary passwords cannot log in', async () => {
+    const admin = await login('admin@x.test');
+    await admin('POST', '/api/admin/usuarios', { email: 'caro@x.test', nombre: 'Caro' });
+    const temp = /^\s{4}(\S+)$/m.exec(mailer.sent.at(-1)!.text)![1]!;
+    await db.query(`UPDATE usuarios SET password_expira = now() - interval '1 day' WHERE email = 'caro@x.test'`);
+    const r = await app.inject({ method: 'POST', url: '/api/auth/login', payload: { email: 'caro@x.test', password: temp } });
+    expect(r.json().code).toBe('PASSWORD_VENCIDA');
+  });
+});
+
+describe('profiles', () => {
+  it('a user with several profiles switches between them and the last choice is remembered on the next login', async () => {
+    const admin = await login('admin@x.test');
+    // importing an existing email with another role adds the profile instead of creating a user
+    const imp = (await admin('POST', '/api/admin/usuarios/importar', { csv: 'docente@x.test,Docente,alumno' })).json();
+    expect(imp.perfilesAgregados).toEqual(['docente@x.test']);
+
+    let doc = await login('docente@x.test');
+    let me = (await doc('GET', '/api/auth/me')).json().usuario;
+    expect(me.perfiles).toEqual(['alumno', 'docente']);
+    expect(me.rol).toBe('docente');
+    expect((await doc('POST', '/api/auth/perfil', { rol: 'admin' })).statusCode).toBe(403);
+    expect((await doc('POST', '/api/auth/perfil', { rol: 'alumno' })).json().usuario.rol).toBe('alumno');
+    // as a student: student endpoints work, staff ones do not
+    expect((await doc('GET', '/api/staff/bandeja')).statusCode).toBe(403);
+    expect((await doc('GET', '/api/guia')).json().unidades[0].ejercicios[0].estado).toBe('disponible');
+
+    doc = await login('docente@x.test');
+    me = (await doc('GET', '/api/auth/me')).json().usuario;
+    expect(me.rol).toBe('alumno');
+    await doc('POST', '/api/auth/perfil', { rol: 'docente' });
+
+    // removing a profile; the last one cannot be removed
+    const id = me.id;
+    expect((await admin('DELETE', `/api/admin/usuarios/${id}/perfiles/alumno`)).statusCode).toBe(200);
+    expect((await admin('DELETE', `/api/admin/usuarios/${id}/perfiles/docente`)).statusCode).toBe(400);
+  });
+});
+
+describe('progression', () => {
+  it('only the first exercise is available at the start; the rest are locked', async () => {
+    const ana = await login('ana@x.test');
+    const g = (await ana('GET', '/api/guia')).json();
+    const ej = g.unidades[0].ejercicios;
+    expect(ej[0].estado).toBe('disponible');
+    expect(ej[1].estado).toBe('bloqueado');
+    expect(g.unidades[1].ejercicios[0].estado).toBe('bloqueado');
+    expect((await ana('GET', '/api/ejercicios/p1-moviendo-bolitas')).statusCode).toBe(403);
+  });
+
+  it('disponible → en_progreso → tests_fallidos → tests_ok, which unlocks the next', async () => {
+    const ana = await login('ana@x.test');
+    const slug = 'p1-reemplazando-bolitas';
+    let r = await ana('PUT', `/api/ejercicios/${slug}/borrador`, { codigo: 'program {\n  Sacar(Rojo)\n}' });
+    expect(r.json().estado).toBe('en_progreso');
+
+    r = await ana('POST', `/api/ejercicios/${slug}/entregas`, { codigo: 'program {\n  Sacar(Rojo)\n}' });
+    expect(r.json()).toMatchObject({ aprobada: false, estado: { estado: 'tests_fallidos' }, siguiente: { estado: 'bloqueado' } });
+    // hidden tests do not reveal the expected board
+    expect(r.json().resultado.tests.find((t: { oculto: boolean }) => t.oculto).esperado).toBeUndefined();
+
+    r = await ana('POST', `/api/ejercicios/${slug}/entregas`, { codigo: sol('01-programas-y-contratos/ejercicios/01-p1-reemplazando-bolitas') });
+    expect(r.json()).toMatchObject({ aprobada: true, estado: { estado: 'tests_ok', entregas: 2 }, siguiente: { slug: 'p1-moviendo-bolitas', estado: 'disponible' } });
+
+    // a later failing submission does not lose the pass
+    r = await ana('POST', `/api/ejercicios/${slug}/entregas`, { codigo: 'program { }' });
+    expect(r.json().estado.estado).toBe('tests_ok');
+    expect((await ana('GET', '/api/ejercicios/p1-moviendo-bolitas')).statusCode).toBe(200);
+  });
+
+  it('locked tools are rejected by the server and units stay closed until their tools are unlocked', async () => {
+    const ana = await login('ana@x.test');
+    const r = await ana('POST', '/api/ejercicios/p1-moviendo-bolitas/entregas', {
+      codigo: 'program { Mover1() }\nprocedure Mover1() { Sacar(Negro) Mover(Este) Poner(Negro) }',
+    });
+    expect(r.json().aprobada).toBe(false);
+    expect(r.json().resultado.diagnostics[0].code).toBe('TOOL_LOCKED');
+
+    // pass all of unit 1: unit 2 is still closed because "procedimientos" is locked
+    for (const f of ['02-p1-moviendo-bolitas', '03-p1-poniendo-en-vecinas', '04-p1-cuadrados-verdes', '04b-p1-sacando-cuadrados-verdes', '06-p1-sacando-un-cuadrado']) {
+      const slug = f.replace(/^\d+b?-/, '');
+      const res = await ana('POST', `/api/ejercicios/${slug}/entregas`, { codigo: sol('01-programas-y-contratos/ejercicios/' + f) });
+      expect(res.json().aprobada, slug + ' ' + res.body).toBe(true);
+    }
+    let g = (await ana('GET', '/api/guia')).json();
+    expect(g.unidades[1].ejercicios[0].estado).toBe('bloqueado');
+
+    const admin = await login('admin@x.test');
+    expect((await admin('PUT', '/api/admin/herramientas/procedimientos', { habilitada: true })).statusCode).toBe(200);
+    g = (await ana('GET', '/api/guia')).json();
+    expect(g.unidades[1].abierta).toBe(true);
+    expect(g.unidades[1].ejercicios[0].estado).toBe('disponible');
+  });
+});
+
+describe('review flags and comments', () => {
+  it('student asks for review; counted per unit; staff inbox lists it', async () => {
+    const ana = await login('ana@x.test');
+    expect((await ana('POST', '/api/ejercicios/p1-moviendo-bolitas/pedir-revision')).json()).toMatchObject({ revision: 'to_review', yaPedida: false });
+    expect((await ana('POST', '/api/ejercicios/p1-moviendo-bolitas/pedir-revision')).json().yaPedida).toBe(true);
+    await ana('POST', '/api/ejercicios/p1-poniendo-en-vecinas/pedir-revision');
+
+    const ayu = await login('ayudante@x.test');
+    const b = (await ayu('GET', '/api/staff/bandeja?filtro=a_revisar')).json();
+    expect(b.items.map((i: { ejercicio: string }) => i.ejercicio).sort()).toEqual(['p1-moviendo-bolitas', 'p1-poniendo-en-vecinas']);
+    expect(b.conteos.auto_aprobados).toBeGreaterThan(0);
+
+    const doc = await login('docente@x.test');
+    const p = (await doc('GET', '/api/docente/progreso')).json();
+    const anaRow = p.alumnos.find((a: { email: string }) => a.email === 'ana@x.test');
+    expect(anaRow.pedidosPorUnidad['programas-y-contratos']).toBe(2);
+  });
+
+  it('ayudante can comment and mark reviewed_ok but not rework; docente can rework', async () => {
+    const ayu = await login('ayudante@x.test');
+    const anaId = (await db.query<{ id: number }>(`SELECT id FROM usuarios WHERE email = 'ana@x.test'`)).rows[0]!.id;
+    let r = await ayu('POST', '/api/staff/comentarios', { alumnoId: anaId, ejercicio: 'p1-moviendo-bolitas', tipo: 'linea', lineaDesde: 2, texto: 'Bien!' });
+    expect(r.statusCode, r.body).toBe(200);
+    const det = (await ayu('GET', `/api/staff/alumnos/${anaId}/ejercicios/p1-moviendo-bolitas`)).json();
+    expect(det.progreso.revision).toBe('commented');
+    expect(det.comentarios[0]).toMatchObject({ tipo: 'linea', linea_desde: 2, linea_hasta: 2 });
+
+    expect((await ayu('POST', '/api/staff/revision', { alumnoId: anaId, ejercicio: 'p1-poniendo-en-vecinas', revision: 'rework' })).statusCode).toBe(403);
+    expect((await ayu('POST', '/api/staff/revision', { alumnoId: anaId, ejercicio: 'p1-poniendo-en-vecinas', revision: 'reviewed_ok' })).statusCode).toBe(200);
+    expect((await ayu('GET', '/api/docente/progreso')).statusCode).toBe(403);
+
+    const doc = await login('docente@x.test');
+    expect((await doc('POST', '/api/staff/revision', { alumnoId: anaId, ejercicio: 'p1-reemplazando-bolitas', revision: 'rework' })).statusCode).toBe(200);
+
+    // the student sees the comment; resubmitting a passing solution sends it back to review
+    const ana = await login('ana@x.test');
+    expect((await ana('GET', '/api/ejercicios/p1-moviendo-bolitas')).json().comentarios[0].texto).toBe('Bien!');
+    const re = await ana('POST', '/api/ejercicios/p1-reemplazando-bolitas/entregas', { codigo: sol('01-programas-y-contratos/ejercicios/01-p1-reemplazando-bolitas') });
+    expect(re.json().estado).toMatchObject({ estado: 'tests_ok', revision: 'to_review' });
+  });
+
+  it('comments become historical when the student asks for review again', async () => {
+    const ayu = await login('ayudante@x.test');
+    const ana = await login('ana@x.test');
+    const anaId = (await db.query<{ id: number }>(`SELECT id FROM usuarios WHERE email = 'ana@x.test'`)).rows[0]!.id;
+    const slug = 'p1-moviendo-bolitas';
+    const flags = async () => (await ana('GET', `/api/ejercicios/${slug}`)).json().comentarios.map((c: { texto: string; historico: boolean }) => [c.texto, c.historico]);
+    expect(await flags()).toEqual([['Bien!', false]]);
+    // the comment was made after the first request, so it is current until the student asks again
+    await db.query(`UPDATE comentarios SET creado = creado - interval '1 minute'`);
+    expect((await ana('POST', `/api/ejercicios/${slug}/pedir-revision`)).json().yaPedida).toBe(false);
+    expect(await flags()).toEqual([['Bien!', true]]);
+    await ayu('POST', '/api/staff/comentarios', { alumnoId: anaId, ejercicio: slug, tipo: 'ejercicio', texto: 'Ahora sí' });
+    expect(await flags()).toEqual([['Bien!', true], ['Ahora sí', false]]);
+    const det = (await ayu('GET', `/api/staff/alumnos/${anaId}/ejercicios/${slug}`)).json();
+    expect(det.comentarios.map((c: { historico: boolean }) => c.historico)).toEqual([true, false]);
+  });
+
+  it('students cannot use staff endpoints', async () => {
+    const ana = await login('ana@x.test');
+    expect((await ana('GET', '/api/staff/bandeja')).statusCode).toBe(403);
+    expect((await ana('PUT', '/api/admin/herramientas/variables', { habilitada: true })).statusCode).toBe(403);
+  });
+
+  it('unenrolled students lose their sessions', async () => {
+    const admin = await login('admin@x.test');
+    const ana = await login('ana@x.test');
+    const anaId = (await db.query<{ id: number }>(`SELECT id FROM usuarios WHERE email = 'ana@x.test'`)).rows[0]!.id;
+    await admin('POST', `/api/admin/usuarios/${anaId}/baja`);
+    expect((await ana('GET', '/api/guia')).statusCode).toBe(401);
+  });
+});
+
+describe('Gobstones Jr blocks activities', () => {
+  it('activities without automatic tests do not hold back the next one; a blocks solution is corrected like text', async () => {
+    const db2 = await openPglite();
+    await migrate(db2);
+    const app2 = await buildApp({ db: db2, mailer: memoryMailer(), contentDir: contenidoReal });
+    const { rows } = await db2.query<{ id: number }>(
+      `INSERT INTO usuarios (email, nombre, perfil_actual, password_hash, password_temporal) VALUES ('jr@x.test', 'jr', 'alumno', $1, false) RETURNING id`,
+      [await hashPassword('clave-1234')],
+    );
+    await db2.query(`INSERT INTO perfiles (usuario_id, rol) VALUES ($1, 'alumno')`, [rows[0]!.id]);
+    await db2.query(`INSERT INTO herramientas_habilitadas (herramienta) VALUES ('programas'), ('contratos')`);
+    const r = await app2.inject({ method: 'POST', url: '/api/auth/login', payload: { email: 'jr@x.test', password: 'clave-1234' } });
+    const sid = r.cookies.find((c) => c.name === 'sid')!.value;
+    const req = (method: 'GET' | 'POST', url: string, payload?: object) => app2.inject({ method, url, payload, cookies: { sid } });
+
+    const ej = (await req('GET', '/api/guia')).json().unidades[0].ejercicios as { slug: string; estado: string; borrador: boolean }[];
+    // 1.1 and 1.2 are explorations (drafts): the first activity with tests is available too, the one after it is not
+    expect(ej.slice(0, 3).map((e) => [e.borrador, e.estado])).toEqual([[true, 'disponible'], [true, 'disponible'], [false, 'disponible']]);
+    expect(ej[3]!.estado).toBe('bloqueado');
+
+    // generated code + the blocks comment, as the blocks editor saves it
+    const codigo = readFileSync(join(contenidoReal, 'unidades/01-programas-y-contratos/ejercicios/00-jr-01-02-gobstones.solucion.gbs'), 'utf8') + '\n/*@BLOQUES@e30=@*/\n';
+    const e = await req('POST', `/api/ejercicios/${ej[2]!.slug}/entregas`, { codigo });
+    expect(e.json().aprobada, e.body).toBe(true);
+    expect(e.json().siguiente.estado).toBe('disponible');
+    await app2.close();
+    await db2.close();
+  }, 60_000);
+});

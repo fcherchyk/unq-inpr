@@ -1,0 +1,6 @@
+slug: p9-y-volvemos-a-mirar-el-tablero
+titulo: Y volvemos a mirar el tablero
+seccion: Funciones con procesamiento
+fuente: Guía P9
+borrador: true
+enunciado: Escribir la función hayAlgunaCeldaVacía, que indica si alguna de las celdas del tablero está vacía.

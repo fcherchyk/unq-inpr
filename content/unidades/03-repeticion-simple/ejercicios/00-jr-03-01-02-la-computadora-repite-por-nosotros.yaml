@@ -1,0 +1,50 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-3-1-2-la-computadora-repite-por-nosotros
+titulo: La computadora repite por nosotros
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 3.1.2
+modo: bloques
+enunciado: |
+  Tratá de hacer un procedimiento que sirva para poner 1500 bolitas rojas. 
+  ¿Habrá alguna herramienta en el entorno que nos haga el trabajo más fácil? 
+
+  ![Tablero final](/media/jr/jr-3-1-2-la-computadora-repite-por-nosotros/imagen-1.png)
+
+  Una vez que te salió el procedimiento para poner 1500 bolitas rojas usando un único comando, 
+  probá hacer de nuevo los procedimientos de la actividad anterior, cada uno de ellos con uno o dos 
+  bloques cada uno.
+contratos: ninguno
+limite_pasos: 500000
+tablero: &a1
+  ancho: 3
+  alto: 2
+  cabezal:
+    - 0
+    - 0
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - Procedimientos primitivos
+    - Mis procedimientos
+    - RepeticionSimple
+    - EXPRESIONES
+    - Color
+    - Direccion
+    - Numero
+    - DEFINICIONES
+    - procedures_defnoreturnnoparams
+    - procedures_defnoreturn
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><block type="Program" id="Vl#m*IsLpyZ/Y(Kkaiy3" x="30" y="30"></block></xml>
+tests:
+  - nombre: Tablero del proyecto
+    inicial: *a1
+    esperado:
+      celdas:
+        0,0:
+          rojo: 1500
+      cabezal: ignorar
+borrador: false

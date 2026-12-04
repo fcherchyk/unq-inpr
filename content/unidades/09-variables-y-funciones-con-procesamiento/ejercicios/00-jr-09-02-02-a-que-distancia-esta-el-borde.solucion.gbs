@@ -1,0 +1,20 @@
+program { InformarDistanciaAlBorde() }
+
+procedure InformarDistanciaAlBorde() {
+  Poner__Veces(Azul,  distanciaHastaElBorde(Norte))
+  Poner__Veces(Negro, distanciaHastaElBorde(Este))
+  Poner__Veces(Verde, distanciaHastaElBorde(Sur))
+  Poner__Veces(Rojo,  distanciaHastaElBorde(Oeste))
+}
+
+function distanciaHastaElBorde(direcciónAMedir) {
+  cantidadDePasosAvanzados := 0
+  while (not (esLaÚltimaCelda(direcciónAMedir))) {
+    cantidadDePasosAvanzados := cantidadDePasosAvanzados + 1
+    PasarALaSiguienteCelda(direcciónAMedir)
+  }
+  return (cantidadDePasosAvanzados)
+}
+
+procedure PasarALaSiguienteCelda(direcciónAMover) { if (puedeMover(direcciónAMover)) { Mover(direcciónAMover) } }
+function esLaÚltimaCelda(dirección) { return (not(puedeMover(dirección))) }

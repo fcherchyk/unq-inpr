@@ -1,0 +1,64 @@
+slug: p1-moviendo-bolitas
+titulo: Moviendo bolitas
+seccion: Primeros programas
+fuente: Guía P1
+enunciado: Escribir un programa que mueva una bolita de color Negro de la celda actual a la celda vecina al Este de la misma, dejando el cabezal en la celda vecina al Este de la actual.
+contratos: ninguno
+plantilla: |
+  program {
+    
+  }
+tablero:
+  ancho: 3
+  alto: 2
+  cabezal:
+    - 0
+    - 0
+  celdas:
+    0,0:
+      negro: 1
+tests:
+  - nombre: Desde la esquina
+    inicial:
+      ancho: 3
+      alto: 2
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        0,0:
+          negro: 1
+    esperado:
+      celdas:
+        1,0:
+          negro: 1
+      cabezal:
+        - 1
+        - 0
+  - nombre: Con otras bolitas alrededor
+    inicial:
+      ancho: 4
+      alto: 3
+      cabezal:
+        - 1
+        - 2
+      celdas:
+        1,2:
+          negro: 2
+          azul: 1
+        2,2:
+          rojo: 1
+    esperado:
+      celdas:
+        1,2:
+          negro: 1
+          azul: 1
+        2,2:
+          rojo: 1
+          negro: 1
+      cabezal:
+        - 2
+        - 2
+hints:
+  - "Pensalo en pasos: sacar la negra de acá, ir al Este, ponerla allá."
+  - "Mover(Este) cambia la celda actual: lo que hagas después ocurre en la nueva celda."

@@ -1,0 +1,77 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-4-4-varias-cosas-de-una-sola-vez
+titulo: Varias cosas de una sola vez
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 4.4
+modo: bloques
+enunciado: |
+  En esta actividad tenés que definir tres procedimientos parametrizados:
+  * `PonerMuchasBolitas(cantidadAPoner,colorAPoner)`,
+  * `SacarMuchasBolitas(cantidadASacar,colorASacar)` y 
+  * `MoverMuchasCeldas(cantidadDeCeldasAMover,dirección)`
+
+  uno que ponga muchas bolitas, otro que saque muchas, y otro que mueva el cabezal muchas celdas, en la cantidad indicada en el parámetro. 
+  Después tenés que utilizarlos para transformar el tablero inicial dado en el tablero final que se ve en la figura; 
+  lo interesante es conseguirlo usando solamente los procedimientos que definiste y también el procedimiento primitivo `IrALaEsquina`. 
+             
+
+  ![Tablero inicial y tablero final esperado](/media/jr/jr-4-4-varias-cosas-de-una-sola-vez/imagen-1.png)
+
+  Después que completaste esta tarea, tenemos dos desafíos: 
+  1. ¿Podés usar el procedimiento `SacarMuchasBolitas` para sacar todas las de un color determinado? 
+     ¿Cómo llamarías a un procedimiento que haga esta tarea?  
+     Pero más importante, ¿cuántas tendrías que sacar? ¿Qué dato te falta para lograrlo?
+     
+  2. Suponiendo que ya tenés el procedimiento del ítem anterior, ¿cómo harías para sacar todas las bolitas, de todos los colores?
+     Nuevamente, ¿cómo llamarías a ese procedimiento?
+contratos: ninguno
+limite_pasos: 500000
+api: |-
+  procedure IrALaEsquina__(dirección1, dirección2)
+  {
+    if (not auxDeterminanUnaEsquina(dirección1, dirección2)) { BOOM("Las direcciones no determinan una esquina") }
+    IrAlBorde(dirección1)
+    IrAlBorde(dirección2)
+  }
+  function auxDeterminanUnaEsquina(dir1, dir2)
+    { return (dir1 /= dir2 
+           && dir1 /= opuesto(dir2)) 
+    }
+tablero: &a1
+  ancho: 7
+  alto: 7
+  cabezal:
+    - 3
+    - 2
+  celdas:
+    0,0:
+      negro: 17
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - Procedimientos primitivos
+    - Mis procedimientos
+    - RepeticionSimple
+    - EXPRESIONES
+    - Color
+    - Direccion
+    - Numero
+    - DEFINICIONES
+    - procedures_defnoreturnnoparams
+    - procedures_defnoreturn
+  deshabilitados:
+    - IrAlBorde
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><variables><variable type="" id="U;EUP~4yOoKeCK8Ay[5#">cantidad a poner</variable><variable type="" id="OO^SBaPHkEKi=JAJsxmt">color a poner</variable><variable type="" id=")+Sbc^A:%cD~:0W3u],{">cantidad a sacar</variable><variable type="" id="p}[L5TFxdxG,T#/Q9*WC">color a sacar</variable></variables><block type="Program" id="6rYBCmD19fz6o{VkAq)z" deletable="false" x="124" y="94"><mutation timestamp="1534943235560"></mutation><statement name="program"><shadow type="ComandoCompletar" id="?D}3m-?Df2RjJ(lm8#s|"></shadow></statement></block><block type="procedures_defnoreturn" id="Gx:Xuk_aeKLpbL#h.)^u" x="110" y="338"><mutation><arg name="cantidad a poner"></arg><arg name="color a poner"></arg></mutation><field name="NAME">Poner muchas bolitas</field><field name="ARG0">cantidad a poner</field><field name="ARG1">color a poner</field><statement name="STACK"><block type="RepeticionSimple" id="UKB#EknGXW[78V+O}K;)"><value name="count"><block type="variables_get" id="ysqo(Kc)bi*edEtgi{01"><mutation var="cantidad a poner"></mutation><field name="VAR">cantidad a poner</field></block></value><statement name="block"><block type="Poner" id="a[r5oaxJ56EL-AZE](R4"><value name="COLOR"><shadow type="ExpresionCompletar" id="WJDcE#h7O!Z^TL[QA1J7"></shadow></value></block></statement></block></statement></block><block type="procedures_defnoreturn" id="NR$b4[%__b$J-A(slktR" x="432" y="337"><mutation><arg name="cantidad a sacar"></arg><arg name="color a sacar"></arg></mutation><field name="NAME">Sacar muchas bolitas</field><field name="ARG0">cantidad a sacar</field><field name="ARG1">color a sacar</field><statement name="STACK"><block type="RepeticionSimple" id="x=;(Q5)4g^;T(Z#a{5ZQ"><value name="count"><shadow type="ExpresionCompletar" id="UI|k7u:3uZeN?kTlZd,+"></shadow></value><statement name="block"><block type="Sacar" id="x=09pXaJBZcBYaSczrAO"><value name="COLOR"><block type="variables_get" id="*8(|Lz1aVYEcdd|L93O?"><mutation var="color a sacar"></mutation><field name="VAR">color a sacar</field></block></value></block></statement></block></statement></block></xml>
+tests:
+  - nombre: Tablero del proyecto
+    inicial: *a1
+    esperado:
+      celdas:
+        3,0:
+          rojo: 42
+      cabezal: ignorar
+borrador: false

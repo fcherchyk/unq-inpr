@@ -1,0 +1,9 @@
+slug: p11-esta-o-no-esta
+titulo: ¿Está o no está?
+seccion: Buscando en listas
+fuente: Guía P11
+borrador: true
+enunciado: |-
+  BIBLIOTECA Escribir la función contiene_A_, que dada una lista de elementos de cualquier tipo, y un elemento, indica si el elemento dado está en la lista.
+
+  Ejemplo: contiene_A_([1, 4, 2, 3, 7, 8, 9], 3) describe verdadero, ya que 3 está en la lista, mientras que contiene_A_([1, 4, 2, 3, 7, 8, 9], 6) describe falso, ya que 6 no está en la lista.

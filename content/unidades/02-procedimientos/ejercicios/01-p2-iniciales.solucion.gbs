@@ -1,0 +1,37 @@
+program
+  /*
+    PROPÓSITO: Dibujar las iniciales F C (F verde para el nombre, C roja para el apellido), dejando el cabezal en la celda inicial.
+    PRECONDICIONES:
+      * Hay al menos 6 celdas al Este y 4 al Norte de la celda actual.
+  */
+{
+  DibujarFVerde()
+  Mover(Este) Mover(Este) Mover(Este) Mover(Este)
+  DibujarCRoja()
+  Mover(Oeste) Mover(Oeste) Mover(Oeste) Mover(Oeste)
+}
+
+procedure DibujarFVerde()
+  /*
+    PROPÓSITO: Dibujar una F verde de 3x5 con su esquina inferior izquierda en la celda actual.
+    PRECONDICIONES:
+      * Hay al menos 2 celdas al Este y 4 al Norte de la celda actual.
+  */
+{
+  Poner(Verde) Mover(Norte) Poner(Verde) Mover(Norte) Poner(Verde) Mover(Este) Poner(Verde)
+  Mover(Oeste) Mover(Norte) Poner(Verde) Mover(Norte) Poner(Verde) Mover(Este) Poner(Verde) Mover(Este) Poner(Verde)
+  Mover(Oeste) Mover(Oeste) Mover(Sur) Mover(Sur) Mover(Sur) Mover(Sur)
+}
+
+procedure DibujarCRoja()
+  /*
+    PROPÓSITO: Dibujar una C roja de 3x5 con su esquina inferior izquierda en la celda actual.
+    PRECONDICIONES:
+      * Hay al menos 2 celdas al Este y 4 al Norte de la celda actual.
+  */
+{
+  Mover(Este) Mover(Este) Poner(Rojo) Mover(Oeste) Poner(Rojo) Mover(Oeste) Poner(Rojo)
+  Mover(Norte) Poner(Rojo) Mover(Norte) Poner(Rojo) Mover(Norte) Poner(Rojo) Mover(Norte) Poner(Rojo)
+  Mover(Este) Poner(Rojo) Mover(Este) Poner(Rojo)
+  Mover(Oeste) Mover(Oeste) Mover(Sur) Mover(Sur) Mover(Sur) Mover(Sur)
+}

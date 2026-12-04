@@ -1,0 +1,25 @@
+slug: p11-type-conjunto-is-record
+titulo: type Conjunto is record {
+seccion: Otros ejercicios complejos sobre listas
+fuente: Guía P11
+borrador: true
+enunciado: |-
+  ```gobstones
+    /*
+      PROPÓSITO: Modela un conjunto, en el sentido matemático.
+      INVARIANTE DE REPRESENTACIÓN:
+        * La lista de elementos no contiene duplicados.
+    */
+    field elementos // Lista de “Elemento”
+  }
+  ```
+
+  1. Escriba la función conjuntoCon_ que dada una lista con los elementos que pertenecen al conjunto, describe un conjunto con los elementos dados. Tener en cuenta la invariante de representación de los conjuntos, que no pueden tener dos veces el mismo elemento, incluso si este elemento aparece múltiples veces en la lista dada al momento de creación.
+
+  2. Escriba la función uniónDe_Con_ que dados dos conjuntos describa el conjunto resultante de unir todos los elementos del primero con todos los elementos del segundo.
+
+  3. Escriba la función intersecciónDe_Con_ que dados dos conjuntos describa el conjunto resultante de intersecar todos los elementos del primero con todos los elementos del segundo, es decir, solo aquellos elementos que están en ambos conjuntos al mismo tiempo.
+
+  4. Escriba la función es_SubconjuntoDe_ que dados dos conjuntos describa si el primero de los conjuntos es un subconjunto del segundo. Es decir, si todos los elementos del primero están en el segundo.
+
+  5. Escriba la función es_IgualA_ que dados dos conjuntos describa si son iguales. Recordar que en los conjuntos el orden de los elementos no es relevante así que para que dos conjuntos sean iguales lo único que hay que verificar es que tengan exactamente los mismos elementos.

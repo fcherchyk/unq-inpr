@@ -1,0 +1,626 @@
+import cookie from '@fastify/cookie';
+import { existsSync, readFileSync } from 'node:fs';
+import { extname, resolve, sep } from 'node:path';
+import { loadGuide } from '@pg/content';
+import type { Guide } from '@pg/content/schema';
+import { corregir } from '@pg/lang-core';
+import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
+import { z } from 'zod';
+import {
+  ES_ALUMNO,
+  RANK,
+  createSession,
+  hashPassword,
+  issueTempPassword,
+  passwordProblem,
+  sessionUser,
+  usuarioPorId,
+  verifyPassword,
+  type Rol,
+  type SessionUser,
+} from './auth.ts';
+import type { Db } from './db.ts';
+import { accessMail, type Mailer } from './mailer.ts';
+import {
+  Contenido,
+  calcularEstados,
+  checkContext,
+  filasDe,
+  herramientasHabilitadas,
+  puedeMarcar,
+  type Ejercicio,
+  type Revision,
+} from './progress.ts';
+
+export interface AppOptions {
+  db: Db;
+  mailer: Mailer;
+  contentDir: string;
+  appUrl?: string;
+  secureCookies?: boolean;
+  logger?: boolean;
+}
+
+declare module 'fastify' {
+  interface FastifyRequest {
+    user: SessionUser | null;
+  }
+}
+
+class HttpError extends Error {
+  constructor(readonly status: number, message: string, readonly code?: string) {
+    super(message);
+  }
+}
+const fail = (status: number, message: string, code?: string): never => {
+  throw new HttpError(status, message, code);
+};
+
+function body<T extends z.ZodTypeAny>(schema: T, req: FastifyRequest): z.infer<T> {
+  const r = schema.safeParse(req.body ?? {});
+  if (!r.success) fail(400, 'Datos inválidos: ' + r.error.issues.map((i) => `${i.path.join('.')} ${i.message}`).join('; '));
+  return r.data;
+}
+
+const COOKIE = 'sid';
+
+/** Loads the latest stored content version, or imports it from disk the first time. */
+export async function cargarContenido(db: Db, contentDir: string, por?: number): Promise<Contenido> {
+  if (por === undefined) {
+    const { rows } = await db.query<{ id: number; guia: Guide }>('SELECT id, guia FROM contenido_versiones ORDER BY id DESC LIMIT 1');
+    if (rows[0]) return new Contenido(rows[0].guia, rows[0].id);
+  }
+  const { guide, errors } = loadGuide(contentDir, { verificarSoluciones: true });
+  if (!guide) throw new HttpError(400, 'El contenido tiene errores:\n' + errors.map((e) => `${e.file}: ${e.message}`).join('\n'));
+  const { rows } = await db.query<{ id: number }>('INSERT INTO contenido_versiones (guia, creado_por) VALUES ($1, $2) RETURNING id', [
+    JSON.stringify(guide),
+    por ?? null,
+  ]);
+  return new Contenido(guide, rows[0]!.id);
+}
+
+/** What a student may see of an exercise: hidden tests keep only their name. */
+function ejercicioPublico(e: Ejercicio, staff: boolean) {
+  return {
+    ...e,
+    tests: e.tests.map((t) => (t.oculto && !staff ? { nombre: t.nombre, oculto: true } : t)),
+  };
+}
+
+/**
+ * Comments of a student on an exercise. A comment is "historico" when the student asked for review again
+ * after it was written (asked explicitly, or resubmitted after a rework): it belongs to an earlier round.
+ */
+const SQL_COMENTARIOS = `SELECT c.id, c.tipo, c.linea_desde, c.linea_hasta, c.texto, c.creado, c.entrega_id, a.nombre AS autor,
+       c.creado < coalesce((SELECT max(h.creado) FROM historial_revision h
+                         WHERE h.usuario_id = c.alumno_id AND h.ejercicio = c.ejercicio AND h.revision = 'to_review'), '-infinity') AS historico
+  FROM comentarios c JOIN usuarios a ON a.id = c.autor_id WHERE c.alumno_id = $1 AND c.ejercicio = $2 ORDER BY c.id`;
+
+export async function buildApp(opts: AppOptions) {
+  const { db, mailer } = opts;
+  const appUrl = opts.appUrl ?? 'http://localhost:5173';
+  let contenido = await cargarContenido(db, opts.contentDir);
+
+  const app = Fastify({ logger: opts.logger ?? false, bodyLimit: 512 * 1024 });
+  await app.register(cookie);
+  app.decorateRequest('user', null);
+
+  app.setErrorHandler((err, _req, reply) => {
+    if (err instanceof HttpError) return reply.code(err.status).send({ error: err.message, code: err.code });
+    const status = (err as { statusCode?: number }).statusCode;
+    if (status && status < 500) return reply.code(status).send({ error: (err as Error).message });
+    app.log.error(err);
+    return reply.code(500).send({ error: 'Error interno del servidor.' });
+  });
+
+  app.addHook('preHandler', async (req) => {
+    req.user = await sessionUser(db, req.cookies[COOKIE]);
+  });
+
+  /** Requires a logged-in user with at least `min` role. Users with a temporary password must change it first. */
+  const need = (req: FastifyRequest, min: Rol = 'alumno'): SessionUser => {
+    const u = req.user;
+    if (!u) return fail(401, 'Tenés que iniciar sesión.', 'NO_AUTH');
+    if (u.password_temporal) return fail(403, 'Tenés que cambiar tu contraseña temporal.', 'DEBE_CAMBIAR_PASSWORD');
+    if (RANK[u.rol] < RANK[min]) return fail(403, 'No tenés permiso para esto.', 'SIN_PERMISO');
+    return u;
+  };
+  const needExactly = (req: FastifyRequest, roles: Rol[]) => {
+    const u = need(req);
+    if (!roles.includes(u.rol)) fail(403, 'No tenés permiso para esto.', 'SIN_PERMISO');
+    return u;
+  };
+  const setCookie = (reply: FastifyReply, token: string) =>
+    reply.setCookie(COOKIE, token, { path: '/', httpOnly: true, sameSite: 'lax', secure: !!opts.secureCookies, maxAge: 7 * 24 * 3600 });
+
+  const estadosDe = async (userId: number) =>
+    calcularEstados(contenido, await herramientasHabilitadas(db), await filasDe(db, userId));
+
+  // ───────────── imágenes de las guías (públicas) ─────────────
+  const mediaRoot = resolve(opts.contentDir, 'media');
+  const MIME: Record<string, string> = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
+  app.get<{ Params: { '*': string } }>('/media/*', async (req, reply) => {
+    const file = resolve(mediaRoot, req.params['*']);
+    const type = MIME[extname(file).toLowerCase()];
+    if (!file.startsWith(mediaRoot + sep) || !type || !existsSync(file)) return reply.code(404).send({ error: 'No existe.' });
+    return reply.type(type).header('cache-control', 'public, max-age=3600').send(readFileSync(file));
+  });
+
+  // ───────────── auth ─────────────
+  app.post('/api/auth/login', async (req, reply) => {
+    const { email, password } = body(z.object({ email: z.string().trim().toLowerCase(), password: z.string() }), req);
+    const { rows } = await db.query<{ id: number; password_hash: string | null; password_temporal: boolean; vencida: boolean; activo: boolean }>(
+      `SELECT id, password_hash, password_temporal, activo, (password_temporal AND password_expira < now()) AS vencida FROM usuarios WHERE email = $1`,
+      [email],
+    );
+    const u = rows[0];
+    if (!u || !u.activo || !(await verifyPassword(password, u.password_hash))) fail(401, 'Email o contraseña incorrectos.');
+    if (u!.vencida) fail(401, 'Tu contraseña temporal venció. Pedile a la cátedra que te reenvíe el acceso.', 'PASSWORD_VENCIDA');
+    const token = await createSession(db, u!.id);
+    setCookie(reply, token);
+    return { usuario: await sessionUser(db, token) };
+  });
+
+  app.post('/api/auth/logout', async (req, reply) => {
+    const t = req.cookies[COOKIE];
+    if (t) await db.query('DELETE FROM sesiones WHERE token = $1', [t]);
+    reply.clearCookie(COOKIE, { path: '/' });
+    return { ok: true };
+  });
+
+  app.get('/api/auth/me', async (req) => {
+    if (!req.user) fail(401, 'Tenés que iniciar sesión.', 'NO_AUTH');
+    return { usuario: req.user };
+  });
+
+  /** Switches the active profile; it is remembered for the next login. */
+  app.post('/api/auth/perfil', async (req) => {
+    const u = need(req);
+    const { rol } = body(z.object({ rol: z.enum(['alumno', 'ayudante', 'docente', 'admin']) }), req);
+    if (!u.perfiles.includes(rol)) fail(403, 'No tenés ese perfil.', 'SIN_PERMISO');
+    await db.query('UPDATE usuarios SET perfil_actual = $2 WHERE id = $1', [u.id, rol]);
+    return { usuario: await usuarioPorId(db, u.id) };
+  });
+
+  app.post('/api/auth/cambiar-password', async (req, reply) => {
+    const u = req.user ?? fail(401, 'Tenés que iniciar sesión.', 'NO_AUTH');
+    const { actual, nueva } = body(z.object({ actual: z.string(), nueva: z.string() }), req);
+    const { rows } = await db.query<{ password_hash: string }>('SELECT password_hash FROM usuarios WHERE id = $1', [u.id]);
+    if (!(await verifyPassword(actual, rows[0]?.password_hash ?? null))) fail(400, 'La contraseña actual no es correcta.');
+    const problem = passwordProblem(nueva);
+    if (problem) fail(400, problem);
+    if (nueva === actual) fail(400, 'La contraseña nueva tiene que ser distinta de la actual.');
+    await db.query('UPDATE usuarios SET password_hash = $2, password_temporal = false, password_expira = NULL WHERE id = $1', [u.id, await hashPassword(nueva)]);
+    await db.query('DELETE FROM sesiones WHERE usuario_id = $1', [u.id]);
+    setCookie(reply, await createSession(db, u.id));
+    return { usuario: { ...u, password_temporal: false } };
+  });
+
+  // ───────────── guía y ejercicios ─────────────
+  app.get('/api/guia', async (req) => {
+    const u = need(req);
+    const habilitadas = await herramientasHabilitadas(db);
+    const alumno = u.rol === 'alumno';
+    const estados = alumno ? calcularEstados(contenido, habilitadas, await filasDe(db, u.id)) : null;
+    return {
+      titulo: contenido.guia.titulo,
+      herramientas: contenido.guia.herramientas.map((t) => ({ slug: t.slug, nombre: t.nombre, descripcion: t.descripcion, habilitada: habilitadas.has(t.slug) })),
+      unidades: contenido.guia.unidades.map((un) => ({
+        slug: un.slug,
+        numero: un.numero,
+        titulo: un.titulo,
+        resumen: un.resumen,
+        guia: un.guia,
+        herramientas: un.herramientas,
+        abierta: un.herramientas.every((h) => habilitadas.has(h)),
+        videos: un.videos,
+        actividades_papel: un.actividades_papel,
+        ejercicios: un.ejercicios.map((e) => ({
+          slug: e.slug,
+          titulo: e.titulo,
+          seccion: e.seccion,
+          borrador: e.borrador,
+          ...(estados ? estados.get(e.slug)! : { estado: 'disponible', revision: null, entregas: 0 }),
+        })),
+      })),
+    };
+  });
+
+  const abrirEjercicio = async (u: SessionUser, slug: string) => {
+    const e = contenido.ejercicio(slug) ?? fail(404, 'No existe ese ejercicio.');
+    const habilitadas = await herramientasHabilitadas(db);
+    if (u.rol !== 'alumno') return { e, habilitadas, estado: null };
+    const estado = calcularEstados(contenido, habilitadas, await filasDe(db, u.id)).get(slug)!;
+    if (estado.estado === 'bloqueado') fail(403, 'Este ejercicio todavía está bloqueado: resolvé primero los anteriores.', 'BLOQUEADO');
+    return { e, habilitadas, estado };
+  };
+
+  app.get<{ Params: { slug: string } }>('/api/ejercicios/:slug', async (req) => {
+    const u = need(req);
+    const { e, habilitadas, estado } = await abrirEjercicio(u, req.params.slug);
+    const i = contenido.orden.indexOf(e);
+    const [borrador, ultima, comentarios] = await Promise.all([
+      db.query<{ codigo: string; actualizado: string }>('SELECT codigo, actualizado FROM borradores WHERE usuario_id = $1 AND ejercicio = $2', [u.id, e.slug]),
+      db.query('SELECT id, aprobada, resultado, creado FROM entregas WHERE usuario_id = $1 AND ejercicio = $2 ORDER BY id DESC LIMIT 1', [u.id, e.slug]),
+      db.query(
+        `${SQL_COMENTARIOS}`,
+        [u.id, e.slug],
+      ),
+    ]);
+    const ctx = checkContext(contenido, habilitadas);
+    return {
+      ejercicio: ejercicioPublico(e, u.rol !== 'alumno'),
+      unidad: contenido.unidad(e.unidad)?.titulo,
+      estado,
+      codigo: borrador.rows[0]?.codigo ?? e.plantilla ?? '',
+      guardado: borrador.rows[0]?.actualizado ?? null,
+      ultimaEntrega: ultima.rows[0] ?? null,
+      comentarios: comentarios.rows,
+      contexto: { enabled: [...ctx.enabled], tools: ctx.tools },
+      anterior: contenido.orden[i - 1]?.slug ?? null,
+      siguiente: contenido.orden[i + 1]?.slug ?? null,
+    };
+  });
+
+  app.put<{ Params: { slug: string } }>('/api/ejercicios/:slug/borrador', async (req) => {
+    const u = needExactly(req, ['alumno']);
+    const { codigo } = body(z.object({ codigo: z.string().max(100_000) }), req);
+    const { e, estado } = await abrirEjercicio(u, req.params.slug);
+    const { rows } = await db.query<{ actualizado: string }>(
+      `INSERT INTO borradores (usuario_id, ejercicio, codigo) VALUES ($1, $2, $3)
+       ON CONFLICT (usuario_id, ejercicio) DO UPDATE SET codigo = EXCLUDED.codigo, actualizado = now() RETURNING actualizado`,
+      [u.id, e.slug, codigo],
+    );
+    if (estado!.estado === 'disponible')
+      await db.query(`INSERT INTO progreso (usuario_id, ejercicio, estado) VALUES ($1, $2, 'en_progreso') ON CONFLICT DO NOTHING`, [u.id, e.slug]);
+    return { guardado: rows[0]!.actualizado, estado: estado!.estado === 'disponible' ? 'en_progreso' : estado!.estado };
+  });
+
+  app.post<{ Params: { slug: string } }>('/api/ejercicios/:slug/entregas', async (req) => {
+    const u = needExactly(req, ['alumno']);
+    const { codigo } = body(z.object({ codigo: z.string().max(100_000) }), req);
+    const { e, habilitadas, estado } = await abrirEjercicio(u, req.params.slug);
+    const resultado = corregir(codigo, e, checkContext(contenido, habilitadas));
+    const aprobada = resultado.passed && !e.borrador;
+    const previo = estado!;
+    const nuevoEstado = previo.estado === 'tests_ok' || aprobada ? 'tests_ok' : 'tests_fallidos';
+    // after a "rework", a new passing submission goes back to the staff inbox
+    const nuevaRevision: Revision | null = previo.revision === 'rework' && aprobada ? 'to_review' : previo.revision;
+    const entregaId = await db.transaction(async (tx) => {
+      const { rows } = await tx.query<{ id: number }>(
+        'INSERT INTO entregas (usuario_id, ejercicio, codigo, aprobada, resultado) VALUES ($1, $2, $3, $4, $5) RETURNING id',
+        [u.id, e.slug, codigo, aprobada, JSON.stringify(resultado)],
+      );
+      await tx.query(
+        `INSERT INTO progreso (usuario_id, ejercicio, estado, revision, entregas) VALUES ($1, $2, $3, $4, 1)
+         ON CONFLICT (usuario_id, ejercicio) DO UPDATE SET estado = $3, revision = $4, entregas = progreso.entregas + 1, actualizado = now()`,
+        [u.id, e.slug, nuevoEstado, nuevaRevision],
+      );
+      await tx.query(
+        `INSERT INTO borradores (usuario_id, ejercicio, codigo) VALUES ($1, $2, $3)
+         ON CONFLICT (usuario_id, ejercicio) DO UPDATE SET codigo = EXCLUDED.codigo, actualizado = now()`,
+        [u.id, e.slug, codigo],
+      );
+      if (nuevaRevision !== previo.revision)
+        await tx.query('INSERT INTO historial_revision (usuario_id, ejercicio, revision, por) VALUES ($1, $2, $3, $1)', [u.id, e.slug, nuevaRevision]);
+      return rows[0]!.id;
+    });
+    const estados = await estadosDe(u.id);
+    const i = contenido.orden.indexOf(e);
+    const sig = contenido.orden[i + 1];
+    return {
+      entrega: entregaId,
+      aprobada,
+      resultado,
+      estado: estados.get(e.slug),
+      siguiente: sig ? { slug: sig.slug, titulo: sig.titulo, estado: estados.get(sig.slug)!.estado } : null,
+    };
+  });
+
+  app.post<{ Params: { slug: string } }>('/api/ejercicios/:slug/pedir-revision', async (req) => {
+    const u = needExactly(req, ['alumno']);
+    const { e, estado } = await abrirEjercicio(u, req.params.slug);
+    if (estado!.estado !== 'tests_ok' && estado!.estado !== 'tests_fallidos') fail(409, 'Primero entregá el ejercicio: la revisión es sobre una entrega.');
+    if (estado!.revision === 'to_review') return { revision: 'to_review', yaPedida: true };
+    await db.transaction(async (tx) => {
+      await tx.query(`UPDATE progreso SET revision = 'to_review', actualizado = now() WHERE usuario_id = $1 AND ejercicio = $2`, [u.id, e.slug]);
+      await tx.query('INSERT INTO pedidos_revision (usuario_id, ejercicio, unidad) VALUES ($1, $2, $3)', [u.id, e.slug, e.unidad]);
+      await tx.query(`INSERT INTO historial_revision (usuario_id, ejercicio, revision, por) VALUES ($1, $2, 'to_review', $1)`, [u.id, e.slug]);
+    });
+    return { revision: 'to_review', yaPedida: false };
+  });
+
+  // ───────────── staff: bandeja, revisión, comentarios ─────────────
+  const FILTROS = {
+    a_revisar: `p.revision = 'to_review'`,
+    auto_aprobados: `p.estado = 'tests_ok' AND p.revision IS NULL`,
+    comentados: `p.revision = 'commented'`,
+    rework: `p.revision = 'rework'`,
+    revisados: `p.revision = 'reviewed_ok'`,
+  } as const;
+
+  app.get<{ Querystring: { filtro?: string } }>('/api/staff/bandeja', async (req) => {
+    need(req, 'ayudante');
+    const filtro = (req.query.filtro ?? 'a_revisar') as keyof typeof FILTROS;
+    if (!FILTROS[filtro]) fail(400, 'Filtro desconocido.');
+    const { rows } = await db.query<{ alumno_id: number; nombre: string; email: string; ejercicio: string; estado: string; revision: string | null; entregas: number; actualizado: string }>(
+      `SELECT p.usuario_id AS alumno_id, u.nombre, u.email, p.ejercicio, p.estado, p.revision, p.entregas, p.actualizado
+         FROM progreso p JOIN usuarios u ON u.id = p.usuario_id
+        WHERE u.activo AND ${ES_ALUMNO('u')} AND ${FILTROS[filtro]}
+        ORDER BY p.actualizado ASC LIMIT 500`,
+    );
+    const conteos = await db.query<{ filtro: string; n: number }>(
+      `SELECT k AS filtro, count(*)::int AS n FROM (
+         SELECT CASE WHEN p.revision = 'to_review' THEN 'a_revisar'
+                     WHEN p.estado = 'tests_ok' AND p.revision IS NULL THEN 'auto_aprobados'
+                     WHEN p.revision = 'commented' THEN 'comentados'
+                     WHEN p.revision = 'rework' THEN 'rework'
+                     WHEN p.revision = 'reviewed_ok' THEN 'revisados' END AS k
+           FROM progreso p JOIN usuarios u ON u.id = p.usuario_id WHERE u.activo AND ${ES_ALUMNO('u')}) t
+        WHERE k IS NOT NULL GROUP BY k`,
+    );
+    return {
+      filtro,
+      conteos: Object.fromEntries(conteos.rows.map((r) => [r.filtro, r.n])),
+      items: rows.map((r) => {
+        const e = contenido.ejercicio(r.ejercicio);
+        return { ...r, titulo: e?.titulo ?? r.ejercicio, unidad: e ? contenido.unidad(e.unidad)?.titulo : null, orden: e?.orden ?? 0 };
+      }),
+    };
+  });
+
+  app.get<{ Params: { alumno: string; slug: string } }>('/api/staff/alumnos/:alumno/ejercicios/:slug', async (req) => {
+    need(req, 'ayudante');
+    const alumnoId = Number(req.params.alumno);
+    const e = contenido.ejercicio(req.params.slug) ?? fail(404, 'No existe ese ejercicio.');
+    const al = (await db.query<{ id: number; nombre: string; email: string }>(`SELECT u.id, u.nombre, u.email FROM usuarios u WHERE u.id = $1 AND ${ES_ALUMNO('u')}`, [alumnoId])).rows[0] ?? fail(404, 'No existe ese alumno.');
+    const [prog, entregas, comentarios, historial, borrador] = await Promise.all([
+      db.query('SELECT estado, revision, entregas, actualizado FROM progreso WHERE usuario_id = $1 AND ejercicio = $2', [alumnoId, e.slug]),
+      db.query('SELECT id, codigo, aprobada, resultado, creado FROM entregas WHERE usuario_id = $1 AND ejercicio = $2 ORDER BY id DESC LIMIT 50', [alumnoId, e.slug]),
+      db.query(
+        `${SQL_COMENTARIOS}`,
+        [alumnoId, e.slug],
+      ),
+      db.query(
+        `SELECT h.revision, h.creado, a.nombre AS por FROM historial_revision h JOIN usuarios a ON a.id = h.por
+          WHERE h.usuario_id = $1 AND h.ejercicio = $2 ORDER BY h.id`,
+        [alumnoId, e.slug],
+      ),
+      db.query('SELECT codigo, actualizado FROM borradores WHERE usuario_id = $1 AND ejercicio = $2', [alumnoId, e.slug]),
+    ]);
+    return {
+      alumno: al,
+      ejercicio: ejercicioPublico(e, true),
+      unidad: contenido.unidad(e.unidad)?.titulo,
+      progreso: prog.rows[0] ?? null,
+      entregas: entregas.rows,
+      comentarios: comentarios.rows,
+      historial: historial.rows,
+      borrador: borrador.rows[0] ?? null,
+    };
+  });
+
+  app.post('/api/staff/revision', async (req) => {
+    const u = need(req, 'ayudante');
+    const { alumnoId, ejercicio, revision } = body(
+      z.object({ alumnoId: z.number().int(), ejercicio: z.string(), revision: z.enum(['reviewed_ok', 'commented', 'rework']).nullable() }),
+      req,
+    );
+    if (!puedeMarcar(u.rol, revision, false))
+      fail(403, revision === 'rework' ? 'Solo un docente puede pedir que se rehaga un ejercicio.' : 'No tenés permiso para esto.', 'SIN_PERMISO');
+    const { rows } = await db.query<{ estado: string }>('SELECT estado FROM progreso WHERE usuario_id = $1 AND ejercicio = $2', [alumnoId, ejercicio]);
+    const p = rows[0];
+    if (!p || p.estado === 'en_progreso') fail(409, 'Solo se pueden marcar ejercicios que ya tienen una entrega con tests.');
+    await db.transaction(async (tx) => {
+      await tx.query('UPDATE progreso SET revision = $3, actualizado = now() WHERE usuario_id = $1 AND ejercicio = $2', [alumnoId, ejercicio, revision]);
+      await tx.query('INSERT INTO historial_revision (usuario_id, ejercicio, revision, por) VALUES ($1, $2, $3, $4)', [alumnoId, ejercicio, revision, u.id]);
+    });
+    return { revision };
+  });
+
+  app.post('/api/staff/comentarios', async (req) => {
+    const u = need(req, 'ayudante');
+    const c = body(
+      z
+        .object({
+          alumnoId: z.number().int(),
+          ejercicio: z.string(),
+          tipo: z.enum(['linea', 'bloque', 'ejercicio']),
+          lineaDesde: z.number().int().min(1).optional(),
+          lineaHasta: z.number().int().min(1).optional(),
+          texto: z.string().trim().min(1).max(5000),
+          entregaId: z.number().int().optional(),
+        })
+        .refine((c) => c.tipo === 'ejercicio' || c.lineaDesde !== undefined, 'Un comentario de línea o bloque necesita la línea.'),
+      req,
+    );
+    if (!contenido.ejercicio(c.ejercicio)) fail(404, 'No existe ese ejercicio.');
+    const entrega =
+      c.entregaId ??
+      (await db.query<{ id: number }>('SELECT id FROM entregas WHERE usuario_id = $1 AND ejercicio = $2 ORDER BY id DESC LIMIT 1', [c.alumnoId, c.ejercicio])).rows[0]?.id ??
+      null;
+    const desde = c.tipo === 'ejercicio' ? null : c.lineaDesde!;
+    const hasta = c.tipo === 'ejercicio' ? null : c.tipo === 'linea' ? desde : Math.max(c.lineaHasta ?? desde!, desde!);
+    const { rows } = await db.query(
+      `INSERT INTO comentarios (alumno_id, ejercicio, autor_id, entrega_id, tipo, linea_desde, linea_hasta, texto)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id, tipo, linea_desde, linea_hasta, texto, creado, entrega_id`,
+      [c.alumnoId, c.ejercicio, u.id, entrega, c.tipo, desde, hasta, c.texto],
+    );
+    // commenting marks the exercise as "commented" unless a stronger flag is already set
+    const upd = await db.query(
+      `UPDATE progreso SET revision = 'commented', actualizado = now()
+        WHERE usuario_id = $1 AND ejercicio = $2 AND estado <> 'en_progreso' AND (revision IS NULL OR revision = 'to_review') RETURNING 1`,
+      [c.alumnoId, c.ejercicio],
+    );
+    if (upd.rows.length)
+      await db.query(`INSERT INTO historial_revision (usuario_id, ejercicio, revision, por) VALUES ($1, $2, 'commented', $3)`, [c.alumnoId, c.ejercicio, u.id]);
+    return { comentario: { ...rows[0], autor: u.nombre } };
+  });
+
+  // ───────────── docente: progreso del curso ─────────────
+  app.get('/api/docente/progreso', async (req) => {
+    need(req, 'docente');
+    const habilitadas = await herramientasHabilitadas(db);
+    const alumnos = (await db.query<{ id: number; nombre: string; email: string }>(`SELECT u.id, u.nombre, u.email FROM usuarios u WHERE ${ES_ALUMNO('u')} AND u.activo ORDER BY u.nombre`)).rows;
+    const filas = (await db.query<{ usuario_id: number; ejercicio: string; estado: 'en_progreso'; revision: Revision | null; entregas: number }>(
+      'SELECT usuario_id, ejercicio, estado, revision, entregas FROM progreso',
+    )).rows;
+    const pedidos = (await db.query<{ usuario_id: number; unidad: string; n: number }>('SELECT usuario_id, unidad, count(*)::int AS n FROM pedidos_revision GROUP BY usuario_id, unidad')).rows;
+    return {
+      unidades: contenido.guia.unidades.map((u) => ({ slug: u.slug, numero: u.numero, titulo: u.titulo, ejercicios: u.ejercicios.map((e) => ({ slug: e.slug, titulo: e.titulo })) })),
+      alumnos: alumnos.map((a) => {
+        const est = calcularEstados(contenido, habilitadas, filas.filter((f) => f.usuario_id === a.id));
+        return {
+          ...a,
+          estados: Object.fromEntries([...est].map(([k, v]) => [k, v])),
+          pedidosPorUnidad: Object.fromEntries(pedidos.filter((p) => p.usuario_id === a.id).map((p) => [p.unidad, p.n])),
+        };
+      }),
+    };
+  });
+
+  // ───────────── admin ─────────────
+  app.get('/api/admin/usuarios', async (req) => {
+    need(req, 'admin');
+    const { rows } = await db.query(
+      `SELECT u.id, u.email, u.nombre, u.perfil_actual, u.activo, u.password_temporal, u.password_expira, u.creado,
+              coalesce((SELECT array_agg(p.rol) FROM perfiles p WHERE p.usuario_id = u.id), '{}') AS perfiles
+         FROM usuarios u ORDER BY u.nombre`,
+    );
+    return { usuarios: rows };
+  });
+
+  /**
+   * Creates the user (and mails a temporary password), or — if the email already exists —
+   * adds the profile to that user. Returns what happened.
+   */
+  const crearUsuario = async (email: string, nombre: string, rol: Rol): Promise<{ id: number; resultado: 'creado' | 'perfil_agregado' | 'ya_existia' }> => {
+    const prev = (await db.query<{ id: number }>('SELECT id FROM usuarios WHERE email = $1', [email])).rows[0];
+    if (prev) {
+      const { rows } = await db.query('INSERT INTO perfiles (usuario_id, rol) VALUES ($1, $2) ON CONFLICT DO NOTHING RETURNING 1', [prev.id, rol]);
+      return { id: prev.id, resultado: rows.length ? 'perfil_agregado' : 'ya_existia' };
+    }
+    const { rows } = await db.query<{ id: number }>('INSERT INTO usuarios (email, nombre, perfil_actual) VALUES ($1, $2, $3) RETURNING id', [email, nombre, rol]);
+    const id = rows[0]!.id;
+    await db.query('INSERT INTO perfiles (usuario_id, rol) VALUES ($1, $2)', [id, rol]);
+    const pw = await issueTempPassword(db, id);
+    await mailer.send(accessMail(email, nombre, pw, appUrl));
+    return { id, resultado: 'creado' };
+  };
+
+  const ROLES = ['alumno', 'ayudante', 'docente', 'admin'] as const;
+
+  app.post('/api/admin/usuarios', async (req) => {
+    need(req, 'admin');
+    const { email, nombre, rol } = body(z.object({ email: z.string().trim().toLowerCase().email(), nombre: z.string().trim().min(1), rol: z.enum(ROLES).default('alumno') }), req);
+    const r = await crearUsuario(email, nombre, rol);
+    if (r.resultado === 'ya_existia') fail(409, `Ese usuario ya tiene el perfil ${rol}.`);
+    return r;
+  });
+
+  /** CSV: email,nombre[,rol] — one per line; a header line is ignored. */
+  app.post('/api/admin/usuarios/importar', async (req) => {
+    need(req, 'admin');
+    const { csv } = body(z.object({ csv: z.string().max(1_000_000) }), req);
+    const creados: string[] = [];
+    const perfilesAgregados: string[] = [];
+    const existentes: string[] = [];
+    const errores: { linea: number; error: string }[] = [];
+    const lines = csv.split(/\r?\n/);
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i]!.trim();
+      if (!line) continue;
+      const [emailRaw, nombreRaw, rolRaw] = line.split(/[,;\t]/).map((s) => s.trim().replace(/^"|"$/g, ''));
+      if (i === 0 && /^e-?mail$/i.test(emailRaw ?? '')) continue;
+      const email = (emailRaw ?? '').toLowerCase();
+      const rol = (rolRaw || 'alumno').toLowerCase();
+      if (!z.string().email().safeParse(email).success) { errores.push({ linea: i + 1, error: `email inválido: "${emailRaw}"` }); continue; }
+      if (!nombreRaw) { errores.push({ linea: i + 1, error: 'falta el nombre' }); continue; }
+      if (!(ROLES as readonly string[]).includes(rol)) { errores.push({ linea: i + 1, error: `rol desconocido: "${rolRaw}"` }); continue; }
+      const r = await crearUsuario(email, nombreRaw, rol as Rol);
+      (r.resultado === 'creado' ? creados : r.resultado === 'perfil_agregado' ? perfilesAgregados : existentes).push(email);
+    }
+    return { creados, perfilesAgregados, existentes, errores };
+  });
+
+  app.post<{ Params: { id: string } }>('/api/admin/usuarios/:id/perfiles', async (req) => {
+    need(req, 'admin');
+    const { rol } = body(z.object({ rol: z.enum(ROLES) }), req);
+    const id = Number(req.params.id);
+    if (!(await db.query('SELECT 1 FROM usuarios WHERE id = $1', [id])).rows.length) fail(404, 'No existe ese usuario.');
+    await db.query('INSERT INTO perfiles (usuario_id, rol) VALUES ($1, $2) ON CONFLICT DO NOTHING', [id, rol]);
+    return { ok: true };
+  });
+
+  app.delete<{ Params: { id: string; rol: string } }>('/api/admin/usuarios/:id/perfiles/:rol', async (req) => {
+    const me = need(req, 'admin');
+    const id = Number(req.params.id);
+    if (id === me.id && req.params.rol === 'admin') fail(400, 'No te podés sacar el perfil admin a vos mismo.');
+    const { rows } = await db.query<{ n: number }>('SELECT count(*)::int AS n FROM perfiles WHERE usuario_id = $1', [id]);
+    if ((rows[0]?.n ?? 0) <= 1) fail(400, 'El usuario tiene que conservar al menos un perfil. Para quitarle el acceso, dalo de baja.');
+    await db.query('DELETE FROM perfiles WHERE usuario_id = $1 AND rol = $2', [id, req.params.rol]);
+    return { ok: true };
+  });
+
+  app.post<{ Params: { id: string } }>('/api/admin/usuarios/:id/reenviar', async (req) => {
+    need(req, 'admin');
+    const { rows } = await db.query<{ id: number; email: string; nombre: string }>('SELECT id, email, nombre FROM usuarios WHERE id = $1', [Number(req.params.id)]);
+    const u = rows[0] ?? fail(404, 'No existe ese usuario.');
+    const pw = await issueTempPassword(db, u.id);
+    await db.query('UPDATE usuarios SET activo = true WHERE id = $1', [u.id]);
+    await mailer.send(accessMail(u.email, u.nombre, pw, appUrl));
+    return { ok: true };
+  });
+
+  app.post<{ Params: { id: string } }>('/api/admin/usuarios/:id/baja', async (req) => {
+    const me = need(req, 'admin');
+    const id = Number(req.params.id);
+    if (id === me.id) fail(400, 'No te podés dar de baja a vos mismo.');
+    await db.query('UPDATE usuarios SET activo = false WHERE id = $1', [id]);
+    await db.query('DELETE FROM sesiones WHERE usuario_id = $1', [id]);
+    return { ok: true };
+  });
+
+  app.post<{ Params: { id: string } }>('/api/admin/usuarios/:id/alta', async (req) => {
+    need(req, 'admin');
+    await db.query('UPDATE usuarios SET activo = true WHERE id = $1', [Number(req.params.id)]);
+    return { ok: true };
+  });
+
+  app.get('/api/admin/herramientas', async (req) => {
+    need(req, 'admin');
+    const habilitadas = await herramientasHabilitadas(db);
+    return {
+      herramientas: contenido.guia.herramientas.map((t) => ({
+        ...t,
+        habilitada: habilitadas.has(t.slug),
+        unidades: contenido.guia.unidades.filter((u) => u.herramientas.includes(t.slug)).map((u) => u.numero),
+      })),
+    };
+  });
+
+  app.put<{ Params: { slug: string } }>('/api/admin/herramientas/:slug', async (req) => {
+    const u = need(req, 'admin');
+    const { habilitada } = body(z.object({ habilitada: z.boolean() }), req);
+    if (!contenido.guia.herramientas.some((t) => t.slug === req.params.slug)) fail(404, 'No existe esa herramienta.');
+    if (habilitada)
+      await db.query('INSERT INTO herramientas_habilitadas (herramienta, habilitada_por) VALUES ($1, $2) ON CONFLICT DO NOTHING', [req.params.slug, u.id]);
+    else await db.query('DELETE FROM herramientas_habilitadas WHERE herramienta = $1', [req.params.slug]);
+    return { habilitada };
+  });
+
+  app.get('/api/admin/contenido', async (req) => {
+    need(req, 'admin');
+    const { rows } = await db.query('SELECT v.id, v.creado, u.nombre AS por FROM contenido_versiones v LEFT JOIN usuarios u ON u.id = v.creado_por ORDER BY v.id DESC LIMIT 20');
+    return { actual: contenido.version, versiones: rows };
+  });
+
+  /** Re-imports the content directory (all-or-nothing): on errors nothing changes. */
+  app.post('/api/admin/contenido/recargar', async (req) => {
+    const u = need(req, 'admin');
+    contenido = await cargarContenido(db, opts.contentDir, u.id);
+    return { version: contenido.version, ejercicios: contenido.orden.length };
+  });
+
+  return app;
+}

@@ -1,0 +1,11 @@
+slug: p10-fechas-ahora-en-sabor-datos
+titulo: Fechas, ahora en sabor datos
+seccion: Registros
+fuente: Guía P10
+borrador: true
+enunciado: |-
+  Declarar los tipos necesarios para representar Fechas (según el calendario gregoriano utilizado para identificar nuestras fechas, componiendolas de una día (representado mediante un Número, un mes (representado mediante un tipo variante Mes que modela los meses, y un año representado mediante un Número).
+
+  a. ¿Cuáles deben ser las invariantes de representación?AYUDA: separar los meses en 3 grupos, y para Febrero considerar los años que sean bisiestos y no lo sean.
+
+  b. Escribir funciones para describir las fechas dadas en el ejercicio 5 de la práctica 2 y en el ejercicio 14 de la práctica 4 como valores del tipo Fecha.

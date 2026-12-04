@@ -1,0 +1,59 @@
+procedure RegistrarLaFechaDelDíaDeLaMemoria()
+  /*
+    PROPÓSITO: Registrar la fecha 24/3/1976: 24 azules en la celda actual, 3 rojas en la lindante al Este y 1976 verdes en la siguiente.
+    PRECONDICIONES:
+      * Hay al menos 2 celdas al Este de la celda actual.
+  */
+{
+  Poner10Azules() Poner10Azules() Poner(Azul) Poner(Azul) Poner(Azul) Poner(Azul)
+  Mover(Este)
+  Poner(Rojo) Poner(Rojo) Poner(Rojo)
+  Mover(Este)
+  Poner1000Verdes()
+  Poner100Verdes() Poner100Verdes() Poner100Verdes()
+  Poner100Verdes() Poner100Verdes() Poner100Verdes()
+  Poner100Verdes() Poner100Verdes() Poner100Verdes()
+  Poner10Verdes() Poner10Verdes() Poner10Verdes() Poner10Verdes()
+  Poner10Verdes() Poner10Verdes() Poner10Verdes()
+  Poner(Verde) Poner(Verde) Poner(Verde) Poner(Verde) Poner(Verde) Poner(Verde)
+}
+
+procedure Poner10Azules()
+  /*
+    PROPÓSITO: Poner 10 bolitas azules en la celda actual.
+    PRECONDICIONES: Ninguna.
+  */
+{
+  Poner(Azul) Poner(Azul) Poner(Azul) Poner(Azul) Poner(Azul)
+  Poner(Azul) Poner(Azul) Poner(Azul) Poner(Azul) Poner(Azul)
+}
+
+procedure Poner10Verdes()
+  /*
+    PROPÓSITO: Poner 10 bolitas verdes en la celda actual.
+    PRECONDICIONES: Ninguna.
+  */
+{
+  Poner(Verde) Poner(Verde) Poner(Verde) Poner(Verde) Poner(Verde)
+  Poner(Verde) Poner(Verde) Poner(Verde) Poner(Verde) Poner(Verde)
+}
+
+procedure Poner100Verdes()
+  /*
+    PROPÓSITO: Poner 100 bolitas verdes en la celda actual.
+    PRECONDICIONES: Ninguna.
+  */
+{
+  Poner10Verdes() Poner10Verdes() Poner10Verdes() Poner10Verdes() Poner10Verdes()
+  Poner10Verdes() Poner10Verdes() Poner10Verdes() Poner10Verdes() Poner10Verdes()
+}
+
+procedure Poner1000Verdes()
+  /*
+    PROPÓSITO: Poner 1000 bolitas verdes en la celda actual.
+    PRECONDICIONES: Ninguna.
+  */
+{
+  Poner100Verdes() Poner100Verdes() Poner100Verdes() Poner100Verdes() Poner100Verdes()
+  Poner100Verdes() Poner100Verdes() Poner100Verdes() Poner100Verdes() Poner100Verdes()
+}

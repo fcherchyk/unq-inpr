@@ -1,0 +1,358 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-8-4-hansel-y-gretel-van-a-a-la-casa-de-la-bruja
+titulo: Hansel y Gretel van a a la casa de la Bruja
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 8.4
+modo: bloques
+enunciado: |
+  Hansel y Gretel van en la carreta mágica hacia la casa de la Bruja y deben 
+  dejar miguitas de pan en el camino para poder volver, porque no saben qué 
+  forma ni qué longitud tiene el camino. 
+  Cada grupo de miguitas se representa con una bolita de color “`miguitas`”, 
+  una función que devuelve el color correspondiente. 
+  El lugar donde Hansel y Gretel se suben a la carreta se representa con 2 bolitas negras, 
+  cada sección del camino se representa con 1 bolita negra y la casa de la bruja se 
+  representa con 3 bolitas negras. 
+  En el tablero puede haber también bolitas negras que no pertenecen al camino, y 
+  que no serán tenidas en cuenta en la solución.
+
+  En el proyecto se provee también un procedimiento primitivo `Avanzar carreta` que 
+  se encarga de avanzar la carreta; completá el programa para que avance la carreta hasta 
+  la casa de la bruja sin olvidar ir dejando miguitas en el camino. 
+  Un posible tablero inicial y su correspondiente tablero final, con y sin vestimenta, 
+  se observan en las imágenes:
+         
+
+  ![Un tablero inicial y uno final, con y sin vestimenta](/media/jr/jr-8-4-hansel-y-gretel-van-a-a-la-casa-de-la-bruja/imagen-1.png)
+
+  ¡Acordate de empezar pensando una estrategia de solución, y viendo qué subtareas son 
+  necesarias para expresarla! 
+  Al finalizar, le docente va a proponer un análisis de las soluciones propuestas, así que 
+  pensá bien las partes de tu programa, y cómo se arman para proveer la solución final.
+
+  > Usa herramientas (por ejemplo listas o registros) que la plataforma todavía no ejecuta.
+contratos: ninguno
+limite_pasos: 500000
+tablero:
+  ancho: 6
+  alto: 6
+  cabezal:
+    - 0
+    - 0
+  celdas:
+    0,0:
+      negro: 2
+    3,0:
+      negro: 1
+    5,0:
+      negro: 3
+    0,1:
+      negro: 1
+    1,1:
+      negro: 1
+    5,1:
+      negro: 1
+    1,2:
+      negro: 1
+    5,2:
+      negro: 1
+    1,3:
+      negro: 1
+    2,3:
+      negro: 1
+    5,3:
+      negro: 1
+    2,4:
+      negro: 1
+    4,4:
+      negro: 1
+    5,4:
+      negro: 1
+    0,5:
+      negro: 1
+    2,5:
+      negro: 1
+    3,5:
+      negro: 1
+    4,5:
+      negro: 1
+tableros:
+  - ancho: 4
+    alto: 4
+    cabezal:
+      - 0
+      - 0
+    celdas:
+      0,0:
+        negro: 2
+      1,0:
+        negro: 1
+      2,0:
+        negro: 1
+      2,1:
+        negro: 1
+      0,2:
+        negro: 1
+      1,2:
+        negro: 1
+      2,2:
+        negro: 1
+      0,3:
+        negro: 3
+      3,3:
+        negro: 1
+  - ancho: 6
+    alto: 6
+    cabezal:
+      - 0
+      - 0
+    celdas:
+      0,0:
+        negro: 2
+      1,0:
+        negro: 1
+      2,0:
+        negro: 1
+      3,0:
+        negro: 1
+      4,0:
+        negro: 1
+      4,1:
+        negro: 1
+      0,2:
+        negro: 1
+      1,2:
+        negro: 1
+      2,2:
+        negro: 1
+      4,2:
+        negro: 1
+      0,3:
+        negro: 1
+      2,3:
+        negro: 1
+      3,3:
+        negro: 1
+      4,3:
+        negro: 1
+      0,4:
+        negro: 3
+      2,5:
+        negro: 1
+      3,5:
+        negro: 1
+      4,5:
+        negro: 1
+  - ancho: 6
+    alto: 6
+    cabezal:
+      - 0
+      - 0
+    celdas:
+      0,0:
+        negro: 2
+      1,0:
+        negro: 1
+      3,0:
+        negro: 1
+      4,0:
+        negro: 1
+      1,1:
+        negro: 1
+      1,2:
+        negro: 1
+      3,2:
+        negro: 1
+      4,2:
+        negro: 3
+      0,3:
+        negro: 1
+      1,3:
+        negro: 1
+      3,3:
+        negro: 1
+      0,4:
+        negro: 1
+      3,4:
+        negro: 1
+      0,5:
+        negro: 1
+      1,5:
+        negro: 1
+      2,5:
+        negro: 1
+      3,5:
+        negro: 1
+      5,5:
+        negro: 1
+  - ancho: 6
+    alto: 6
+    cabezal:
+      - 0
+      - 0
+    celdas:
+      0,0:
+        negro: 2
+      1,0:
+        negro: 1
+      2,0:
+        negro: 1
+      4,0:
+        negro: 1
+      5,0:
+        negro: 1
+      2,1:
+        negro: 1
+      4,1:
+        negro: 1
+      0,2:
+        negro: 1
+      1,2:
+        negro: 1
+      2,2:
+        negro: 1
+      4,2:
+        negro: 1
+      5,2:
+        negro: 1
+      0,3:
+        negro: 1
+      0,4:
+        negro: 1
+      1,4:
+        negro: 1
+      2,4:
+        negro: 1
+      3,4:
+        negro: 1
+      4,4:
+        negro: 1
+      5,4:
+        negro: 1
+      5,5:
+        negro: 3
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - Procedimientos primitivos
+    - Mis procedimientos
+    - RepeticionSimple
+    - RepeticionCondicional
+    - AlternativaCompleta
+    - AlternativaSimple
+    - EXPRESIONES
+    - Color
+    - Direccion
+    - Numero
+    - nroBolitas
+    - hayBolitas
+    - puedeMover
+    - FuncionesPrimitivas
+    - Mis funciones
+    - OperadorNumerico
+    - OperadorDeComparacion
+    - OperadorDeNegacion
+    - OperadorLogico
+    - siguiente
+    - previo
+    - opuesto
+    - DEFINICIONES
+    - procedures_defnoreturn
+    - DefinicionDeFuncionSimpleConParametrosDeclarativa
+  deshabilitados:
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - RepeticionSimple
+    - AlternativaSimple
+    - AlternativaCompleta
+    - hayBolitas
+    - puedeMover
+    - OperadorNumerico
+    - OperadorDeNegacion
+    - OperadorLogico
+    - siguiente
+    - previo
+    - opuesto
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><variables></variables><block type="Program" id="JeHDLlwe?S3qvOXC6e60" deletable="false" x="120" y="32"><mutation timestamp="1647182556564"></mutation></block><block type="procedures_defreturnsimple" id="B=pP9I({4cMnL_jyj-J2" x="116" y="350"><mutation statements="false"></mutation><field name="NAME">miguitas</field><value name="RETURN"><block type="ColorSelector" id="b.~6D+}1Be*P;aQB1j[%"><field name="ColorDropdown">Rojo</field></block></value></block><block type="procedures_defreturnsimple" id="=/q-.i_([XxahfFEif.D" x="114" y="417"><mutation statements="false"></mutation><field name="NAME">llegamos a lo de la Bruja</field><value name="RETURN"><block type="OperadorDeComparacion" id="8a_/{5e/rw^9~hb(Sp:c" inline="true"><field name="RELATION">==</field><value name="arg1"><block type="nroBolitas" id="R$b8,.[x9WMrw]Q;MlFN"><value name="VALUE"><block type="ColorSelector" id="BHzfan7n,CiAW,6(AWSf"><field name="ColorDropdown">Negro</field></block></value></block></value><value name="arg2"><block type="math_number" id="gN!tUvUcddS489Q6abMh"><field name="NUM">3</field></block></value></block></value></block></xml>
+vestimenta:
+  nombre: Hansel y Gretel
+  activa: true
+  reglas:
+    - imagen: jr/vestimentas/28630bf2a47aa1c3.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/791a70c7df97bd07.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 0
+        rojo: 0
+      cabezal: true
+    - imagen: jr/vestimentas/791a70c7df97bd07.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 0
+        rojo: 1
+      cabezal: true
+    - imagen: jr/vestimentas/791a70c7df97bd07.png
+      cuando:
+        negro: 2
+        azul: 0
+        verde: 0
+        rojo: 0
+      cabezal: true
+    - imagen: jr/vestimentas/791a70c7df97bd07.png
+      cuando:
+        negro: 2
+        azul: 0
+        verde: 0
+        rojo: 1
+      cabezal: true
+    - imagen: jr/vestimentas/7ee1d82220118faa.png
+      cuando:
+        negro: 3
+        azul: 0
+        verde: 0
+        rojo: 0
+      cabezal: true
+    - imagen: jr/vestimentas/4a69fa05e7848cfa.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/4a69fa05e7848cfa.png
+      cuando:
+        negro: 2
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/748b950f7d37fa99.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 0
+        rojo: 1
+    - imagen: jr/vestimentas/748b950f7d37fa99.png
+      cuando:
+        negro: 2
+        azul: 0
+        verde: 0
+        rojo: 1
+    - imagen: jr/vestimentas/331c80aa508f24a1.png
+      cuando:
+        negro: 3
+        azul: 0
+        verde: 0
+        rojo: 0
+tests: []
+borrador: true

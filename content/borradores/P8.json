@@ -1,0 +1,120 @@
+{
+  "unidad": "P8",
+  "titulo": "Repetición Condicional y Recorridos",
+  "secciones": [
+    {
+      "titulo": "REPETICIÓN CONDICIONAL",
+      "ejercicios": [
+        {
+          "titulo": "Un nuevo IrAlBorde",
+          "imagenes": [],
+          "enunciado": "Definir el procedimiento IrAlBorde_(dirección), que lleva al cabezal al borde dado por el parámetro dirección.\n\n¡Atención! Debe realizar el ejercicio sin utilizar el comando primitivo IrAlBorde. Dado que el único otro comando primitivo que permite mover el cabezal es Mover, debe repetirse su uso hasta que se haya cumplido el propósito.\n\nReflexionamos ¿Cuál es la condición que indica que el propósito se cumplió?",
+          "en_papel": false
+        },
+        {
+          "titulo": "Otra forma de sacar todas",
+          "imagenes": [],
+          "enunciado": "Volver a definir el procedimiento SacarTodasLasDeColor_(color), que quita todas las bolitas del color dado por el parámetro color de la celda actual, pero esta vez SIN utilizar la expresión primitiva nroBolitas (directa o indirectamente).",
+          "en_papel": false
+        }
+      ]
+    },
+    {
+      "titulo": "RECORRIDOS POR CELDAS DE LA FILA O COLUMNA",
+      "ejercicios": [
+        {
+          "titulo": "Vaciando una fila",
+          "imagenes": [],
+          "enunciado": "Considerar el procedimiento SacarTodasLasDeColor_DeFila(color), que debe quitar todas las bolitas del color dado por el parámetro color de cada una de las celdas de la fila actual. El cabezal puede empezar en cualquier celda de la fila, y también puede terminar en cualquier celda de la fila (ya sea celda inicial o cualquier otra).\n\na. Definir el procedimiento, como siempre, comenzando por establecer el contrato, y luego recién el código.\n\nb. ¿La solución dada funciona si el cabezal se encuentra en medio de una fila? Si no es así, corregir el programa para que funcione en este caso también.\n\nc. Al recorrer la fila, ¿en qué dirección se movió el cabezal? ¿Podría haberse movido en la dirección opuesta?\n\nd. A partir de la respuesta anterior, ¿de cuántas formas posibles se puede realizar el recorrido de una fila?\n\ne. Volver a definir el procedimiento con direcciones distintas.\n\nf. ¿Y si tuviéramos que vaciar la columna en lugar de la fila? ¿Qué cambia entre las distintas formas de moverse?",
+          "en_papel": false
+        },
+        {
+          "titulo": "Vaciando una fila hacia...",
+          "imagenes": [],
+          "enunciado": "Defina ahora el procedimiento SacarTodasLasDeColor_HaciaEl_(color, dirección), que debe quitar todas las bolitas del color dado por el parámetro color de cada una de las celdas de la fila actual, desde la celda en donde se encuentra el cabezal (incluyendo esta) hacia el final de la fila en la dirección dada por dirección.\n\nACLARACIÓN: no se está pidiendo que se vacíe la fila entera en el orden dado por el parámetro dirección. Este parámetro no determina el orden de ejecución sino cuáles son las celdas que hay que vaciar: las que están entre la celda actual y el borde dirección, pero no se está imponiendo el orden en que se procesan (bien podrían ir al borde y empezar a vaciar hacia atrás hasta llegar a la que era originalmente la celda actual). Si el cabezal inicia en el borde dirección sólo hay que vaciar la celda actual. Si empieza en el borde opuesto, hay que vaciar toda la fila. Si empieza en el medio, hay que vaciar todas las celdas de la fila que estén entre la celda actual y el borde dirección pero no las que estén desde la celda actual hacia la dirección opuesta a dirección.\n\nTras definir el código y el contrato considere:\n\na. ¿Qué valores puede tomar el parámetro dirección para que el propósito sea consistente con su nombre?\n\na. ¿Qué nombre podría recibir el procedimiento para que sea correcto utilizarlo con cualquier dirección?",
+          "en_papel": false
+        }
+      ]
+    },
+    {
+      "titulo": "",
+      "ejercicios": []
+    },
+    {
+      "titulo": "RECORRIDOS POR CELDAS DEL TABLERO",
+      "ejercicios": [
+        {
+          "titulo": "Vaciando un tablero",
+          "imagenes": [],
+          "enunciado": "En cada uno de los casos siguientes, definir de la forma indicada el procedimiento SacarTodasLasDeColor_DeTablero(color), que quite todas las bolitas del color dado por el parámetro color de cada una de las celdas del tablero. El cabezal debe poder comenzar en cualquier celda del tablero, y no es relevante para el problema donde finaliza, basta con que lo declare en su propósito.\n\na. Estructurar el procedimiento como un recorrido sobre las filas. ¿Qué subtareas van a precisarse en este caso? ¿Es necesario volver a definirlas o se pueden encontrar en esta práctica?\n\nb. Estructurar el procedimiento como un recorrido sobre las celdas del tablero. Las subtareas necesarias serán diferentes, y puede ser que sea necesario definir alguna que aún no está disponible en esta práctica.\n\nc. En esta última opción, ¿Cuántas formas distintas hay de recorrer el las celdas del tablero? ¿Se podría elegir valores distintos para los movimientos?\n\nd. Implemente ahora nuevamente el procedimiento de 2 formas distintas.\n\nReflexionamos ¿Qué diferencias hay entre los recorridos anteriores del punto a y del b? ¿Qué subtareas son más complejas en cada caso? ¿Podrían considerarse otros recorridos que no fueran sobre celdas o filas?",
+          "en_papel": false
+        },
+        {
+          "titulo": "Las subtareas más útiles de la historia",
+          "imagenes": [],
+          "enunciado": "BIBLIOTECA Escribir los procedimientos y funciones necesarias para generalizar la noción de recorrido por celdas de un tablero, para que las direcciones de recorrido no estén fijas. En particular, definir (como siempre, comenzando por los contratos):\n\n```gobstones\nIrAPrimeraCeldaEnUnRecorridoAl_Y_(dirPrincipal, dirSecundaria)\nhaySiguienteCeldaEnUnRecorridoAl_Y_(dirPrincipal, dirSecundaria)\nIrASiguienteCeldaEnUnRecorridoAl_Y_(dirPrincipal, dirSecundaria)\n```\n\nQue hacen precisamente lo que sugiere su nombre, permitiendo utilizarlas en un recorrido por celdas. Puede probarlas intentando colocar una bolita en cada celda del tablero, o volviendo a implementar el ejercicio anterior, ahora de forma parametrizada. Al escribir las precondiciones, tener en cuenta que las direcciones no pueden ser cualesquiera, sino que deben estar relacionadas. ¿Cuál es esa relación? ¿Cómo expresarla?",
+          "en_papel": false
+        },
+        {
+          "titulo": "Y ahora más cosas sobre el tablero",
+          "imagenes": [],
+          "enunciado": "Escribir ahora los siguientes procedimientos, teniendo en cuenta que para todos, el cabezal puede comenzar en cualquier lugar del tablero, y terminar en dónde usted crea conveniente.\n\na. PintarTableroDe_(color) que coloca exactamente una bolita del color dado en cada celda del tablero.\n\nb. PonerUnaDeCadaEnTodoElTablero() que coloca una bolita de cada color en cada celda del tablero.\n\nc. RellenarCon_EnAusenciaDe_EnElTablero(colorAPoner, colorAMirar) que coloca una bolita de color colorAPoner en cada celda del tablero en la que no haya al menos una bolita de color colorAMirar.\n\nd. CompletarHasta_De_EnElTablero(cantidad, color) que deja en cada celda del tablero exactamente tantas bolitas del color dado como la cantidad indicada por el parámetro cantidad. Note que puede que ya existan bolitas del color dado en algunas de las celdas (pero no más de cantidad en ninguna). Realice el procedimiento sin hacer uso del comando Sacar ni ninguno de los procedimientos que implican Sacar.\n\nRECORRIDOS DE BÚSQUEDA:",
+          "en_papel": false
+        },
+        {
+          "titulo": "Buscando la bolita roja en la fila/columna",
+          "imagenes": [],
+          "enunciado": "Escribir un procedimiento IrHastaLaBolitaRojaHacia_(direcciónABuscar) que deja el cabezal posicionado en la celda más próxima a la actual en la dirección dada que posea una bolita de color Rojo. Cuidado, si hay una bolita de color Rojo en la celda actual, el cabezal debe moverse a la más cercana, no permanecer en la actual. ¿Cuál es la precondición de este procedimiento?",
+          "en_papel": false
+        },
+        {
+          "titulo": "Buscando la celda vacía",
+          "imagenes": [],
+          "enunciado": "Escribir un procedimiento IrALaSiguienteVacíaHacia_(dirección) que posiciona el cabezal en la próxima celda vacía en la fila o columna, desde la celda en donde se encuentra el cabezal (sin incluirla) hacia el borde en la dirección dada, dejando el cabezal en el borde en caso de no haber ninguna celda vacía en dicha dirección.",
+          "en_papel": false
+        },
+        {
+          "titulo": "Buscando en todo el tablero",
+          "imagenes": [],
+          "enunciado": "Definir un procedimiento IrHastaLaQueTengaUnaDeCada() que posiciona el cabezal en cualquier celda que contenga una bolita de cada color, asumiendo que existe en el tablero alguna celda que cumpla con dicha característica.",
+          "en_papel": false
+        },
+        {
+          "titulo": "¿Y esto qué hace?",
+          "imagenes": [],
+          "enunciado": "Nova escribió un procedimiento cuyos contratos son inexistentes, y donde los nombres de los procedimientos y de las funciones son muy poco descriptivos.\n\n```gobstones\nprocedure Pos() {\n    while (not a() && b() && not estoyElFinalDeUnRecorrido__(Norte, Este)) {\n        PasarASiguienteCelda__(Norte, Este)\n    }\n}\nfunction a() {\n    return (hayBolitas(Azul))\n}\nfunction b() {\n    return (nroBolitas(Negro) < 42)\n}\n```",
+          "en_papel": true
+        }
+      ]
+    },
+    {
+      "titulo": "INTEGRANDO",
+      "ejercicios": [
+        {
+          "titulo": "Comiendo la pieza",
+          "imagenes": [],
+          "enunciado": "Dadas las siguientes primitivas que modelan partes de un juego de ajedrez:\n\n```gobstones\nfunction hayUnaPiezaNegra()\n  /*\n    PROPÓSITO: Indica si hay una pieza negra en la\n        celda actual.\n    TIPO: Booleano\n    PRECONDICIONES:\n      * Ninguna\n  */\nprocedure ComerPiezaNegra()\n  /*\n    PROPÓSITO: Come la pieza negra en la celda actual.\n    PRECONDICIONES:\n      * Hay una pieza negra en la celda actual.\n  */\nprocedure MoverTorreBlancaHacia_(direcciónAMover)\n  /*\n    PROPÓSITO: Mueve la torre blanca de la celda actual\n        una celda en la dirección dada. Ubica el cabezal una celda        hacia la dirección dada desde la celda actual.\n    PARÁMETROS:\n      * direcciónAMover: Dirección - La dirección\n        hacia la cual mover la pieza.\n    PRECONDICIONES:\n      * Hay una torre blanca en la celda actual.\n      * Hay al menos una celda lindante a la actual        en la dirección dada.\n  */\n```\n\nSe pide que escriba el procedimiento ComerPiezaNegraConTorreHacia_(direcciónAComer) que asumiendo que se está sobre una torre blanca, come la pieza negra más próxima a la celda actual hacia la dirección dada, dejando la torre en dicha celda.",
+          "en_papel": true
+        },
+        {
+          "titulo": "Distribución de mercadería",
+          "imagenes": [
+            "image4.png",
+            "image6.png",
+            "image7.png",
+            "image8.png",
+            "image5.png"
+          ],
+          "enunciado": "Se desea modelar el movimiento de mercadería en una sencilla red de depósitos, que tiene un depósito central, más un depósito local para cada punto cardinal. Para esto, se va a representar en el tablero un mapa muy simplificado.\n\n1. Tres bolitas negras marcan el depósito central,\n\n2. dos bolitas negras marcan un depósito local,\n\n3. una bolita negra marca el camino de central a local,\n\n4. cada bolita azul marca una unidad de mercadería.\n\nLos depósitos locales forman una cruz, donde el centro es el depósito central. No se sabe a qué distancia están los depósitos locales del depósito central. Este es un ejemplo de modelo:\n\n![](media/P8/image4.png)\n\nEscribir:\n\na. esDepósitoCentral() y esDepósitoLocal() que indican si el cabezal está, respectivamente, en el depósito central o en un depósito local.\n\nb. IrDeCentralAlLocal_(dirección), que mueve el cabezal del depósito central al depósito local que está en la dirección dada, suponiendo que el cabezal comience en el depósito central.\n\nc. IrDelLocal_ACentral(dirección), que mueve el cabezal al depósito central, suponiendo que el cabezal está en el depósito local que está en la dirección dada. Aclaración: si se pide IrDelLocal_ACentral(Sur), quiere decir que el cabezal está en el depósito Sur, por lo tanto, debe moverse hacia el Norte.\n\nAntes de seguir, un ejemplo de uso de estos dos procedimientos. A partir del tablero que se mostró, IrDeCentralAlLocal_(Sur) deja el cabezal en el depósito local Sur, o sea:\n\n![](media/P8/image6.png)\n\nA partir de este tablero, IrDelLocal_ACentral(Sur) “vuelve” al tablero inicial, o sea, el cabezal va a al depósito central.\n\nd. Llevar_MercaderíasAlLocal_(cantidad, dirección), que lleva la cantidad de mercadería indicada del depósito central al depósito local que está en la dirección indicada. Si en el depósito central no hay suficiente cantidad de mercadería, no se hace nada. Se puede suponer que el cabezal está en el depósito central, y debe dejarse en el mismo lugar. Por ejemplo a partir del tablero inicial dado como ejemplo, Llevar_MercaderíasAlLocal_(3, Sur) tiene este efecto:\n\n![](media/P8/image7.png)\n\ne. Traer_MercaderíasDelLocal_(cantidad, dirección), que lleva la cantidad de mercadería indicada del depósito local en la dirección indicada, al depósito central. Si en el depósito local indicado no hay suficiente cantidad de mercadería, no se hace nada. Se puede suponer que el cabezal está en el depósito central, y debe dejarse en el mismo lugar. Por ejemplo, a partir del tablero inicial, Traer_MercaderíasDelLocal_(3, Sur) tiene este efecto:\n\n![](media/P8/image8.png)\n\nf. Mover_MercaderíasDelLocal_AlLocal_(cantidad, origen, destino), que mueve la cantidad indicada de mercadería del depósito local que está en dirección origen al que está en dirección destino. Si en el depósito origen no hay la cantidad de mercadería necesaria, no se hace nada. Nuevamente se puede suponer que el cabezal se encuentra en el depósito central. Por ejemplo, a partir del tablero inicial, Mover_MercaderíasDelLocal_AlLocal_(3, Este, Sur) tiene este efecto:\n\n![](media/P8/image5.png)",
+          "en_papel": false
+        },
+        {
+          "titulo": "El caminante",
+          "imagenes": [],
+          "enunciado": "Se puede modelar el paseo de un caminante por el tablero con las siguientes consideraciones para la representación.\n\n1. El caminante está representado por entre una a cuatro bolitas azules. La dirección de su paseo es Norte si es una bolita, Este si son dos, Sur si son tres y Oeste si son cuatro.\n\n2. Las indicaciones de cambio de dirección se representan con bolitas verdes. Si el caminante llega a una celda con una de estas indicaciones, debe cambiar de dirección. La cantidad de bolitas verdes indica la nueva dirección, con la misma representación de direcciones dadas para el caminante.\n\n3. El caminante deja una huella de bolitas negras a su paso, una por cada paso.\n\n4. La meta se representa con cualquier número de bolitas rojas. El paseo del caminante termina si llega a la meta.\n\n5. El cabezal siempre se encuentra sobre el caminante.\n\n6. La única celda con bolitas azules es la del caminante.\n\n7. Todas las celdas tienen un máximo de 4 bolitas verdes.\n\n8. Las indicaciones llevan al caminante a la meta.\n\nComo ayuda para guiar la división en subtareas, ya se realizó un análisis top-down de la estrategia, y se eligieron ciertas subtareas. Se pide, entonces, implementar los procedimientos y funciones que expresan dichas subtareas, que son los indicados a continuación. Observar que en su gran mayoría, las tareas están presentadas en forma top-down, por lo que es interesante mirarlas todas antes de empezar a implementar, y definir todos los contratos antes de proceder a escribir el código de cada una, ya que las de niveles más alto se pueden servir de las de niveles más bajos. Además, puede tomarse la siguiente función como primitiva:\n\n```gobstones\nfunction direcciónDelCódigo_(código)\n    /*\n        PROPÓSITO: Describe la dirección correspondiente al\n            código dado.\n        PARÁMETROS:\n            * código: Número - código de la dirección                a describir.\n        TIPO: Dirección\n        PRECONDICIONES: El código dado está entre 1 y 4.\n    */\n```\n\nAl escribir los contratos, no olvidar establecer las precondiciones necesarias (ya que las mismas no siempre se explicitan en los enunciados).\n\na. colorCaminante(), colorIndicador(), colorHuella() y colorMeta(), que describen los colores con los que se representa cada uno de los elementos nombrados.\n\nb. LlevarAlCaminanteALaMeta() que, suponiendo que en el tablero está representado un escenario válido para el caminante, lleva al caminante hasta la meta.\n\nc. estáEnLaMeta() que indica si el caminante está o no en la meta.\n\nd. DejarHuella() que deja una huella en la celda actual.\n\ne. DarUnPaso() que realiza un paso en el paseo del caminante, de acuerdo a las siguientes reglas.\n\na. Si hay que cambiar la dirección (está sobre una celda indicadora), lo hace.\n\nb. Finalmente, se mueve en la dirección correspondiente.\n\nf. CambiarDeDirecciónSiHayIndicador() que cambia la dirección del caminante cuando se encuentra con un indicador.\n\ng. MoverAlCaminanteHaciaDondeMira() que mueve el caminante un paso en la dirección hacia la cual está mirando.\n\nh. hayIndicadorDeCambioDeDirección() que indica si en la celda actual hay un indicador de dirección.\n\ni. CambiarDirecciónDelCaminanteALaDelIndicador() que cambia la dirección del caminante para que coincida con la del indicador de la celda actual.\n\nj. MoverAlCaminanteAl_(dirección) que mueve al caminante un paso en la dirección dada.\n\nk. Cambiar_ParaImitar_(colorACambiar, colorAImitar) que cambia la cantidad de bolitas de colorACambiar según la cantidad de bolitas de colorDeReferencia que haya en la celda actual.\n\nl. Mover_Bolitas_Al_(cantidad, color, dirección) que mueve (es decir, quita de una celda para llevar a la otra) la cantidad indicada de bolitas de color a la celda lindante en la dirección dada, y deja el cabezal en esa celda. Suponer que hay una celda lindante en esa dirección.",
+          "en_papel": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,178 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-3-5-entrenamiento-para-futbol-de-robots
+titulo: Entrenamiento para fútbol de robots
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 3.5
+modo: bloques
+enunciado: |
+  En una actividad anterior enseñamos al Beto a patear la pelota. 
+  Pero como el técnico no entiende que los autómatas siempre hacen las cosas igual, 
+  insiste en que si Beto va a jugar, tiene que entrenar. 
+  Y para eso le puso como tarea patear cinco pelotas con una carrera de 6 metros: 
+  Beto debe patear cada una de las pelotas, pero tomando carrera antes de cada una.
+
+  Fijate qué procedimientos están hechos o ya empezados, y completá el código para que el 
+  programa haga que el entrenador se quede satisfecho al ver cómo Beto hace su tarea. 
+  El tablero inicial es el siguiente:
+
+  ![Tablero inicial](/media/jr/jr-3-5-entrenamiento-para-futbol-de-robots/imagen-1.png)
+
+  Para hacer el programa, acordate que hay que pensar una estrategia de solución y expresarla con procedimientos.
+  En este caso, los procedimientos que ya fueron comenzados ya tienen la estrategia pensada. 
+  ¡Tenés que descubrir cuál es, para poder completarlos! 
+  También vas a necesitar los procedimientos primitivos `Mover al Beto al`, `Mover la pelota al` y `Mover el pie del Beto`.
+
+  > **Recordatorio**
+  >
+  > Recordá que un procedimiento primitivo es uno que viene definido para que no tengas que hacerlo vos ahora, 
+  > pero que no lo podés ver ni cambiar. 
+  > ¡Ya sabés que podés hacerlos por tu cuenta, pero te ayudan a no hacer todo solo!
+contratos: ninguno
+limite_pasos: 500000
+api: |-
+  /*@ATTRIBUTE@block_name@Mover al Beto al _@*/
+  procedure MoverAlBetoAl_(dir) {
+    if (not hayBolitas(Azul)) { BOOM("No está Beto en esta celda") }
+    if (dir==Norte && puedeMover(Oeste)) { BOOM("Solo puedo pasar a la próxima fila si puedo tomar carrera") }
+    if (dir==Sur && puedeMover(Oeste)) { BOOM("Solo puedo pasar a la fila anterior si puedo tomar carrera") }
+    Sacar(Azul)
+    Mover(dir)
+    Poner(Azul)
+  }
+
+  /*@ATTRIBUTE@block_name@Mover el pie del Beto@*/
+  procedure MoverElPieDelBeto() { Sacar(Azul) Poner(Azul) }
+
+  procedure MoverLaPelotaAl_(dir) {
+    Sacar(Negro)
+    Mover(dir)
+    Poner(Negro)
+  }
+tablero: &a1
+  ancho: 10
+  alto: 5
+  cabezal:
+    - 0
+    - 0
+  celdas:
+    0,0:
+      azul: 1
+    6,0:
+      negro: 1
+    9,0:
+      rojo: 1
+    6,1:
+      negro: 1
+    9,1:
+      rojo: 1
+    6,2:
+      negro: 1
+    9,2:
+      rojo: 1
+    6,3:
+      negro: 1
+    9,3:
+      rojo: 1
+    6,4:
+      negro: 1
+    9,4:
+      rojo: 1
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - Procedimientos primitivos
+    - Mis procedimientos
+    - RepeticionSimple
+    - EXPRESIONES
+    - Color
+    - Direccion
+    - Numero
+    - DEFINICIONES
+    - procedures_defnoreturnnoparams
+    - procedures_defnoreturn
+  deshabilitados:
+    - Poner
+    - Sacar
+    - IrAlBorde
+    - Color
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><variables></variables><block type="Program" id="ld{5B25C,u{2sjg6|H_y" deletable="false" x="161" y="31"><mutation timestamp="1646328780898"></mutation><statement name="program"><shadow type="ComandoCompletar" id="m/MA}rK{A%DoWMVYbFqH"></shadow></statement></block><block type="procedures_defnoreturnnoparams" id="~y1!aNObu-QK0):*UVM+" x="447" y="35"><field name="NAME">Entrenar al Beto</field><statement name="STACK"><shadow type="ComandoCompletar" id="hj|.A:/^,e`vUW?ee;Lp"></shadow></statement></block><block type="procedures_defnoreturnnoparams" id="MU}rjf^4BM6J)hY:4+aC" x="161" y="115"><field name="NAME">Patear y volver</field><statement name="STACK"><shadow type="ComandoCompletar" id="(9H~86*z^O:v+YSxV2XJ"></shadow></statement></block><block type="procedures_defnoreturnnoparams" id="u#62~%O07,EF9Q.g?cQS" x="451" y="198"><field name="NAME">Ir hasta la pelota</field><statement name="STACK"><shadow type="ComandoCompletar" id="k^=Z{XTUg(5s$pA.0|mn"></shadow></statement></block><block type="procedures_defnoreturnnoparams" id=":+.iDd9}wIb_e=x/a-LT" x="158" y="225"><field name="NAME">Patear la pelota</field><statement name="STACK"><block type="MoverElPieDelBeto" id="VJA-cWJ4sOT42vX;ThwX"><next><block type="RepeticionSimple" id="J9}?4X8?!m_Oxa~YFVIG"><value name="count"><block type="math_number" id="q5?Sh/e-~;qHO{K#652e"><field name="NUM">3</field></block></value><statement name="block"><block type="MoverLaPelotaAl_" id="8kOx=3/ff(1%7Fe%rzfa"><value name="arg1"><block type="DireccionSelector" id=";zga{;i[}xF~Ie|tzHaR"><field name="DireccionDropdown">Este</field></block></value></block></statement><next><block type="RepeticionSimple" id="kotOR`$zRGvB2mM-|J3L"><value name="count"><block type="math_number" id=",(+]-Kq}AKrQP_Hc+osv"><field name="NUM">3</field></block></value><statement name="block"><block type="Mover" id="{%,oRA$Sdoy[h1{4`~67"><value name="DIRECCION"><block type="DireccionSelector" id="*Leq:%S`+xBSys)o8;qc"><field name="DireccionDropdown">Oeste</field></block></value></block></statement></block></next></block></next></block></statement></block><block type="procedures_defnoreturnnoparams" id="oSh^f.72is~avTbTLdT!" x="455" y="346"><field name="NAME">Volver</field><statement name="STACK"><shadow type="ComandoCompletar" id="Rh``++9;++-^6Zm)R{Qu"></shadow></statement></block></xml>
+vestimenta:
+  nombre: Fútbol de robots
+  activa: true
+  reglas:
+    - imagen: jr/vestimentas/2aa41d7de41899cd.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/d596ae317000e1a9.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/1a311a6850ba4131.png
+      cuando:
+        negro: 0
+        azul: 2
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/ce3dd8d1da553962.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/787e28756432cdaf.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 1
+    - imagen: jr/vestimentas/3bc09ef1a9f00a8b.png
+      cuando:
+        negro: 1
+        azul: 1
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/62e362ee967d22c5.png
+      cuando:
+        negro: 1
+        azul: 2
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/c78ee4a78d460a10.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 0
+        rojo: 1
+tests:
+  - nombre: Tablero del proyecto
+    inicial: *a1
+    esperado:
+      celdas:
+        9,0:
+          negro: 1
+          rojo: 1
+        9,1:
+          negro: 1
+          rojo: 1
+        9,2:
+          negro: 1
+          rojo: 1
+        9,3:
+          negro: 1
+          rojo: 1
+        0,4:
+          azul: 1
+        9,4:
+          negro: 1
+          rojo: 1
+      cabezal: ignorar
+borrador: false

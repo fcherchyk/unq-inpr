@@ -1,0 +1,6 @@
+slug: p11-singular
+titulo: Singular
+seccion: Introducción a listas
+fuente: Guía P11
+borrador: true
+enunciado: Escribir la función singularCon_ que dado un elemento describe la lista que tiene únicamente el elemento dado.

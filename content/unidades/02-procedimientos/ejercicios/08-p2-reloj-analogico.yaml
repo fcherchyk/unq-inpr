@@ -1,0 +1,65 @@
+slug: p2-reloj-analogico
+titulo: Reloj Analógico
+seccion: Modelando dominios
+fuente: Guía P2
+enunciado: |-
+  Dibujar un reloj analógico de agujas en un tablero cuadriculado puede ser un desafío. Una simplificación posible sería representar solamente algunos de los números que aparecen  en el mismo: el 12 arriba, el 3 a la derecha, el 9 a la izquierda y el 6 abajo.
+
+  Construir un procedimiento DibujarRelojAnalógicoSimplificado(), que ponga los números del reloj  tal como se indicó, alrededor del casillero actual. El tamaño  del reloj será de 2 celdas de “radio” (suponiendo que miramos al reloj como un círculo).
+
+  Utilizar el comando DibujarRelojAnalógicoSimplificado() en un tablero inicial vacío de 5x5 con la celda inicial en el centro del mismo, es el siguiente:
+
+  ![](media/P2/image7.png)
+
+  ¡Recordar! Escribir el contrato en primer lugar, y en caso de utilizar división en subtareas, en seguir la metodología top-down para las mismas (primero su nombre y su contrato, usarlas, y recién luego definirlas con la misma metodología).
+contratos: completo
+ejecutar: DibujarRelojAnalógicoSimplificado()
+estructura:
+  - define_procedimiento: DibujarRelojAnalógicoSimplificado
+tablero:
+  ancho: 5
+  alto: 5
+  cabezal:
+    - 2
+    - 2
+tests:
+  - nombre: Tablero 5x5 desde el centro
+    inicial:
+      ancho: 5
+      alto: 5
+      cabezal:
+        - 2
+        - 2
+    esperado:
+      celdas:
+        2,4:
+          rojo: 12
+        4,2:
+          rojo: 3
+        2,0:
+          rojo: 6
+        0,2:
+          rojo: 9
+      cabezal: ignorar
+  - nombre: Tablero 7x6 desde (3,2)
+    inicial:
+      ancho: 7
+      alto: 6
+      cabezal:
+        - 3
+        - 2
+    esperado:
+      celdas:
+        3,4:
+          rojo: 12
+        5,2:
+          rojo: 3
+        3,0:
+          rojo: 6
+        1,2:
+          rojo: 9
+      cabezal: ignorar
+hints:
+  - "Subtareas posibles: PonerElDoce(), PonerElTres(), PonerElSeis(), PonerElNueve(), cada una partiendo del centro y volviendo a él."
+  - Para poner muchas rojas sin repetir código, armá procedimientos como PonerTresRojas().
+  - "Los números están a 2 celdas del centro: Mover(Norte) Mover(Norte) para el 12."

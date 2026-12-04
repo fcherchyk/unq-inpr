@@ -1,0 +1,52 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-5-1-1-no-encuentro-bolitas-de-color-sur
+titulo: No encuentro bolitas de color Sur
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 5.1.1
+modo: bloques
+enunciado: |
+  ¿Qué hará el cabezal si le damos como instrucción `Poner(Sur)`? 
+  Puesto que el comando `Poner` espera un dato como argumento y `Sur` es un dato, podemos intentar hacer esa combinación. 
+  ¿Tiene sentido? ¿Qué va a pasar? Construí un programa que haga exactamente eso y probalo. 
+  Reflexioná sobre lo que sucedió y tratá de explicarlo.
+
+  ![Programa a construir](/media/jr/jr-5-1-1-no-encuentro-bolitas-de-color-sur/imagen-1.png)
+
+  > La solución del curso no corre sobre sus tableros; queda para revisión docente.
+contratos: ninguno
+limite_pasos: 500000
+tablero:
+  ancho: 4
+  alto: 4
+  cabezal:
+    - 0
+    - 0
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - Procedimientos primitivos
+    - Mis procedimientos
+    - RepeticionSimple
+    - EXPRESIONES
+    - Color
+    - Direccion
+    - Numero
+    - DEFINICIONES
+    - procedures_defnoreturn
+  deshabilitados:
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - Procedimientos primitivos
+    - Mis procedimientos
+    - RepeticionSimple
+    - Color
+    - Numero
+    - procedures_defnoreturn
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><block type="Program" id="Dr)Yg5ub.,-,YMks`!8y" deletable="false" movable="false" editable="false" x="30" y="30"></block></xml>
+tests: []
+borrador: true

@@ -1,0 +1,6 @@
+slug: p11-la-mejor-carta
+titulo: La mejor carta
+seccion: Mínimos y máximos
+fuente: Guía P11
+borrador: true
+enunciado: Escribir la función laMejorCartaEn_ParaTira_, que dada una lista de cartas, describe la mejor posible para sumar a una tira. Recordemos que para sumar a una tira se debe jugar una carta que sea menor a la primera de la tira y de distinto palo. Por otro lado, el concepto de mejor está dado por el palo de la carta jugada, donde Oro es la mejor posible, seguido de Copas, luego Espadas y finalmente Bastos.

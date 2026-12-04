@@ -1,0 +1,50 @@
+slug: u4-mover-veces-hacia
+titulo: Mover N veces hacia
+seccion: Parámetros
+enunciado: |-
+  Generalizar `Mover3VecesAlNorte()` y `Mover3VecesAlEste()`: escribir `Mover_VecesAl_(cantidad, dirección)` que mueva el cabezal `cantidad` celdas en la dirección dada.
+
+  ¿Cuál es la precondición? Tiene que mencionar a los parámetros.
+contratos: completo
+ejecutar: Mover_VecesAl_(3, Norte)
+estructura:
+  - define_procedimiento: Mover_VecesAl_
+  - usa: parametros
+tablero:
+  ancho: 5
+  alto: 5
+  cabezal:
+    - 0
+    - 0
+tests:
+  - nombre: Mover_VecesAl_(3, Norte)
+    ejecutar: Mover_VecesAl_(3, Norte)
+    inicial:
+      ancho: 1
+      alto: 4
+    esperado:
+      cabezal:
+        - 0
+        - 3
+  - nombre: Mover_VecesAl_(2, Oeste)
+    ejecutar: Mover_VecesAl_(2, Oeste)
+    inicial:
+      ancho: 5
+      alto: 2
+      cabezal:
+        - 4
+        - 1
+    esperado:
+      cabezal:
+        - 2
+        - 1
+  - nombre: "Sin lugar: BOOM"
+    ejecutar: Mover_VecesAl_(4, Este)
+    inicial:
+      ancho: 3
+      alto: 1
+    esperado:
+      boom: true
+hints:
+  - "Es la misma idea que Poner_DeColor_: repeat (cantidad) con Mover(dirección) adentro."
+  - 'Precondición: "Hay al menos cantidad celdas en la dirección dada desde la celda actual."'

@@ -1,0 +1,33 @@
+slug: p10-jugamos-con-cartas
+titulo: Jugamos con cartas
+seccion: Registros
+fuente: Guía P10
+borrador: true
+enunciado: |-
+  Declare el tipo variante Palo y el tipo registro Carta y escriba las siguientes funciones. No se olvide de ir probando en Gobstones cada función que realiza para saber si el resultado es correcto.
+
+  a. anchoDeEspadas que describe la carta 1 de Espadas.
+
+  b. anchoDeBastos que describe la carta 1 de Bastos
+
+  c. laCarta_de_ que dado un número y un palo que describe la carta con dicho número y dicho palo.
+
+  d. esUnAncho_ que indica si la carta dada es un 1.
+
+  e. esFigura_ que dada una carta, indica si la misma es una figura (las figuras son los 10s, los 11s y los 12s).
+
+  f. esDeOro_ que indica si la carta dada es de Oros.
+
+  g. tieneUnNúmeroMásGrande_Que_ que dadas dos cartas indica si la primera carta tiene un número más grande que la segunda.
+
+  h. sonDelMismoPalo_Y_ que dadas dos cartas, indica si estas tienen el mismo palo.
+
+  i. valorParaEnvidoDe_ que describa el número que aporta la carta dada en el canto del envido. El número se corresponde al número de la carta, si la misma no es figura, y cero, si fuera figura.
+
+  Atención: Si ya sabe jugar al truco, tenga en cuenta que se está preguntando el valor que aportaría una única carta, no una jugada de multiples cartas.
+
+  j. mayorValorEntre_Y_ que describe el valor más grande entre dos cartas, según lo que aporta cada una para el envido. Por ejemplo, si las cartas son un 7 y un 12, describe 7, pues el 12 no aporta nada para el envido.
+
+  k. sumaParaElEnvidoCon_Y_ que dadas dos cartas, describe el número que tienen las mismas para el envido. El envido se calcula como la suma los valores del envido de cada carta más 20, si las cartas son del mismo palo, o como el mayor valor entre ellas, cuando son de distinto palo.
+
+  l. sonMejores_Y_Que_Y_ que dadas 4 cartas, donde las dos primeras son las cartas del primer jugador para cantar envido, y las segundas dos las del segundo jugador, indica si el envido del primer jugador es más grande que el envido del segundo jugador.

@@ -1,0 +1,67 @@
+program {
+  PosicionarseParaElPrimerCuadrado()
+  DibujarCuadradoDeLadoCuatro(Rojo)
+  PosicionarseParaElSegundoCuadrado()
+  DibujarCuadradoDeLadoTres(Negro)
+  PosicionarseParaElTercerCuadrado()
+  DibujarCuadradoDeLadoSeis(Azul)
+  PosicionarseParaElCuartoCuadrado()
+  DibujarCuadradoDeLadoCinco(Verde)
+}
+
+procedure DibujarCuadradoDeLadoTres(colorDelCuadradoDeLadoTres) {
+  repeat(2) { Poner(colorDelCuadradoDeLadoTres)  Mover(Norte) }
+  repeat(2) { Poner(colorDelCuadradoDeLadoTres)  Mover(Este)  }
+  repeat(2) { Poner(colorDelCuadradoDeLadoTres)  Mover(Sur)   }
+  repeat(2) { Poner(colorDelCuadradoDeLadoTres)  Mover(Oeste) }
+}
+
+procedure DibujarCuadradoDeLadoCuatro(colorDelCuadradoDeLadoCuatro) {
+  repeat(3) { Poner(colorDelCuadradoDeLadoCuatro)  Mover(Norte) }
+  repeat(3) { Poner(colorDelCuadradoDeLadoCuatro)  Mover(Este)  }
+  repeat(3) { Poner(colorDelCuadradoDeLadoCuatro)  Mover(Sur)   }
+  repeat(3) { Poner(colorDelCuadradoDeLadoCuatro)  Mover(Oeste) }
+}
+
+procedure DibujarCuadradoDeLadoCinco(colorDelCuadradoDeLadoCinco) {
+  repeat(4) { Poner(colorDelCuadradoDeLadoCinco)  Mover(Norte) }
+  repeat(4) { Poner(colorDelCuadradoDeLadoCinco)  Mover(Este)  }
+  repeat(4) { Poner(colorDelCuadradoDeLadoCinco)  Mover(Sur)   }
+  repeat(4) { Poner(colorDelCuadradoDeLadoCinco)  Mover(Oeste) }
+}
+
+procedure DibujarCuadradoDeLadoSeis(colorDelCuadradoDeLadoSeis) {
+  repeat(5) { Poner(colorDelCuadradoDeLadoSeis)  Mover(Norte) }
+  repeat(5) { Poner(colorDelCuadradoDeLadoSeis)  Mover(Este)  }
+  repeat(5) { Poner(colorDelCuadradoDeLadoSeis)  Mover(Sur)   }
+  repeat(5) { Poner(colorDelCuadradoDeLadoSeis)  Mover(Oeste) }
+}
+
+procedure PosicionarseParaElPrimerCuadrado() {
+  IrAlBorde(Oeste)
+  IrAlBorde(Sur)
+}
+
+procedure PosicionarseParaElSegundoCuadrado() {
+  IrAlBorde(Este)
+  IrAlBorde(Sur)
+  repeat(2) { Mover(Oeste) }
+}
+
+procedure PosicionarseParaElTercerCuadrado() {
+  IrAlBorde(Este)
+  IrAlBorde(Norte)
+  repeat(5) {
+    Mover(Oeste)
+    Mover(Sur)
+  }
+}
+
+procedure PosicionarseParaElCuartoCuadrado() {
+  IrAlBorde(Oeste)
+  IrAlBorde(Norte)
+  repeat(4) {
+    Mover(Sur)
+  }
+}
+

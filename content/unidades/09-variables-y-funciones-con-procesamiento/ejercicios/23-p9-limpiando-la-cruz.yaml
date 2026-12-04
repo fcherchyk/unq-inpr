@@ -1,0 +1,6 @@
+slug: p9-limpiando-la-cruz
+titulo: Limpiando la cruz
+seccion: Recorridos sobre enumerativos
+fuente: Guía P9
+borrador: true
+enunciado: Escribir el procedimiento LimpiarCruzDeColor_ que dado un color limpia el dibujo de una cruz realizado con bolitas de dicho color, bajo la suposición de que el cabezal se encuentra en el centro de dicha cruz.

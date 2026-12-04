@@ -1,0 +1,9 @@
+slug: p11-ordenada
+titulo: ¿Ordenada?
+seccion: Otros ejercicios complejos sobre listas
+fuente: Guía P11
+borrador: true
+enunciado: |-
+  BIBLIOTECA Construir la función estáOrdenada_ que, dada una lista de números indica si está ordenada de menor a mayor. Para que una lista esté ordenada, cada elemento debe ser menor o igual al que le sigue.Ejemplo: estáOrdenada_([1, 7, 9, 15]) describe Verdadero, mientras que estáOrdenada_([2, 15, 9, 7]) describe Falso.
+
+  Ayuda: ¿La solución propuesta requirió el uso de variables que recuerdan valores diferentes a la lista que todavía falta recorrer? Si fue así, considerar ofrecer una solución que NO utilice variables además de la que se utiliza para recordar la lista a recorrer.

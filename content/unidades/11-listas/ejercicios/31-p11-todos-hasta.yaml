@@ -1,0 +1,9 @@
+slug: p11-todos-hasta
+titulo: Todos hasta
+seccion: Otros ejercicios complejos sobre listas
+fuente: Guía P11
+borrador: true
+enunciado: |-
+  BIBLIOTECA Escribir las funciones elementosEn_Hasta_ y elementosEn_AntesDe_, que dada una lista de elementos y un índice (posición de la lista), describe la lista de todos los elementos en la original hasta dicho índice (incluyéndolo en la primera y sin incluirlo en la segunda).
+
+  Ejemplo: elementosEn_Hasta_([5, 4, 2, 3, 7, 8, 9], 4) describe la lista [5, 4, 2, 3], es decir, todos los elementos hasta la posición 4. elementosEn_AntesDe_([5, 4, 2, 3, 7, 8, 9], 4) describe la lista [5, 4, 2], es decir, todos los elementos que están antes de la posición 4.

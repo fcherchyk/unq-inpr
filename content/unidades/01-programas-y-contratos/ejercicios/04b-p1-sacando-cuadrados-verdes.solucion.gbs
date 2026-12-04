@@ -1,0 +1,13 @@
+program
+  /*
+    PROPÓSITO: Sacar una bolita verde de cada celda del cuadrado de lado 3 con centro en la celda actual.
+  */
+{
+  Mover(Sur) Mover(Oeste)
+  Sacar(Verde) Mover(Este) Sacar(Verde) Mover(Este) Sacar(Verde)
+  Mover(Norte)
+  Sacar(Verde) Mover(Oeste) Sacar(Verde) Mover(Oeste) Sacar(Verde)
+  Mover(Norte)
+  Sacar(Verde) Mover(Este) Sacar(Verde) Mover(Este) Sacar(Verde)
+  Mover(Sur) Mover(Oeste)
+}

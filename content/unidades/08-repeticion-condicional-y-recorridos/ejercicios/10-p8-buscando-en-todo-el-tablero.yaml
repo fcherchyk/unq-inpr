@@ -1,0 +1,6 @@
+slug: p8-buscando-en-todo-el-tablero
+titulo: Buscando en todo el tablero
+seccion: Recorridos por celdas del tablero
+fuente: Guía P8
+borrador: true
+enunciado: Definir un procedimiento IrHastaLaQueTengaUnaDeCada() que posiciona el cabezal en cualquier celda que contenga una bolita de cada color, asumiendo que existe en el tablero alguna celda que cumpla con dicha característica.

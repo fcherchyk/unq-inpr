@@ -1,0 +1,5 @@
+slug: booleanos
+nombre: Operadores lógicos
+descripcion: >-
+  Combinar condiciones con && (y), || (o) y not.
+habilita: [logicos]

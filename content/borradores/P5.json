@@ -1,0 +1,92 @@
+{
+  "unidad": "P5",
+  "titulo": "Expresiones y Tipos",
+  "secciones": [
+    {
+      "titulo": "EXPRESIONES Y TIPOS",
+      "ejercicios": [
+        {
+          "titulo": "Mis primeras expresiones",
+          "imagenes": [
+            "image5.png",
+            "image8.png",
+            "image10.png"
+          ],
+          "enunciado": "Indicar el valor y el tipo que representan las expresiones dadas en los ítems en cada uno de los tableros A , B y C, suponiendo definido un procedimiento con el contrato dado al final.\n\n![](media/P5/image5.png)\n\n![](media/P5/image8.png)\n\n![](media/P5/image10.png)\n\n(A)\n\n(B)\n\n(C)\n\n```gobstones\nnroBolitas(Negro) + nroBolitas(Azul)\nopuesto(opuesto(Este))\nnroBolitas(siguiente(Azul))\n2 * nroBolitas(colorAImitar)\n```\n\nPara este último supondremos que la expresión aparece dentro del cuerpo del procedimiento con el siguiente contrato:\n\n```gobstones\nprocedure PonerElDobleDe_QueDe_(colorAPoner, colorAImitar)\n  /*\n    PROPÓSITO: Poner bolitas del color **colorAPoner** en\n        una cantidad que sea el doble de las que hay del\n        color **colorAImitar** en la celda actual.\n    PARÁMETROS:\n      * colorAPoner : Color - color del que se\n            pondrán bolitas.\n      * colorAImitar : Color - color del que se\n            mirará cuántas bolitas hay en la\n            celda actual.\n    PRECONDICIONES:\n      * Ninguna\n  */\n```\n\nY del cual sabemos fue invocado como:\n\n```gobstones\nPonerElDobleDe_QueDe_(Rojo, Verde)\n```\n\nReflexionamos ¿Podemos saber a priori el valor de una expresión si desconocemos el estado del tablero? ¿Podemos conocer su tipo? ¿Puede variar el tipo de una expresión si varía el tablero?",
+          "en_papel": true
+        },
+        {
+          "titulo": "Moviendo según me indican las bolitas",
+          "imagenes": [
+            "image11.png",
+            "image1.jpg",
+            "image12.png",
+            "image7.png",
+            "image1.jpg",
+            "image9.png",
+            "image14.png",
+            "image1.jpg",
+            "image14.png"
+          ],
+          "enunciado": "Escribir el procedimiento Mover_SegúnColor_(dirección,color), que mueve el cabezal en la dirección dada tantas celdas como bolitas de color dado hay en la celda actual. Como ejemplos se ofrecen los resultados de evaluar el comando Mover_SegúnColor_(Este, Negro), en diferentes tableros  iniciales.\n\n![](media/P5/image11.png)\n\n![](media/P5/image1.jpg)\n\n![](media/P5/image12.png)\n\n![](media/P5/image7.png)\n\n![](media/P5/image1.jpg)\n\n![](media/P5/image9.png)\n\n![](media/P5/image14.png)\n\n![](media/P5/image1.jpg)\n\n![](media/P5/image14.png)\n\nImportante: En el último caso, como la celda no tiene bolitas negras (o sea tiene 0 bolitas negras), entonces el cabezal se mueve 0 celdas hacia el Este (O sea, no se mueve). Para probar correctamente su código, pruebe pasando como argumento otras direcciones y colores.",
+          "en_papel": false
+        },
+        {
+          "titulo": "El bosque, parte 3",
+          "imagenes": [],
+          "enunciado": "En este ejercicio continuaremos con nuestro bosque, esta vez colocando semillas y árboles en la celda lindante hacia alguna dirección, y dejando el cabezal en la celda inicial.\n\nPoner_SemillasAl_(cantidadDeSemillas, direcciónAPoner) // deja el cabezal en la celda inicial\n\nSacar_ÁrbolesAl_(cantidadDeÁrboles, direcciónASacar) // deja el cabezal en la celda inicial\n\nSacar_SemillasEnDiagonalAl_Y_(cantidadDeSemillas, primeraDirDiagonal, segundaDirDiagonal) // deja el cabezal en la celda inicial\n\nSacar_ÁrbolesEnDiagonalHorariaAl_(cantidadDeÁrboles, direcciónDiagonal) // la diagonal horaria de una dirección es aquella dada por la dirección y su dirección siguiente.\n\n// Ej. la diagonal horaria de Norte es Norte-Este, la de Sur es Sur-Oeste.\n\n// deja el cabezal en la celda inicial",
+          "en_papel": false
+        }
+      ]
+    },
+    {
+      "titulo": "LAS EXPRESIONES SE MEZCLAN EN EL CÓDIGO",
+      "ejercicios": [
+        {
+          "titulo": "La banda de la gloriosa River Plate",
+          "imagenes": [
+            "image16.png"
+          ],
+          "enunciado": "Escribir  DibujarLaBandaGloriosaDeAncho_(ancho) que dibuja una banda diagonal de color Rojo de cuatro celdas de alto y de tantas celdas de largo como indique el parámetro ancho (dibujando hacia arriba y hacia la derecha). El procedimiento debe poder ser ejecutado en tableros en donde la banda entra justa en el tablero como se muestra a continuación:\n\n![](media/P5/image16.png)\n\nLa imágen muestra el resultado de ejecutar el procedimiento como DibujarLaBandaGloriosaDeAncho_(6), con el cabezal posicionado en la esquina Sur-Oeste del tablero al inicio.\n\nImportante: Sí la banda tiene 6 celdas de largo, el argumento pasado debe ser 6, no 5. Tenga en cuenta que deberá utilizar expresiones en algún lugar de su código para solucionar el problema.",
+          "en_papel": false
+        },
+        {
+          "titulo": "¡A la batalla!, parte 1",
+          "imagenes": [],
+          "enunciado": "Suponiendo que se está programando un juego donde en las celdas del tablero se representan Soldados (los aliados con una bolita de color Negro y los enemigos con una bolita de color Rojo por cada soldado), escribir los siguientes procedimientos:\n\na. EnviarAliadosParaDuplicarEnemigos(), que agrega soldados aliados en la celda actual en cantidad suficiente para que haya el doble de aliados que de soldados enemigos.\n\nb. PelearLaBatalla(), que simula una batalla, suponiendo que hay suficiente cantidad de soldados aliados como para ganar la batalla. Durante una batalla, 2 soldados enemigos pelean contra 3 soldados aliados y todos mueren. Por ejemplo, si hay 6 enemigos y 10 aliados, mueren los 6 enemigos y 9 de los aliados; si hay 10 enemigos y 21 aliados, mueren los 10 enemigos y 15 soldados aliados.PISTA: ¿Qué cuenta hay que hacer para saber cuántos soldados aliados morirán?",
+          "en_papel": false
+        },
+        {
+          "titulo": "Sacando todas las de un color",
+          "imagenes": [],
+          "enunciado": "BIBLIOTECA Escribir un procedimiento SacarTodasLasDeColor_(colorASacar), que quite de la celda actual todas las bolitas del color indicado por el parámetro.PISTA: Considerar utilizar el procedimiento Sacar_DeColor_, definido en la práctica anterior. ¿Qué argumentos se le deberían pasar?",
+          "en_papel": false
+        },
+        {
+          "titulo": "¿Y si vaciamos la celda?",
+          "imagenes": [],
+          "enunciado": "BIBLIOTECA Escribir un procedimiento VaciarCelda() que quite de la celda actual todas las bolitas de todos los colores, dejando la celda vacía.",
+          "en_papel": false
+        },
+        {
+          "titulo": "La banda ahora es para todos",
+          "imagenes": [
+            "image17.png",
+            "image16.png"
+          ],
+          "enunciado": "Los hinchas de otros clubes se quejaron de que la banda que hicimos solo vale para River, y quieren poder hacer otras bandas. Escribir entonces DibujarBandaDeAlto_YAncho_DeColor_(alto, ancho, color) que dibuja una banda diagonal con los parámetros dados.\n\n![](media/P5/image17.png)![](media/P5/image16.png)\n\nLa imágen de la izquierda muestra el resultado de ejecutar el procedimiento como DibujarBandaDeAlto_YAncho_DeColor_(3, 5, Negro), mientras que el tablero de la derecha muestra el resultado de ejecutarlo como DibujarBandaDeAlto_YAncho_DeColor_(4, 6, Rojo), siempre partiendo de tableros vacíos con el cabezal en el origen.\n\nImportante: Nuevamente, debe seguir funcionando el código para casos de borde.",
+          "en_papel": false
+        },
+        {
+          "titulo": "Aprendiendo a leer y escribir",
+          "imagenes": [
+            "image13.png",
+            "image15.png"
+          ],
+          "enunciado": "Hacer el procedimiento PasarPalabraActualAMayúsculas() que suponiendo que en la fila actual se codifica una palabra en minúsculas usando bolitas, ponga la misma palabra en mayúsculas en la fila al Norte.\n\n1. Cada letra se representa con una cantidad diferente de bolitas negras, según un código numérico llamado ASCII.\n\n2. En la celda más al Oeste de la fila actual se codifica la cantidad de letras de la palabra, usando bolitas rojas.\n\n3. La primera letra de la palabra está en la celda lindante al Este de la que contiene la cantidad de letras.\n\n4. En el código ASCII si las letras mayúsculas se codifican con un número N entonces la misma letra minúscula se representa con N+32 (ej. la ‘a’ minúsculas se representa con el número 97 y la ‘A’ mayúsculas, con el 65).\n\n5. El cabezal se encuentra en la celda más al Oeste de una fila donde hay una palabra representada.\n\nEjemplo de (fragmento de) un tablero inicial posible:\n\n![](media/P5/image13.png)\n\nEjemplo del (fragmento de) tablero final correspondiente al anterior:\n\n![](media/P5/image15.png)\n\nImportante: ¿Cómo comenzar la resolución? En cada procedimiento, ¿qué parte debe escribirse primero?",
+          "en_papel": false
+        }
+      ]
+    }
+  ]
+}

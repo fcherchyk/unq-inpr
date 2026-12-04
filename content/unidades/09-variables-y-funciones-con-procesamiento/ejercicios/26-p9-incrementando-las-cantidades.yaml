@@ -1,0 +1,6 @@
+slug: p9-incrementando-las-cantidades
+titulo: Incrementando las cantidades
+seccion: Recorridos sobre enumerativos
+fuente: Guía P9
+borrador: true
+enunciado: "Escribir el procedimiento Poner_EnLineaHacia_De_IncrementandoDeA_ComenzandoEn_ que dado un número que representa una cantidad de celdas a abarcar, una dirección hacia donde dibujar la línea, un color que indica en color de bolitas a poner, un número que indica el factor de incremento,  y un número inicial, pone una línea de bolitas en donde, en la primer celda pone tantas bolitas del color dado como el número inicial, en la celda siguiente hacia la dirección dada, pone tantas bolitas como el número inicial sumado en el factor de incremento, en la dos lugares hacia la dirección tantas como el número inicial sumado en el doble del factor del incremento, y así siguiendo tantos lugares como el primer argumento. Ej. si se invoca al procedimiento de la siguiente forma Poner_EnLineaHacia_De_IncrementandoDeA_ComenzandoEn_(5, Norte, Rojo, 3, 3) entonces se dibujará una línea de 5 celdas hacia el norte de bolitas de color rojo, comenzando en la celda actual, en donde se tendrán en cada celda (contando de la actual) las siguientes cantidades de bolitas: 3, 6, 9, 12, 15."

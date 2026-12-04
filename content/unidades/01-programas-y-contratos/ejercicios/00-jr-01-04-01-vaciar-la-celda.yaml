@@ -1,0 +1,51 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-1-4-1-vaciar-la-celda
+titulo: Vaciar la celda
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 1.4.1
+modo: bloques
+enunciado: |
+  Tenés que construir un programa que haga que la celda quede vacía. 
+  Vas a precisar nuevos comandos primitivos. ¡A explorar! 
+
+  ![Tableros inicial y final a obtener](/media/jr/jr-1-4-1-vaciar-la-celda/imagen-1.png)
+
+  > **¿Quién hace las cosas?**
+  >
+  > El programa, realmente, no hace nada: es la máquina la que hace, cuando ejecuta el programa. 
+  > Pero es un poco más cómodo decir que es el programa el que hace, por lo que vamos a empezar a decirlo así.
+contratos: ninguno
+limite_pasos: 500000
+tablero: &a1
+  ancho: 2
+  alto: 2
+  cabezal:
+    - 0
+    - 0
+  celdas:
+    0,0:
+      azul: 2
+      negro: 1
+      rojo: 1
+      verde: 2
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - Mover
+    - Sacar
+    - EXPRESIONES
+    - Color
+    - Direccion
+  deshabilitados:
+    - Poner
+    - Mover
+    - Direccion
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><variables></variables><block type="Program" id="xNzh1;YBQXN0{YVlEc#S" deletable="false" movable="false" editable="false" x="30" y="30"><mutation timestamp="1533475499733"></mutation><statement name="program"><shadow type="ComandoCompletar" id="L8;*T4E})QJY_*3f}Y_3"></shadow></statement></block></xml>
+tests:
+  - nombre: Tablero del proyecto
+    inicial: *a1
+    esperado:
+      celdas: {}
+      cabezal: ignorar
+borrador: false

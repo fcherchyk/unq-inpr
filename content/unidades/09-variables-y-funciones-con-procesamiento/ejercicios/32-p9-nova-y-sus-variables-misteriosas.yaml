@@ -1,0 +1,38 @@
+slug: p9-nova-y-sus-variables-misteriosas
+titulo: Nova y sus variables misteriosas
+seccion: Ejercicios integradores
+fuente: Guía P9
+borrador: true
+enunciado: |-
+  ¡Alguien tendría que sentarse con Nova y darle un par de lecciones! En su código aparecieron dos funciones muy mal indentadas, y donde algunos parámetros y variables tienen nombres que no ayudan a entender su propósito.  ¡Y es tan difícil entender para qué puso una variable si no la nombra adecuadamente!
+
+  ```gobstones
+  function total(x) {
+  // nro bolitas x en el tablero
+  IrAlInicioDeUnRecorrido__(Sur, 
+  Oeste)
+  var := 0
+  while(not estoyElFinalDeUnRecorrido__(Norte, Este))
+  { var := var + nroBolitas(x)
+  PasarASiguienteCelda__( (Norte, Este) }  
+  return(var + nroBolitas(x))
+  }
+  function bolitasDeColor(n) {
+  // nro máximo bolitas n en una celda
+  IrAlInicioDeUnRecorrido__(Sur, Oeste)
+  var := nroBolitas(n) 
+  PasarASiguienteCelda__(Norte, Este)
+  while(not estoyElFinalDeUnRecorrido__(Norte, Este))
+  { var := máximoEntre_Y_(var, nroBolitas(n))
+  PasarASiguienteCelda__(Norte, Este)}  
+  return(máximoEntre_Y_(var, nroBolitas(n)))
+  }
+  ```
+
+  a. Asociar las siguientes oraciones A y B que describen propósitos de variables con sus respectivas variables en el código de Nova.
+
+  A. Denota la cantidad de bolitas del color dado que ya se contaron.
+
+  B. Denota la mayor cantidad de bolitas del color dado que tenía alguna de las celdas recorridas.
+
+  b. Una vez asociado, renombrar las variables y parámetros de forma adecuada y reescribir la indentación para que se entiendan de manera adecuada.

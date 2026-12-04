@@ -1,0 +1,264 @@
+slug: p2-por-abajo
+titulo: Por abajo
+seccion: Procedimientos y estrategia de solución
+fuente: Guía P2
+enunciado: |-
+  En el ejercicio anterior se trabajó con una metodología conocida como top-down: se comienza desde el problema, y se lo va descomponiendo en tareas cada vez más pequeñas, hasta llegar al uso de comandos primitivos. En este ejercicio vamos a proponer la estrategia inversa, bottom-up: primero se escriben los procedimientos elementales, y luego se van armando procedimientos cada vez más complejos, hasta construir uno que resuelva el problema original.Escribir los siguientes procedimientos en el orden dado. Recuerde escribir los contratos correspondientes.
+
+  a. BIBLIOTECA PonerUnaDeCada() que ponga una bolita de cada color en la celda actual.
+
+  b. Mover3VecesAlOeste() que mueva el cabezal tres celdas hacia el Oeste.
+
+  c. DibujarLíneaMulticolorDeLargo4() que ponga una línea de cuatro celdas hacia el Este en la que cada celda tenga una bolita de cada color. El cabezal debe quedar en la celda inicial. Para ello, debe reutilizar los procedimientos PonerUnaDeCada() y Mover3VecesAlOeste() (realizados en ejercicios anteriores).
+
+  d. DibujarCuadradoMulticolorDeLado4() que ponga un cuadrado sólido de 4 × 4 celdas en la que cada celda tenga una bolita de cada color. El cabezal debe quedar en la celda inicial. Para ello, debe reutilizar el procedimiento DibujarLíneaMulticolorDeLargo4().
+
+  e. Reflexionar sobre las diferencias entre ambas metodologías. ¿Cuál de las dos metodologías es más sencilla si no tenemos ninguna pista de cómo resolver el problema? ¿Qué se requiere para poder utilizar una estrategia bottom-up? ¿Cuál metodología es más utilizada y por qué?
+contratos: completo
+ejecutar: DibujarCuadradoMulticolorDeLado4()
+estructura:
+  - define_procedimiento: PonerUnaDeCada
+  - define_procedimiento: Mover3VecesAlOeste
+  - define_procedimiento: DibujarLíneaMulticolorDeLargo4
+  - define_procedimiento: DibujarCuadradoMulticolorDeLado4
+  - invoca: DibujarLíneaMulticolorDeLargo4
+tablero:
+  ancho: 4
+  alto: 4
+  cabezal:
+    - 0
+    - 0
+tests:
+  - nombre: PonerUnaDeCada()
+    ejecutar: PonerUnaDeCada()
+    inicial:
+      ancho: 1
+      alto: 1
+    esperado:
+      celdas:
+        0,0:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+      cabezal:
+        - 0
+        - 0
+  - nombre: Línea de largo 4
+    ejecutar: DibujarLíneaMulticolorDeLargo4()
+    inicial:
+      ancho: 5
+      alto: 1
+      cabezal:
+        - 1
+        - 0
+    esperado:
+      celdas:
+        1,0:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+        2,0:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+        3,0:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+        4,0:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+      cabezal:
+        - 1
+        - 0
+  - nombre: Cuadrado en tablero 4x4
+    inicial:
+      ancho: 4
+      alto: 4
+    esperado:
+      celdas:
+        0,0:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+        1,0:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+        2,0:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+        3,0:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+        0,1:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+        1,1:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+        2,1:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+        3,1:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+        0,2:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+        1,2:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+        2,2:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+        3,2:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+        0,3:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+        1,3:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+        2,3:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+        3,3:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+      cabezal:
+        - 0
+        - 0
+  - nombre: Cuadrado en tablero 6x6 desde (1,2)
+    inicial:
+      ancho: 6
+      alto: 6
+      cabezal:
+        - 1
+        - 2
+    esperado:
+      celdas:
+        1,2:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+        2,2:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+        3,2:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+        4,2:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+        1,3:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+        2,3:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+        3,3:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+        4,3:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+        1,4:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+        2,4:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+        3,4:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+        4,4:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+        1,5:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+        2,5:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+        3,5:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+        4,5:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+      cabezal:
+        - 1
+        - 2
+hints:
+  - "Bottom-up: empezá por PonerUnaDeCada() y Mover3VecesAlOeste(), que solo usan primitivas."
+  - La línea pone y avanza al Este 3 veces, pone en la última celda, y vuelve con Mover3VecesAlOeste().
+  - El cuadrado son 4 líneas una arriba de la otra; al final hay que volver 3 veces al Sur.

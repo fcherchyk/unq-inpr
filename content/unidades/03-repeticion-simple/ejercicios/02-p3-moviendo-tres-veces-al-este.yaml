@@ -1,0 +1,51 @@
+slug: p3-moviendo-tres-veces-al-este
+titulo: Moviendo tres veces al Este
+seccion: Repetición simple básica
+fuente: Guía P3
+enunciado: |-
+  Escribir un procedimiento Mover3VecesAlEste() que mueva el cabezal tres posiciones al Este de la actual.
+
+  a. ¿Qué similitudes encuentra entre este procedimiento y el anterior?
+
+  b. ¿Qué cambiaría si quisiera hacer un procedimiento que mueva tres veces al Oeste, o tres al Sur?
+contratos: completo
+ejecutar: Mover3VecesAlEste()
+estructura:
+  - define_procedimiento: Mover3VecesAlEste
+  - usa: repeticion
+tablero:
+  ancho: 5
+  alto: 3
+  cabezal:
+    - 0
+    - 1
+tests:
+  - nombre: Fila de 4
+    inicial:
+      ancho: 4
+      alto: 1
+    esperado:
+      cabezal:
+        - 3
+        - 0
+      celdas: {}
+  - nombre: Desde (1,2)
+    inicial:
+      ancho: 6
+      alto: 3
+      cabezal:
+        - 1
+        - 2
+    esperado:
+      cabezal:
+        - 4
+        - 2
+  - nombre: "Sin lugar: BOOM"
+    inicial:
+      ancho: 3
+      alto: 2
+    esperado:
+      boom: true
+hints:
+  - Es igual al anterior cambiando la dirección.
+  - "Pensá en la pregunta b: ¿cuánto código se repite entre estos procedimientos? En la unidad de parámetros lo resolvemos."

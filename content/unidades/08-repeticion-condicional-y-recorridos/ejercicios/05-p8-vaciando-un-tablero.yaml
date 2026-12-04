@@ -1,0 +1,17 @@
+slug: p8-vaciando-un-tablero
+titulo: Vaciando un tablero
+seccion: Recorridos por celdas del tablero
+fuente: Guía P8
+borrador: true
+enunciado: |-
+  En cada uno de los casos siguientes, definir de la forma indicada el procedimiento SacarTodasLasDeColor_DeTablero(color), que quite todas las bolitas del color dado por el parámetro color de cada una de las celdas del tablero. El cabezal debe poder comenzar en cualquier celda del tablero, y no es relevante para el problema donde finaliza, basta con que lo declare en su propósito.
+
+  a. Estructurar el procedimiento como un recorrido sobre las filas. ¿Qué subtareas van a precisarse en este caso? ¿Es necesario volver a definirlas o se pueden encontrar en esta práctica?
+
+  b. Estructurar el procedimiento como un recorrido sobre las celdas del tablero. Las subtareas necesarias serán diferentes, y puede ser que sea necesario definir alguna que aún no está disponible en esta práctica.
+
+  c. En esta última opción, ¿Cuántas formas distintas hay de recorrer el las celdas del tablero? ¿Se podría elegir valores distintos para los movimientos?
+
+  d. Implemente ahora nuevamente el procedimiento de 2 formas distintas.
+
+  Reflexionamos ¿Qué diferencias hay entre los recorridos anteriores del punto a y del b? ¿Qué subtareas son más complejas en cada caso? ¿Podrían considerarse otros recorridos que no fueran sobre celdas o filas?

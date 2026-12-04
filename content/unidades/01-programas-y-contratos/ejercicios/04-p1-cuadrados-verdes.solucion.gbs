@@ -1,0 +1,13 @@
+program
+  /*
+    PROPÓSITO: Poner un cuadrado de bolitas verdes de lado 3 con centro en la celda actual.
+  */
+{
+  Mover(Sur) Mover(Oeste)
+  Poner(Verde) Mover(Este) Poner(Verde) Mover(Este) Poner(Verde)
+  Mover(Norte)
+  Poner(Verde) Mover(Oeste) Poner(Verde) Mover(Oeste) Poner(Verde)
+  Mover(Norte)
+  Poner(Verde) Mover(Este) Poner(Verde) Mover(Este) Poner(Verde)
+  Mover(Sur) Mover(Oeste)
+}

@@ -1,0 +1,204 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-4-2-1-ludo-loco-toma-1
+titulo: Ludo Loco, toma 1
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 4.2.1
+modo: bloques
+enunciado: |
+  Completá el programa para que dibuje cuatro cuadrados, uno en cada esquina, cada uno de diferente color y tamaño. 
+  El resultado final debería ser como el de la figura (mostrado con y sin vestimenta):
+
+  ![Tablero final esperado, con y sin vestimenta](/media/jr/jr-4-2-1-ludo-loco-toma-1/imagen-1.png)
+
+  Observá que tenés que definir cuatro procedimientos, uno por cada tamaño, pero que cada uno de ellos ya tiene como parámetro el 
+  color del cuadrado a dibujar, tal como se aprendió en la actividad _“Tablero de ludo, toma 2”_. 
+  ¿No te parece molesto tener que definir 4 procedimientos diferentes para poder tener diferentes tamaños? 
+  Ya viste que podemos parametrizar el color y la dirección. Sería genial poder parametrizar algo más… 
+  ¡Pero esperá hasta la actividad que sigue!
+contratos: ninguno
+limite_pasos: 500000
+tablero: &a1
+  ancho: 12
+  alto: 12
+  cabezal:
+    - 0
+    - 0
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - Procedimientos primitivos
+    - Mis procedimientos
+    - RepeticionSimple
+    - EXPRESIONES
+    - Color
+    - Direccion
+    - Numero
+    - DEFINICIONES
+    - procedures_defnoreturnnoparams
+    - procedures_defnoreturn
+  deshabilitados:
+    - Sacar
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><variables><variable type="" id="GUb%C^6ZI|c1c}rCy`26">color del cuadrado de lado tres</variable><variable type="" id="H0=uli=sXpP::-LNR5;x">color del cuadrado de lado cinco</variable><variable type="" id="SJwNlB+a:;vEk(Z)$FXl">color del cuadrado de lado cuatro</variable><variable type="" id="Ap*V?#%uA1dy8+g{fzIL">color del cuadrado de lado seis</variable></variables><block type="Program" id="$l*O!Iy8}a0f%lAA5d;8" deletable="false" x="116" y="83"><mutation timestamp="1534898683424"></mutation><statement name="program"><shadow type="ComandoCompletar" id="JC~*D*Qg_fer`.i18(Hf"></shadow></statement></block><block type="procedures_defnoreturn" id="TYPIHaCu8rvbr2aeI.Re" x="428" y="120"><mutation><arg name="color del cuadrado de lado tres"></arg></mutation><field name="NAME">Dibujar cuadrado de lado tres</field><field name="ARG0">color del cuadrado de lado tres</field><statement name="STACK"><shadow type="ComandoCompletar" id="S$zOwVwkfZK#3O|zM|(I"></shadow></statement></block><block type="procedures_defnoreturnnoparams" id="t6+IR^!prJR]rX,6B$7D" collapsed="true" x="115" y="194"><field name="NAME">Posicionarse para el primer cuadrado</field><statement name="STACK"><block type="IrAlBorde" id="x1edsO`6XQ}/}3Yt+fmk"><value name="DIRECCION"><block type="DireccionSelector" id="cP?}Qr-,wZ.}!ny#7oaT"><field name="DireccionDropdown">Oeste</field></block></value><next><block type="IrAlBorde" id="|R81-tM^jPaWQ}qs~SyO"><value name="DIRECCION"><block type="DireccionSelector" id="JE.B;)7W=%ZV96aL;gYS"><field name="DireccionDropdown">Sur</field></block></value></block></next></block></statement></block><block type="procedures_defnoreturnnoparams" id="H=k~Ho4yc%+5INMX!H[G" collapsed="true" x="114" y="235"><field name="NAME">Posicionarse para el segundo cuadrado</field><statement name="STACK"><block type="IrAlBorde" id="pVmH{:EwkDKRYwYmf7`x"><value name="DIRECCION"><block type="DireccionSelector" id="h:kuxTkCkHiWA%{r0_k1"><field name="DireccionDropdown">Este</field></block></value><next><block type="RepeticionSimple" id="aPw$+5t}x)4Gzv(#1$ka"><value name="count"><block type="math_number" id="A-5l7xuFO/RU/29/rvoD"><field name="NUM">2</field></block></value><statement name="block"><block type="Mover" id="Z}`5+IL(lp[obHsOifsb"><value name="DIRECCION"><block type="DireccionSelector" id="/-~tduj?a1hi!4(Cq#m}"><field name="DireccionDropdown">Oeste</field></block></value></block></statement><next><block type="IrAlBorde" id="Ea39JxgMA?==AX}tX!cY"><value name="DIRECCION"><block type="DireccionSelector" id="c~hd?cH`b0lUjbtj+?UO"><field name="DireccionDropdown">Sur</field></block></value></block></next></block></next></block></statement></block><block type="procedures_defnoreturn" id="z+[B{X:Lj~98?(?KN^Z%" x="428" y="234"><mutation><arg name="color del cuadrado de lado cuatro"></arg></mutation><field name="NAME">Dibujar cuadrado de lado cuatro</field><field name="ARG0">color del cuadrado de lado cuatro</field><statement name="STACK"><shadow type="ComandoCompletar" id="jw`ic;f}=JS;_Q{~8~a_"></shadow></statement></block><block type="procedures_defnoreturnnoparams" id="9IMu(vQk,o8M8[Ea`kFO" collapsed="true" x="116" y="281"><field name="NAME">Posicionarse para el tercer cuadrado</field><statement name="STACK"><block type="IrAlBorde" id="oN$afVezVWbH)0rHK)3G"><value name="DIRECCION"><block type="DireccionSelector" id="9^gb8_mvU$%t72JsViHe"><field name="DireccionDropdown">Este</field></block></value><next><block type="IrAlBorde" id="uV{Fe-WPO0S.RR_*+%3%"><value name="DIRECCION"><block type="DireccionSelector" id="V=+y+;zMea|mcsiLL!R."><field name="DireccionDropdown">Norte</field></block></value><next><block type="RepeticionSimple" id="pUJt*.ukrpufCva1kMat"><value name="count"><block type="math_number" id="F/+p*+K-kp9qFp}ue:_7"><field name="NUM">5</field></block></value><statement name="block"><block type="Mover" id="A`y0_^-(S/.xH_yhUG,B"><value name="DIRECCION"><block type="DireccionSelector" id="QFq*V9EIop|Ig$?p(f!p"><field name="DireccionDropdown">Oeste</field></block></value><next><block type="Mover" id="c9H#Jq[Sz,pe~)7dXMf|"><value name="DIRECCION"><block type="DireccionSelector" id="RK;krMGu5~HafFgB-?4F"><field name="DireccionDropdown">Sur</field></block></value></block></next></block></statement></block></next></block></next></block></statement></block><block type="procedures_defnoreturnnoparams" id="vN)a8hh;:t:YK}[ART61" collapsed="true" x="115" y="321"><field name="NAME">Posicionarse para el cuarto cuadrado</field><statement name="STACK"><block type="IrAlBorde" id="DGq.9p01*tMd3F-r.wsf"><value name="DIRECCION"><block type="DireccionSelector" id="0X-^a/=2?-+J7ca[wn]h"><field name="DireccionDropdown">Oeste</field></block></value><next><block type="IrAlBorde" id="]uGO3*3sUFn4pf)9y:L8"><value name="DIRECCION"><block type="DireccionSelector" id="Wt8I[)[e1_tflFbVnB1("><field name="DireccionDropdown">Norte</field></block></value><next><block type="RepeticionSimple" id="pRqEfhaV*+}I_y(;Yj^3"><value name="count"><block type="math_number" id="kom_F:iltym`3Gyb%nv*"><field name="NUM">4</field></block></value><statement name="block"><block type="Mover" id=";TaTh8(_8{OqMKDviokn"><value name="DIRECCION"><block type="DireccionSelector" id="#hvuH27G^klH8DrY-sE6"><field name="DireccionDropdown">Sur</field></block></value></block></statement></block></next></block></next></block></statement></block><block type="procedures_defnoreturn" id="Cb%kr|7%{nHL|p;Z]b1b" x="428" y="351"><mutation><arg name="color del cuadrado de lado cinco"></arg></mutation><field name="NAME">Dibujar cuadrado de lado cinco</field><field name="ARG0">color del cuadrado de lado cinco</field><statement name="STACK"><shadow type="ComandoCompletar" id="jQ}hv+2H|$?o!OHwxnH_"></shadow></statement></block><block type="procedures_defnoreturn" id="Pp?|;K?v3^#arVJ*(enR" x="435" y="460"><mutation><arg name="color del cuadrado de lado seis"></arg></mutation><field name="NAME">Dibujar cuadrado de lado seis</field><field name="ARG0">color del cuadrado de lado seis</field><statement name="STACK"><shadow type="ComandoCompletar" id="NK*#+4`r*t.vHKR+WVKf"></shadow></statement></block></xml>
+vestimenta:
+  nombre: Cuadrados
+  activa: true
+  reglas:
+    - imagen: jr/vestimentas/be95ded871de8458.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/2ea0e126452c25eb.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/5497e685246ef8da.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/2c278e7d752683c4.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 1
+    - imagen: jr/vestimentas/71b3a04fdb77fb8c.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 1
+        rojo: 0
+    - imagen: jr/vestimentas/2c0815b772288eef.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 0
+        rojo: 1
+tests:
+  - nombre: Tablero del proyecto
+    inicial: *a1
+    esperado:
+      celdas:
+        0,0:
+          rojo: 1
+        1,0:
+          rojo: 1
+        2,0:
+          rojo: 1
+        3,0:
+          rojo: 1
+        9,0:
+          negro: 1
+        10,0:
+          negro: 1
+        11,0:
+          negro: 1
+        0,1:
+          rojo: 1
+        3,1:
+          rojo: 1
+        9,1:
+          negro: 1
+        11,1:
+          negro: 1
+        0,2:
+          rojo: 1
+        3,2:
+          rojo: 1
+        9,2:
+          negro: 1
+        10,2:
+          negro: 1
+        11,2:
+          negro: 1
+        0,3:
+          rojo: 1
+        1,3:
+          rojo: 1
+        2,3:
+          rojo: 1
+        3,3:
+          rojo: 1
+        6,6:
+          azul: 1
+        7,6:
+          azul: 1
+        8,6:
+          azul: 1
+        9,6:
+          azul: 1
+        10,6:
+          azul: 1
+        11,6:
+          azul: 1
+        0,7:
+          verde: 1
+        1,7:
+          verde: 1
+        2,7:
+          verde: 1
+        3,7:
+          verde: 1
+        4,7:
+          verde: 1
+        6,7:
+          azul: 1
+        11,7:
+          azul: 1
+        0,8:
+          verde: 1
+        4,8:
+          verde: 1
+        6,8:
+          azul: 1
+        11,8:
+          azul: 1
+        0,9:
+          verde: 1
+        4,9:
+          verde: 1
+        6,9:
+          azul: 1
+        11,9:
+          azul: 1
+        0,10:
+          verde: 1
+        4,10:
+          verde: 1
+        6,10:
+          azul: 1
+        11,10:
+          azul: 1
+        0,11:
+          verde: 1
+        1,11:
+          verde: 1
+        2,11:
+          verde: 1
+        3,11:
+          verde: 1
+        4,11:
+          verde: 1
+        6,11:
+          azul: 1
+        7,11:
+          azul: 1
+        8,11:
+          azul: 1
+        9,11:
+          azul: 1
+        10,11:
+          azul: 1
+        11,11:
+          azul: 1
+      cabezal: ignorar
+borrador: false

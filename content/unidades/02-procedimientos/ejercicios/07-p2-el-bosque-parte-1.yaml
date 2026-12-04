@@ -1,0 +1,202 @@
+slug: p2-el-bosque-parte-1
+titulo: El bosque, parte 1
+seccion: Modelando dominios
+fuente: Guía P2
+enunciado: |-
+  En este ejercicio, se usará el tablero para representar un bosque. Cada celda representa a una parcela. Cada bolita verde representa un árbol. Cada bolita roja representa una semilla. Una bolita negra representa una bomba. Una bolita azul representa una unidad de nutrientes.
+
+  Escribir los siguientes procedimientos de representación, que hacen lo que su nombre indica. Todos trabajan siempre sobre la celda actual.
+
+  ```gobstones
+  PonerUnaSemilla()
+  PonerUnÁrbol()
+  PonerUnaBomba()
+  PonerUnNutriente()
+  SacarUnaSemilla()
+  SacarUnÁrbol()
+  SacarUnaBomba()
+  SacarUnNutriente()
+  ```
+contratos: completo
+ejecutar: PonerUnÁrbol()
+estructura:
+  - define_procedimiento: PonerUnaSemilla
+  - define_procedimiento: PonerUnÁrbol
+  - define_procedimiento: PonerUnaBomba
+  - define_procedimiento: PonerUnNutriente
+  - define_procedimiento: SacarUnaSemilla
+  - define_procedimiento: SacarUnÁrbol
+  - define_procedimiento: SacarUnaBomba
+  - define_procedimiento: SacarUnNutriente
+tablero:
+  ancho: 3
+  alto: 3
+  cabezal:
+    - 1
+    - 1
+  celdas:
+    1,1:
+      verde: 1
+      rojo: 2
+      azul: 3
+      negro: 1
+tests:
+  - nombre: PonerUnaSemilla()
+    ejecutar: PonerUnaSemilla()
+    inicial:
+      ancho: 2
+      alto: 1
+      cabezal:
+        - 1
+        - 0
+      celdas:
+        1,0:
+          rojo: 1
+    esperado:
+      celdas:
+        1,0:
+          rojo: 2
+      cabezal:
+        - 1
+        - 0
+  - nombre: PonerUnÁrbol()
+    ejecutar: PonerUnÁrbol()
+    inicial:
+      ancho: 2
+      alto: 1
+      cabezal:
+        - 1
+        - 0
+      celdas:
+        1,0:
+          verde: 1
+    esperado:
+      celdas:
+        1,0:
+          verde: 2
+      cabezal:
+        - 1
+        - 0
+  - nombre: PonerUnaBomba()
+    ejecutar: PonerUnaBomba()
+    inicial:
+      ancho: 2
+      alto: 1
+      cabezal:
+        - 1
+        - 0
+      celdas:
+        1,0:
+          negro: 1
+    esperado:
+      celdas:
+        1,0:
+          negro: 2
+      cabezal:
+        - 1
+        - 0
+  - nombre: PonerUnNutriente()
+    ejecutar: PonerUnNutriente()
+    inicial:
+      ancho: 2
+      alto: 1
+      cabezal:
+        - 1
+        - 0
+      celdas:
+        1,0:
+          azul: 1
+    esperado:
+      celdas:
+        1,0:
+          azul: 2
+      cabezal:
+        - 1
+        - 0
+  - nombre: SacarUnaSemilla()
+    ejecutar: SacarUnaSemilla()
+    inicial:
+      ancho: 2
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        0,0:
+          azul: 1
+          negro: 1
+          rojo: 2
+          verde: 1
+    esperado:
+      celdas:
+        0,0: &a1
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+      cabezal:
+        - 0
+        - 0
+  - nombre: SacarUnÁrbol()
+    ejecutar: SacarUnÁrbol()
+    inicial:
+      ancho: 2
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        0,0:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 2
+    esperado:
+      celdas:
+        0,0: *a1
+      cabezal:
+        - 0
+        - 0
+  - nombre: SacarUnaBomba()
+    ejecutar: SacarUnaBomba()
+    inicial:
+      ancho: 2
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        0,0:
+          azul: 1
+          negro: 2
+          rojo: 1
+          verde: 1
+    esperado:
+      celdas:
+        0,0: *a1
+      cabezal:
+        - 0
+        - 0
+  - nombre: SacarUnNutriente()
+    ejecutar: SacarUnNutriente()
+    inicial:
+      ancho: 2
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        0,0:
+          azul: 2
+          negro: 1
+          rojo: 1
+          verde: 1
+    esperado:
+      celdas:
+        0,0: *a1
+      cabezal:
+        - 0
+        - 0
+hints:
+  - Cada procedimiento es un solo comando primitivo, pero el nombre habla del problema (el bosque), no de las bolitas.
+  - Escribí el contrato de cada uno; la precondición de los Sacar dice qué tiene que haber en la celda.

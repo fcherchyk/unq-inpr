@@ -1,0 +1,72 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-2-1-1-programo-el-cuadrado
+titulo: Programo el cuadrado
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 2.1.1
+modo: bloques
+enunciado: |
+  Con los comandos que aprendimos se pueden hacer _“dibujos”_. 
+  Construí un programa para dibujar un cuadrado rojo de 3 bolitas de lado como muestra la figura.
+
+  ![Tablero final a obtener, con un cuadrado rojo](/media/jr/jr-2-1-1-programo-el-cuadrado/imagen-1.png)
+
+  > **Las bolitas pueden ser píxeles...**
+  >
+  > Si imaginamos al tablero de Gobstones como una hoja cuadriculada o una pantalla, podemos usar las 
+  > bolitas para dibujar sobre él. 
+  > Los comandos `Poner` y `Mover`, así, nos permiten trabajar como si tuviésemos lápices, dibujando 
+  > sobre el tablero. 
+
+  .
+
+  > **¡No te olvides de guardar!**
+  >
+  > Para llevar adelante una actividad tenés que abrir el proyecto primero. 
+  > No te olvides de que cuando el programa esté listo ¡tenés que guardarlo en la computadora así 
+  > podés volver a verlo más adelante! 
+  > Te sugerimos que le cambies el nombre, así no se mezclan tu solución con el proyecto original.
+contratos: ninguno
+limite_pasos: 500000
+tablero: &a1
+  ancho: 9
+  alto: 9
+  cabezal:
+    - 0
+    - 0
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - EXPRESIONES
+    - Color
+    - Direccion
+  deshabilitados:
+    - Sacar
+    - IrAlBorde
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><block type="Program" id="u9VPU5Qp1=F(t-?K/HN;" deletable="false" movable="false" editable="false" x="30" y="30"></block></xml>
+tests:
+  - nombre: Tablero del proyecto
+    inicial: *a1
+    esperado:
+      celdas:
+        0,0:
+          rojo: 1
+        1,0:
+          rojo: 1
+        2,0:
+          rojo: 1
+        0,1:
+          rojo: 1
+        2,1:
+          rojo: 1
+        0,2:
+          rojo: 1
+        1,2:
+          rojo: 1
+        2,2:
+          rojo: 1
+      cabezal: ignorar
+borrador: false

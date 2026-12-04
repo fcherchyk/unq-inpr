@@ -1,0 +1,505 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-7-4-esta-lista-la-cena
+titulo: Está lista la cena
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 7.4
+modo: bloques
+enunciado: |
+  En esta actividad ya está construido un programa para avisar cuando está lista la cena.
+  Pero hay un problema: el programa no está funcionando bien.
+  Sabemos que una cena está compuesta por un plato principal y un postre. 
+  El plato principal puede ser bife con ensalada o una hamburguesa con papas fritas (un GobCombo). 
+  El postre puede ser sencillamente una fruta o una porción de torta.
+  Si falta cualquiera de los elementos, o la combinación no es adecuada (por ejemplo falta la ensalada, 
+  o hay ensalada con hamburguesa), la cena no está lista.  
+
+  Por ejemplo, a continuación podés ver una cena lista en la primera imagen, y cómo debería ser el
+  resultado del programa al ejecutarlo en la segunda imagen.
+
+  ![Un escenario inicial correcto...](/media/jr/jr-7-4-esta-lista-la-cena/imagen-1.png)
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  ![...y cómo debería ser su resultado](/media/jr/jr-7-4-esta-lista-la-cena/imagen-2.png)
+
+  ¿Funciona así el programa? Si no funciona así, tenés que encontrar dónde está el error, y corregirlo.
+
+  > **¿Cómo encontrar un error?**
+  >
+  > Las funciones que te presentamos tienen buenos nombres. Eso significa que leyendo el código, podrías descubrir
+  > fácilmente cuál es el error. ¡Probá hacerlo de esta forma!
+  > ¿Viste qué importante que es poner buenos nombres a tus procedimientos y funciones?
+contratos: ninguno
+limite_pasos: 500000
+api: |-
+  /*----------------------------------------------------------------------------------------*/
+  /*---------------- INTERFAZ --------------------------------------------------------------*/
+  /*----------------------------------------------------------------------------------------*/
+  procedure AvisarQueTodavíaFalta()       { AuxAvisarQueTodavíaFalta()                } 
+  procedure AvisarQueVengan()             { AuxAvisarQueVengan()                      }          
+
+  function  estáLaHamburguesaEnLaMesa()   { return(aux_estáLaHamburguesaEnLaMesa())   }
+  function  estánLasPapasFritasEnLaMesa() { return(aux_estánLasPapasFritasEnLaMesa()) }
+  function  estáLaTortaEnLaMesa()         { return(aux_estáLaTortaEnLaMesa())         }
+  function  estáElBifeEnLaMesa()          { return(aux_estáElBifeEnLaMesa())          }
+  function  estáLaEnsaladaEnLaMesa()      { return(aux_estáLaEnsaladaEnLaMesa())      }
+  function  estáLaFrutaEnLaMesa()         { return(aux_estáElDuraznoEnLaMesa())       }
+  //function  estáElCaféEnLaMesa()          { return(aux_estáElCaféEnLaMesa())          }
+
+  /*----------------------------------------------------------------------------------------*/
+  /*---------------- OPERACIONES AUXILIARES ------------------------------------------------*/
+  /*----------------------------------------------------------------------------------------*/
+  procedure AuxAvisarQueTodavíaFalta()  { Poner(aux_prohibido()) }
+  procedure AuxAvisarQueVengan()        { Poner(aux_permitido()) }
+
+  function  aux_prohibido() { return(Rojo)  }
+  function  aux_permitido() { return(Verde) }
+  function  aux_comida()    { return(Azul)  }
+
+  function  aux_hamburguesa() { return(11) }
+  function  aux_papas()       { return(21) }
+  function  aux_torta()       { return(31) }
+  function  aux_café()        { return(41) }
+  function  aux_bife()        { return(10) }
+  function  aux_ensalada()    { return(20) }
+  function  aux_fruta()       { return(30) }
+
+  function  aux_estáLaHamburguesaEnLaMesa()   { return(aux_estáListaLaComida(aux_hamburguesa())) }
+  function  aux_estánLasPapasFritasEnLaMesa() { return(aux_estáListaLaComida(aux_papas()))       }
+  function  aux_estáLaTortaEnLaMesa()         { return(aux_estáListaLaComida(aux_torta()))       }
+  function  aux_estáElBifeEnLaMesa()          { return(aux_estáListaLaComida(aux_bife()))        }
+  function  aux_estáLaEnsaladaEnLaMesa()      { return(aux_estáListaLaComida(aux_ensalada()))    }
+  function  aux_estáElDuraznoEnLaMesa()       { return(aux_estáListaLaComida(aux_fruta()))       }
+  function  aux_estáElCaféEnLaMesa()          { return(aux_estáListaLaComida(aux_café()))        }
+
+  function aux_estáListaLaComida(códigoComida) {
+      AuxIniciarRecorrido()
+      while(not aux_terminóElRecorrido() && not aux_hayComida(códigoComida)) {
+          AuxAvanzarRecorrido()
+      }
+      return (aux_hayComida(códigoComida))
+  }
+
+  function aux_hayComida(códigoComida) { return (nroBolitas(aux_comida()) == códigoComida) }
+       
+  //---------------------------------------------------------------------------------------------------/
+  /*---------------------------------- Operaciones de recorrido ---------------------------------------/
+  /---------------------------------------------------------------------------------------------------*/
+  // El Recorrido default es Este-Norte (los 3 deben usar los mismos parámetros)
+  procedure AuxIniciarRecorrido()    { AuxIniciarRecorridoGral          (Este, Norte)  }
+  procedure AuxAvanzarRecorrido()    { AuxAvanzarRecorridoGral          (Este, Norte)  }
+  function  aux_terminóElRecorrido() { return(aux_terminóElRecorridoGral(Este, Norte)) }
+
+  procedure AuxIniciarRecorridoGral(dirPpal, dirSecundaria) 
+    { IrAlBorde(opuesto(dirPpal)) IrAlBorde(opuesto(dirSecundaria)) }
+
+  function aux_terminóElRecorridoGral(dirPpal, dirSecundaria) 
+    { return (not puedeMover(dirPpal) && not puedeMover(dirSecundaria)) }
+
+  procedure AuxAvanzarRecorridoGral(dirPpal, dirSecundaria) {
+      if     (puedeMover(dirPpal))       { Mover(dirPpal)                                                }
+      elseif (puedeMover(dirSecundaria)) { IrAlBorde(opuesto(dirPpal)) Mover(dirSecundaria)              }
+      else                               { IrAlBorde(opuesto(dirPpal)) IrAlBorde(opuesto(dirSecundaria)) }
+  }
+
+  //---------------------------------------------------------------------------------------------------/
+  /*---------------------------------- Operaciones de Gobstones ---------------------------------------/
+  /---------------------------------------------------------------------------------------------------*/
+  procedure AuxPoner__Veces(c,n) { repeat (n) { Poner(c) } }
+  procedure AuxSacar__Veces(c,n) { repeat (n) { Sacar(c) } }
+tablero: &a1
+  ancho: 4
+  alto: 4
+  cabezal:
+    - 0
+    - 0
+  celdas:
+    1,1:
+      azul: 10
+    2,1:
+      azul: 20
+    1,2:
+      azul: 30
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - Procedimientos primitivos
+    - Mis procedimientos
+    - RepeticionSimple
+    - AlternativaCompleta
+    - AlternativaSimple
+    - EXPRESIONES
+    - Color
+    - Direccion
+    - Numero
+    - nroBolitas
+    - hayBolitas
+    - puedeMover
+    - FuncionesPrimitivas
+    - Mis funciones
+    - OperadorNumerico
+    - OperadorDeComparacion
+    - OperadorDeNegacion
+    - OperadorLogico
+    - siguiente
+    - previo
+    - opuesto
+    - DEFINICIONES
+    - procedures_defnoreturn
+    - DefinicionDeFuncionSimpleDeclarativa
+  deshabilitados:
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - RepeticionSimple
+    - AlternativaSimple
+    - Color
+    - Direccion
+    - Numero
+    - nroBolitas
+    - hayBolitas
+    - puedeMover
+    - OperadorNumerico
+    - OperadorDeComparacion
+    - siguiente
+    - previo
+    - opuesto
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><variables></variables><block type="Program" id="qNg2=lGozf;sYu3bBDjI" deletable="false" x="-218" y="-206"><mutation timestamp="1647011950043"></mutation><statement name="program"><block type="AlternativaCompleta" id="?j9CetW/wvwN#eDlriy0"><mutation else="1"></mutation><value name="condicion"><block type="procedures_callreturndeclarativesimple" id="^a]T/8|zr5Mh)=rzDOa4"><mutation name="está lista la cena"></mutation></block></value><statement name="block1"><block type="AvisarQueVengan" id="KAo[SGDsgcX?d*PRwz4E"></block></statement><statement name="block2"><block type="AvisarQueTodavíaFalta" id="9`X#Z),=}3$0Ny$;CaUZ"></block></statement></block></statement></block><block type="DefinicionDeFuncionSimpleDeclarativa" id="O4P{YGiDm+#RJ7Wb59bm" x="-218" y="-27"><mutation statements="false"></mutation><field name="NAME">está lista la cena</field><value name="RETURN"><block type="OperadorLogico" id="xOupP.=`:/{awa4d;;eJ" inline="true"><field name="OPERATOR">AND</field><value name="arg1"><block type="procedures_callreturndeclarativesimple" id="q$!MMOHZV{.`.D9!Tk{X"><mutation name="está el plato principal en la mesa"></mutation></block></value><value name="arg2"><block type="procedures_callreturndeclarativesimple" id="+f+EW%uJqN0T$S2qxxcB"><mutation name="está el postre en la mesa"></mutation></block></value></block></value></block><block type="DefinicionDeFuncionSimpleDeclarativa" id="{`PA~wmAs[6]-}6TEGiz" x="-220" y="50"><mutation statements="false"></mutation><field name="NAME">está el postre en la mesa</field><value name="RETURN"><block type="OperadorLogico" id="6ZYs+]I~B9OE!yQ34Dmu" inline="true"><field name="OPERATOR">||</field><value name="arg1"><block type="estáLaFrutaEnLaMesa" id="LFrq]rp.HLS(kaAkfw;X"></block></value><value name="arg2"><block type="estáLaTortaEnLaMesa" id="z-y%tkk~W}GlvQtxm.!~"></block></value></block></value></block><block type="DefinicionDeFuncionSimpleDeclarativa" id="fS1u^a]f2!njB`}fsafG" inline="false" x="-222" y="184"><mutation statements="false"></mutation><field name="NAME">está el plato principal en la mesa</field><value name="RETURN"><block type="OperadorLogico" id="f%#e(`%zv)f{*WUEchWt" inline="true"><field name="OPERATOR">AND</field><value name="arg1"><block type="procedures_callreturndeclarativesimple" id="oDl5xN*tU3U/=!q;AiuP"><mutation name="está el bife con ensalada"></mutation></block></value><value name="arg2"><block type="procedures_callreturndeclarativesimple" id="X6{IahJXao~,N:g.a0P2"><mutation name="está el GobCombo"></mutation></block></value></block></value></block><block type="DefinicionDeFuncionSimpleDeclarativa" id="quEi3#c)9f/`zdNf8b:a" x="-219" y="272"><mutation statements="false"></mutation><field name="NAME">está el bife con ensalada</field><value name="RETURN"><block type="OperadorLogico" id=")NEO^bVfzNS$${Ua.DAr" inline="true"><field name="OPERATOR">AND</field><value name="arg1"><block type="estáElBifeEnLaMesa" id="gXy[#2v]1sqI_hjmH{kU"></block></value><value name="arg2"><block type="estáLaEnsaladaEnLaMesa" id="GwJnG_JcaeBaO7:]yFha"></block></value></block></value></block><block type="DefinicionDeFuncionSimpleDeclarativa" id="Gp/B63RD%aSe7UrjewOp" x="-223" y="352"><mutation statements="false"></mutation><field name="NAME">está el GobCombo</field><value name="RETURN"><block type="OperadorLogico" id="^Q7]~k3LZy*K1#E3c~uy" inline="true"><field name="OPERATOR">AND</field><value name="arg1"><block type="estáLaHamburguesaEnLaMesa" id="tEiIr!O[O7DdHV9$hTdS"></block></value><value name="arg2"><block type="estánLasPapasFritasEnLaMesa" id="-32=(BD{sn,z)k1mew%+"></block></value></block></value></block></xml>
+vestimenta:
+  nombre: Una cena
+  activa: true
+  reglas:
+    - imagen: jr/vestimentas/6e72adec20de8ca4.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/1e76ddeabd691599.png
+      cuando:
+        negro: 0
+        azul: 11
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/55e835bb8783e431.png
+      cuando:
+        negro: 0
+        azul: 21
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/2fdac3de94ebd50b.png
+      cuando:
+        negro: 0
+        azul: 31
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/82c17936d0f00004.png
+      cuando:
+        negro: 0
+        azul: 41
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/b706d503696dd2b1.png
+      cuando:
+        negro: 0
+        azul: 10
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/3827089b26bb410d.png
+      cuando:
+        negro: 0
+        azul: 20
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/6db225165b476e96.png
+      cuando:
+        negro: 0
+        azul: 30
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/5a9ef468de4daac0.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 1
+    - imagen: jr/vestimentas/e2d70d0fb664aa31.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 1
+        rojo: 0
+tests:
+  - nombre: Tablero 1
+    inicial: *a1
+    esperado:
+      celdas:
+        0,0:
+          verde: 1
+        1,1:
+          azul: 10
+        2,1:
+          azul: 20
+        1,2:
+          azul: 30
+      cabezal: ignorar
+  - nombre: Tablero 2
+    inicial:
+      ancho: 4
+      alto: 4
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        1,1:
+          azul: 10
+        2,1:
+          azul: 20
+        1,2:
+          azul: 31
+    esperado:
+      celdas:
+        0,0:
+          verde: 1
+        1,1:
+          azul: 10
+        2,1:
+          azul: 20
+        1,2:
+          azul: 31
+      cabezal: ignorar
+  - nombre: Tablero 3
+    inicial:
+      ancho: 4
+      alto: 4
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        1,1:
+          azul: 11
+        2,1:
+          azul: 21
+        1,2:
+          azul: 30
+    esperado:
+      celdas:
+        0,0:
+          verde: 1
+        1,1:
+          azul: 11
+        2,1:
+          azul: 21
+        1,2:
+          azul: 30
+      cabezal: ignorar
+  - nombre: Tablero 4
+    inicial:
+      ancho: 4
+      alto: 4
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        1,1:
+          azul: 11
+        2,1:
+          azul: 21
+        1,2:
+          azul: 31
+    esperado:
+      celdas:
+        0,0:
+          verde: 1
+        1,1:
+          azul: 11
+        2,1:
+          azul: 21
+        1,2:
+          azul: 31
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 5
+    inicial:
+      ancho: 4
+      alto: 4
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        2,1:
+          azul: 20
+        1,2:
+          azul: 30
+    esperado:
+      celdas:
+        0,0:
+          rojo: 1
+        2,1:
+          azul: 20
+        1,2:
+          azul: 30
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 6
+    inicial:
+      ancho: 4
+      alto: 4
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        1,1:
+          azul: 10
+        1,2:
+          azul: 30
+    esperado:
+      celdas:
+        0,0:
+          rojo: 1
+        1,1:
+          azul: 10
+        1,2:
+          azul: 30
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 7
+    inicial:
+      ancho: 4
+      alto: 4
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        1,1:
+          azul: 10
+        2,1:
+          azul: 20
+    esperado:
+      celdas:
+        0,0:
+          rojo: 1
+        1,1:
+          azul: 10
+        2,1:
+          azul: 20
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 8
+    inicial:
+      ancho: 4
+      alto: 4
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        2,1:
+          azul: 21
+        1,2:
+          azul: 31
+    esperado:
+      celdas:
+        0,0:
+          rojo: 1
+        2,1:
+          azul: 21
+        1,2:
+          azul: 31
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 9
+    inicial:
+      ancho: 4
+      alto: 4
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        1,1:
+          azul: 11
+        1,2:
+          azul: 31
+    esperado:
+      celdas:
+        0,0:
+          rojo: 1
+        1,1:
+          azul: 11
+        1,2:
+          azul: 31
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 10
+    inicial:
+      ancho: 4
+      alto: 4
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        1,1:
+          azul: 10
+        2,1:
+          azul: 20
+    esperado:
+      celdas:
+        0,0:
+          rojo: 1
+        1,1:
+          azul: 10
+        2,1:
+          azul: 20
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 11
+    inicial:
+      ancho: 4
+      alto: 4
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        2,1:
+          azul: 21
+        1,2:
+          azul: 31
+    esperado:
+      celdas:
+        0,0:
+          rojo: 1
+        2,1:
+          azul: 21
+        1,2:
+          azul: 31
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 12
+    inicial:
+      ancho: 4
+      alto: 4
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        1,1:
+          azul: 11
+        1,2:
+          azul: 31
+    esperado:
+      celdas:
+        0,0:
+          rojo: 1
+        1,1:
+          azul: 11
+        1,2:
+          azul: 31
+      cabezal: ignorar
+    oculto: true
+borrador: false

@@ -1,0 +1,43 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-1-3-1-vibora-de-bolitas-horizontal
+titulo: Víbora de bolitas, horizontal
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 1.3.1
+modo: bloques
+enunciado: |
+  Construí un programa para obtener una víbora de bolitas como la siguiente:
+
+  ![Tablero final a obtener](/media/jr/jr-1-3-1-vibora-de-bolitas-horizontal/imagen-1.png)
+
+  Vas a necesitar un comando primitivo diferente de `Poner` y expresiones literales diferentes a los colores. 
+  ¿Cuáles podrían ser? Investigá un poco y probá. ¡Seguro que conseguís que funcione como querés!
+contratos: ninguno
+limite_pasos: 500000
+tablero: &a1
+  ancho: 4
+  alto: 2
+  cabezal:
+    - 0
+    - 0
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - Mover
+    - EXPRESIONES
+    - Color
+    - Direccion
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><variables></variables><block type="Program" id="xNzh1;YBQXN0{YVlEc#S" deletable="false" movable="false" editable="false" x="30" y="30"><mutation timestamp="1533475499733"></mutation><statement name="program"><shadow type="ComandoCompletar" id="L8;*T4E})QJY_*3f}Y_3"></shadow></statement></block></xml>
+tests:
+  - nombre: Tablero del proyecto
+    inicial: *a1
+    esperado:
+      celdas:
+        0,0:
+          verde: 1
+        1,0:
+          verde: 1
+        2,0:
+          verde: 1
+      cabezal: ignorar
+borrador: false

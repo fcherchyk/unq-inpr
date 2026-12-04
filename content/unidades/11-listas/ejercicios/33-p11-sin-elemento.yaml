@@ -1,0 +1,11 @@
+slug: p11-sin-elemento
+titulo: Sin elemento
+seccion: Otros ejercicios complejos sobre listas
+fuente: Guía P11
+borrador: true
+enunciado: |-
+  BIBLIOTECA Escribir la función elementosEn_SinPrimeraApariciónDe_, que dada una lista de elementos y un elemento que puede o no estar en la lista, describe la lista sin la primera aparición de dicho elemento.
+
+  Ejemplo: elementosEn_SinPrimeraApariciónDe_([5, 4, 2, 3, 4, 8, 9], 4) describe la lista [5, 2, 3, 4, 8, 9], es decir, todos los elementos menos el primer 4.
+
+  Ayuda: Puede implementarse mediante la utilización de las funciones previamente realizadas.

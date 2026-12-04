@@ -1,0 +1,140 @@
+slug: p1-sacando-cuadrados-verdes
+titulo: Cuadrados verdes (sacar)
+seccion: Programas que pueden fallar
+enunciado: |-
+  Escribir un programa que saque un cuadrado de tamaño 3 con bolitas de color Verde (saca una bolita de cada celda), siendo la celda actual el centro del cuadrado, y dejando el cabezal en dicha celda al finalizar. Escribí su propósito.
+
+  Para pensar: ¿qué sucede si no hay al menos una bolita Verde en cada una de las celdas necesarias? ¿Y si el tablero no tiene el tamaño adecuado?
+
+  ![](media/P1/image4.png)          ![](media/P1/image5.png)
+
+  (B) tablero inicial — (A) tablero final
+contratos: proposito
+plantilla: |
+  program
+    /*
+      PROPÓSITO: 
+    */
+  {
+    
+  }
+tablero:
+  ancho: 5
+  alto: 5
+  cabezal:
+    - 2
+    - 2
+  celdas:
+    1,1:
+      verde: 1
+    2,1:
+      verde: 1
+    3,1:
+      verde: 1
+    1,2:
+      verde: 1
+    2,2:
+      verde: 1
+    3,2:
+      verde: 1
+    1,3:
+      verde: 1
+    2,3:
+      verde: 1
+    3,3:
+      verde: 1
+tests:
+  - nombre: Cuadrado exacto
+    inicial:
+      ancho: 3
+      alto: 3
+      cabezal:
+        - 1
+        - 1
+      celdas:
+        0,0:
+          verde: 1
+        1,0:
+          verde: 1
+        2,0:
+          verde: 1
+        0,1:
+          verde: 1
+        1,1:
+          verde: 1
+        2,1:
+          verde: 1
+        0,2:
+          verde: 1
+        1,2:
+          verde: 1
+        2,2:
+          verde: 1
+    esperado:
+      celdas: {}
+      cabezal:
+        - 1
+        - 1
+  - nombre: Con más verdes en algunas celdas
+    inicial:
+      ancho: 4
+      alto: 4
+      cabezal:
+        - 2
+        - 1
+      celdas:
+        1,0:
+          verde: 1
+        2,0:
+          verde: 1
+        3,0:
+          verde: 1
+        1,1:
+          verde: 1
+        2,1:
+          verde: 1
+        3,1:
+          verde: 1
+        1,2:
+          verde: 1
+        2,2:
+          verde: 1
+        3,2:
+          verde: 4
+    esperado:
+      celdas:
+        3,2:
+          verde: 3
+      cabezal:
+        - 2
+        - 1
+  - nombre: "Falta una verde: BOOM"
+    inicial:
+      ancho: 3
+      alto: 3
+      cabezal:
+        - 1
+        - 1
+      celdas:
+        0,0:
+          verde: 1
+        1,0:
+          verde: 1
+        2,0:
+          verde: 1
+        0,1:
+          verde: 1
+        1,1:
+          verde: 1
+        2,1:
+          verde: 1
+        0,2:
+          verde: 1
+        1,2:
+          verde: 1
+        2,2: {}
+    esperado:
+      boom: true
+hints:
+  - Es el mismo recorrido que el ejercicio anterior, cambiando Poner por Sacar.
+  - "Sacar sin bolitas hace BOOM: eso es parte de la precondición del programa."

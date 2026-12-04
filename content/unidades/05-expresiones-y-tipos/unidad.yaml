@@ -1,0 +1,86 @@
+slug: expresiones-y-tipos
+numero: 5
+titulo: Expresiones y tipos
+guia: P5
+resumen: Valores, tipos y expresiones. Operadores numéricos, funciones primitivas y operadores de enumeración.
+herramientas: [ expresiones ]
+videos:
+  - youtube: PzVjqnMBvxw
+    titulo: 5.A. Tipos y expresiones primitivas
+    duracion: "15:41"
+    capitulos:
+      - { t: "00:31", titulo: Expresiones }
+      - { t: "01:51", titulo: Tipos }
+      - { t: "05:03", titulo: Expresiones primitivas }
+      - { t: "08:07", titulo: Operadores numéricos }
+      - { t: "10:30", titulo: Funciones primitivas }
+      - { t: "11:12", titulo: Operadores de enumeración }
+    diapositivas:
+      - titulo: Valores y tipos
+        puntos:
+          - "Una expresión describe un valor. Cada valor tiene un tipo: Número, Color, Dirección o Booleano."
+          - "Operadores numéricos: +, -, *, div (división entera), mod (resto) y ^ (potencia)."
+          - "Un comando espera argumentos de cierto tipo: Poner(Norte) es un error de tipos."
+      - titulo: Funciones primitivas y enumeraciones
+        puntos:
+          - "nroBolitas(color), hayBolitas(color) y puedeMover(dir) consultan el tablero sin modificarlo."
+          - "siguiente(x), previo(x) y opuesto(x) recorren colores y direcciones; minColor(), maxDir() dan los extremos."
+        codigo: |
+          procedure PonerElDobleDeRojas()
+            /*
+              PROPÓSITO: Duplica las bolitas rojas de la celda actual.
+              PRECONDICIONES: Ninguna.
+            */
+          {
+            repeat(nroBolitas(Rojo)) { Poner(Rojo) }
+          }
+actividades_papel:
+  - titulo: Mis primeras expresiones
+    enunciado: |-
+      Indicar el valor y el tipo que representan las expresiones dadas en los ítems en cada uno de los tableros A , B y C, suponiendo definido un procedimiento con el contrato dado al final.
+
+      ![](media/P5/image5.png)
+
+      ![](media/P5/image8.png)
+
+      ![](media/P5/image10.png)
+
+      (A)
+
+      (B)
+
+      (C)
+
+      ```gobstones
+      nroBolitas(Negro) + nroBolitas(Azul)
+      opuesto(opuesto(Este))
+      nroBolitas(siguiente(Azul))
+      2 * nroBolitas(colorAImitar)
+      ```
+
+      Para este último supondremos que la expresión aparece dentro del cuerpo del procedimiento con el siguiente contrato:
+
+      ```gobstones
+      procedure PonerElDobleDe_QueDe_(colorAPoner, colorAImitar)
+        /*
+          PROPÓSITO: Poner bolitas del color **colorAPoner** en
+              una cantidad que sea el doble de las que hay del
+              color **colorAImitar** en la celda actual.
+          PARÁMETROS:
+            * colorAPoner : Color - color del que se
+                  pondrán bolitas.
+            * colorAImitar : Color - color del que se
+                  mirará cuántas bolitas hay en la
+                  celda actual.
+          PRECONDICIONES:
+            * Ninguna
+        */
+      ```
+
+      Y del cual sabemos fue invocado como:
+
+      ```gobstones
+      PonerElDobleDe_QueDe_(Rojo, Verde)
+      ```
+
+      Reflexionamos ¿Podemos saber a priori el valor de una expresión si desconocemos el estado del tablero? ¿Podemos conocer su tipo? ¿Puede variar el tipo de una expresión si varía el tablero?

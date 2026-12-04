@@ -1,0 +1,133 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-2-5-1-lucho-enciende-las-luces
+titulo: Lucho enciende las luces
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 2.5.1
+modo: bloques
+enunciado: |
+  El programa a realizar debe instruir a Lucho, nuestro robot de casa, para que encienda todas las luces 
+  que aparecen en el tablero, que están siempre en el mismo lugar. 
+  El tablero inicial es:
+
+  ![El tablero inicial](/media/jr/jr-2-5-1-lucho-enciende-las-luces/imagen-1.png)
+
+  Lo importante es que pienses de entrada una estrategia de solución, dividiendo en subtareas, y escribas 
+  procedimientos para expresarlas. 
+  Para eso, conviene primero nombrar las cosas que vemos: por ejemplo, la diagonal superior de luces, o 
+  la diagonal inferior. 
+  Entonces, una buena subtarea sería expresada por un procedimiento llamado `Subir encendiendo la diagonal inferior`.
+
+  ¿Te atrevés a dar dos programas diferentes, con distintas estrategias de solución para solucionar este problema? 
+  Fijate que también podés hacer un procedimiento para moverte de una diagonal a la otra… 
+  Y no te olvides de guardar el programa antes de modificarlo.
+
+  > **No existe “la” solución**
+  >
+  > Para solucionar un problema dado puede haber más de un programa que sirva. 
+  > O sea, no existe “la” solución.
+  > ¡Hay MUCHAS soluciones!
+
+  > Las soluciones del curso usan herramientas de unidades posteriores; queda para revisión docente.
+contratos: ninguno
+limite_pasos: 500000
+api: |-
+  procedure EncenderLuz() { 
+    if (not hayBolitas(Negro)) { BOOM("No está lucho en este lugar para prender la luz") }
+    if (nroBolitas(Azul) == 1)         { Poner(Azul) } 
+     else { if (nroBolitas(Azul) == 2) { BOOM("La luz ya está encendida") }
+     else                              { BOOM("No hay luz en esta celda") }}
+  }
+
+  /*@ATTRIBUTE@block_name@Mover a Lucho al _@*/
+  procedure MoverALuchoAl_(dir) { 
+     if (not hayBolitas(Negro)) { BOOM("No está lucho en este lugar") }
+     Sacar(Negro) Mover(dir) Poner(Negro) 
+  }
+tablero:
+  ancho: 6
+  alto: 5
+  cabezal:
+    - 0
+    - 0
+  celdas:
+    0,0:
+      negro: 1
+    2,0:
+      azul: 1
+    0,1:
+      azul: 1
+    3,1:
+      azul: 1
+    1,2:
+      azul: 1
+    4,2:
+      azul: 1
+    2,3:
+      azul: 1
+    5,3:
+      azul: 1
+    3,4:
+      azul: 1
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - Procedimientos primitivos
+    - Mis procedimientos
+    - EXPRESIONES
+    - Color
+    - Direccion
+    - DEFINICIONES
+    - procedures_defnoreturnnoparams
+  deshabilitados:
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - Color
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><variables></variables><block type="Program" id="FD1_Cqr6%5;BmQ,UK5w2" deletable="false" x="130" y="62"><mutation timestamp="1646329076537"></mutation></block></xml>
+vestimenta:
+  nombre: Lucho enciende las luces
+  activa: true
+  reglas:
+    - imagen: jr/vestimentas/4de10cbb9356ecd0.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/4cda332febbda2b1.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/a70c5131a97335de.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/86f4b1a25fad7b7b.png
+      cuando:
+        negro: 0
+        azul: 2
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/88462279b8463e48.png
+      cuando:
+        negro: 1
+        azul: 1
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/57409abe340e0913.png
+      cuando:
+        negro: 1
+        azul: 2
+        verde: 0
+        rojo: 0
+tests: []
+borrador: true

@@ -1,0 +1,9 @@
+slug: p11-el-mas-grande-de-la-lista
+titulo: El más grande de la lista
+seccion: Mínimos y máximos
+fuente: Guía P11
+borrador: true
+enunciado: |-
+  BIBLIOTECA Escribir la función máximoElementoEn_, que dada una lista de números describe el número más grande en la lista.
+
+  Ejemplo: máximoElementoEn_([5, 4, 2, 3, 7, 8, 9]) describe 9.

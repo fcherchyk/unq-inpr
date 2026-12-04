@@ -1,0 +1,13 @@
+slug: p9-el-mas-chico
+titulo: El más chico
+seccion: Alternativa condicional en expresiones
+fuente: Guía P9
+borrador: true
+enunciado: |-
+  BIBLIOTECA Escribir la función mínimoEntre_Y_, que dados dos valores describe aquel que sea más chico. Por ejemplo, mínimoEntre_Y_(3, 7) describe 3, mientras que mínimoEntre_Y_(9, 4) describe 4.
+
+  1. ¿De qué tipo son los parámetros?
+
+  2. ¿Es válida la expresión mínimoEntre_Y_(Rojo, Azul)? ¿Qué describe?
+
+  3. ¿Qué se describe si son iguales? ¿Es relevante si es uno o el otro?

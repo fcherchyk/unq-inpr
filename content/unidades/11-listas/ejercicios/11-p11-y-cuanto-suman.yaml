@@ -1,0 +1,6 @@
+slug: p11-y-cuanto-suman
+titulo: ¿Y cuánto suman?
+seccion: Recorriendo listas y acumulando
+fuente: Guía P11
+borrador: true
+enunciado: "BIBLIOTECA Escribir la función sumatoriaDe_, que dada una lista de números, describa la suma de todos los elementos de la misma. Ejemplo: sumatoriaDe_([1,10,15,7,9]) describe el número 42, porque 1+10+15+7+9 es igual a 42."

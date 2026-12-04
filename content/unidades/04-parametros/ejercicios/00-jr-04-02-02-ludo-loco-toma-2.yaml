@@ -1,0 +1,96 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-4-2-2-ludo-loco-toma-2
+titulo: Ludo Loco, toma 2
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 4.2.2
+modo: bloques
+enunciado: |
+  Completá el programa para lograr el mismo tablero que en la actividad _“Ludo loco, toma 1”_, o sea, el siguiente tablero 
+  (mostrado con y sin vestimenta): 
+
+  ![Tablero final esperado, con y sin vestimenta](/media/jr/jr-4-2-2-ludo-loco-toma-2/imagen-1.png)
+
+  La diferencia es que esta vez solamente vas a poder definir un único procedimiento para dibujar cuadrados, pero con más de un parámetro.
+
+  > **En orden**
+  >
+  > Acordate que pasar argumentos es una forma de indicarle a un comando con qué datos queremos que trabaje, 
+  > y tené en cuenta que la cantidad y orden de los argumentos debe coincidir con la cantidad y orden de los parámetros.
+
+  Podés dibujar cuadrados de cualquier color y cualquier tamaño con un único procedimiento para dibujar cuadrados. 
+  Probá otras combinaciones de tamaños y colores; tené en cuenta que para eso también vas a tener que modificar los procedimientos 
+  de posicionamiento: fijate que tendrías que cambiar los argumentos que se utilizan en cada uno de ellos. 
+  ¿Cuántos procedimientos harían falta si el color no estuviese parametrizado pero la longitud sí?
+
+  > Las soluciones del curso usan herramientas de unidades posteriores; queda para revisión docente.
+contratos: ninguno
+limite_pasos: 500000
+tablero:
+  ancho: 12
+  alto: 12
+  cabezal:
+    - 0
+    - 0
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - Procedimientos primitivos
+    - Mis procedimientos
+    - RepeticionSimple
+    - EXPRESIONES
+    - Color
+    - Direccion
+    - Numero
+    - OperadorNumerico
+    - DEFINICIONES
+    - procedures_defnoreturnnoparams
+    - procedures_defnoreturn
+  deshabilitados:
+    - Sacar
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><variables><variable type="" id="yCGv^I?Td)4;!irRM2vB">color del cuadrado</variable><variable type="" id="oHdMtOtu2[`2vFPo!pkz">longitud del lado</variable><variable type="" id="SBVle3-T+y+J^S=n$yRw">dirección 1</variable><variable type="" id="lgmW_XQm|l0I7ZcNbcwL">tamaño 1</variable><variable type="" id="RDktS{R,6jdylLZ!P=P_">dirección 2</variable><variable type="" id="UO=dh8#x^O3M~8a[DT18">tamaño 2</variable></variables><block type="Program" id="U^}j?749of5|e,_q!pDa" deletable="false" x="94" y="146"><mutation timestamp="1534938174452"></mutation><statement name="program"><shadow type="ComandoCompletar" id="4RkP57Z970DVIK5W?[a:"></shadow></statement></block><block type="procedures_defnoreturn" id="hbKrMk:(ajl$VG]PZ`~M" x="509" y="155"><mutation><arg name="color del cuadrado"></arg><arg name="longitud del lado"></arg></mutation><field name="NAME">Dibujar cuadrado</field><field name="ARG0">color del cuadrado</field><field name="ARG1">longitud del lado</field><statement name="STACK"><shadow type="ComandoCompletar" id="2eJ``W[K9|?xy~pU6vkL"></shadow></statement></block><block type="procedures_defnoreturnnoparams" id="uwhoDH9H/XLXJF+|[(6-" x="94" y="603"><field name="NAME">Posicionarse para el primer cuadrado</field><statement name="STACK"><block type="procedures_callnoreturn" id="yyzXeb;Op^x#Obamu;Fu"><mutation name="Posicionarse para un cuadrado"><arg name="dirección 1"></arg><arg name="tamaño 1"></arg><arg name="dirección 2"></arg><arg name="tamaño 2"></arg></mutation><value name="ARG0"><block type="DireccionSelector" id="p!L~nD-d(pMVXEOv2uQP"><field name="DireccionDropdown">Oeste</field></block></value><value name="ARG1"><block type="math_number" id="8)td{4iM3O$Uc9a0{gpR"><field name="NUM">1</field></block></value><value name="ARG2"><block type="DireccionSelector" id="!cRZd|NWfqJ|maEzvyH5"><field name="DireccionDropdown">Sur</field></block></value><value name="ARG3"><block type="math_number" id="Jv9l$WD*k4D5$xUgado-"><field name="NUM">1</field></block></value></block></statement></block><block type="procedures_defnoreturnnoparams" id="x$ic.gg!A}*I~)qNb95H" x="94" y="786"><field name="NAME">Posicionarse para el segundo cuadrado</field><statement name="STACK"><block type="procedures_callnoreturn" id=",NyL/=y{6%c]0O|Jxp6-"><mutation name="Posicionarse para un cuadrado"><arg name="dirección 1"></arg><arg name="tamaño 1"></arg><arg name="dirección 2"></arg><arg name="tamaño 2"></arg></mutation><value name="ARG0"><block type="DireccionSelector" id="+._VF?yM;plIp_QaE[l,"><field name="DireccionDropdown">Este</field></block></value><value name="ARG1"><block type="math_number" id="+WJ^)+x}r1]rsQ4oZvLE"><field name="NUM">3</field></block></value><value name="ARG2"><block type="DireccionSelector" id="_h-`~~V*za+g8!aYq^*c"><field name="DireccionDropdown">Sur</field></block></value><value name="ARG3"><block type="math_number" id="swcOr2uFsyv1)XEuvCja"><field name="NUM">1</field></block></value></block></statement></block><block type="procedures_defnoreturnnoparams" id="5hOcRiueFWycQq}P%~c_" x="94" y="965"><field name="NAME">Posicionarse para el tercer cuadrado</field><statement name="STACK"><block type="procedures_callnoreturn" id="/vu}XgpmXz6cThjA*SLx"><mutation name="Posicionarse para un cuadrado"><arg name="dirección 1"></arg><arg name="tamaño 1"></arg><arg name="dirección 2"></arg><arg name="tamaño 2"></arg></mutation><value name="ARG0"><block type="DireccionSelector" id="v3^Z5p}m7FsB%Pt4garf"><field name="DireccionDropdown">Este</field></block></value><value name="ARG1"><block type="math_number" id="K6S7ReeJ%dVW]b5:pYwH"><field name="NUM">6</field></block></value><value name="ARG2"><block type="DireccionSelector" id="bm3na%(.#uT/`trN5~RI"><field name="DireccionDropdown">Norte</field></block></value><value name="ARG3"><block type="math_number" id="`PY!d8Wb^u%h#)WGkTzf"><field name="NUM">6</field></block></value></block></statement></block><block type="procedures_defnoreturn" id="Fa~bX#28mOsYs]JuRc+M" x="504" y="974"><mutation><arg name="dirección 1"></arg><arg name="tamaño 1"></arg><arg name="dirección 2"></arg><arg name="tamaño 2"></arg></mutation><field name="NAME">Posicionarse para un cuadrado</field><field name="ARG0">dirección 1</field><field name="ARG1">tamaño 1</field><field name="ARG2">dirección 2</field><field name="ARG3">tamaño 2</field><statement name="STACK"><block type="IrAlBorde" id="?NhCTUzNh{Ih?M1LOqx{"><value name="DIRECCION"><block type="variables_get" id="ZG(0TlX^$+#K${(Gn*X)"><mutation var="dirección 1"></mutation><field name="VAR">dirección 1</field></block></value><next><block type="RepeticionSimple" id="!GHW/$[e;}XOvwGPB_ty"><value name="count"><block type="OperadorNumerico" id="zskJL%Sx*Z.,CBgQu2ki" inline="true"><field name="OPERATOR">-</field><value name="arg1"><block type="variables_get" id="AdKQAo{tv6-npxq+l8)K"><mutation var="tamaño 1"></mutation><field name="VAR">tamaño 1</field></block></value><value name="arg2"><block type="math_number" id="?^q).+NGiGv;S9O+R%y+"><field name="NUM">1</field></block></value></block></value><statement name="block"><block type="Mover" id="YjJY5DS]%{|s1x.AEt:1"><value name="DIRECCION"><block type="opuesto" id="vvI4olco=j?-^3B6-,aI"><value name="VALUE"><block type="variables_get" id="C^|)B3Fxs/24B~#orI*,"><mutation var="dirección 1"></mutation><field name="VAR">dirección 1</field></block></value></block></value></block></statement><next><block type="IrAlBorde" id="Jv(:k%A6/=|((24)^QRN"><value name="DIRECCION"><block type="variables_get" id="rSb3k:jg*lv-XNHB:;kd"><mutation var="dirección 2"></mutation><field name="VAR">dirección 2</field></block></value><next><block type="RepeticionSimple" id="(4$)_N/RdV[/xSH^G]f)"><value name="count"><block type="OperadorNumerico" id="b4Q25pm|Y4|aB?S7!niw" inline="true"><field name="OPERATOR">-</field><value name="arg1"><block type="variables_get" id=",!m)+F`zaSz.e!wSwa+F"><mutation var="tamaño 2"></mutation><field name="VAR">tamaño 2</field></block></value><value name="arg2"><block type="math_number" id="K/hagMMwdi;Y1U9jI4,K"><field name="NUM">1</field></block></value></block></value><statement name="block"><block type="Mover" id=";bX+fyB!D]ymwDz17:`m"><value name="DIRECCION"><block type="opuesto" id="(S*zg+Lu_DPdzW:a9aDY"><value name="VALUE"><block type="variables_get" id="]ZUmlBE!{J|In;T1/8?b"><mutation var="dirección 2"></mutation><field name="VAR">dirección 2</field></block></value></block></value></block></statement></block></next></block></next></block></next></block></statement></block><block type="procedures_defnoreturnnoparams" id="(TOpw*DrFq0AN[WIwCKZ" x="96" y="1148"><field name="NAME">Posicionarse para el cuarto cuadrado</field><statement name="STACK"><block type="procedures_callnoreturn" id=":i,LAUr?`Ya!JQgE}7$0"><mutation name="Posicionarse para un cuadrado"><arg name="dirección 1"></arg><arg name="tamaño 1"></arg><arg name="dirección 2"></arg><arg name="tamaño 2"></arg></mutation><value name="ARG0"><block type="DireccionSelector" id="Eoyv:bjOu1;;wlO1(beL"><field name="DireccionDropdown">Oeste</field></block></value><value name="ARG1"><block type="math_number" id="7u~G%/X^;K1~ZC]QN$h*"><field name="NUM">1</field></block></value><value name="ARG2"><block type="DireccionSelector" id="~[QbX=YPpGN]1qY2Oj8i"><field name="DireccionDropdown">Norte</field></block></value><value name="ARG3"><block type="math_number" id="P2(`fSbivDB,c+^X2wcj"><field name="NUM">5</field></block></value></block></statement></block></xml>
+vestimenta:
+  nombre: Cuadrados
+  activa: true
+  reglas:
+    - imagen: jr/vestimentas/be95ded871de8458.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/2ea0e126452c25eb.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/5497e685246ef8da.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/2c278e7d752683c4.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 1
+    - imagen: jr/vestimentas/71b3a04fdb77fb8c.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 1
+        rojo: 0
+    - imagen: jr/vestimentas/2c0815b772288eef.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 0
+        rojo: 1
+tests: []
+borrador: true

@@ -1,0 +1,9 @@
+slug: p11-donde-esta
+titulo: Dónde está
+seccion: Buscando en listas
+fuente: Guía P11
+borrador: true
+enunciado: |-
+  BIBLIOTECA Escribir la función índiceEn_De_, que dada una lista de elementos de cualquier tipo, y un elemento, describe la primera ubicación de la lista en la que se encuentra dicho elemento. Puede asumir que el elemento está en la lista.
+
+  Ejemplo: índiceEn_De_([1, 4, 2, 3, 7, 3, 9], 3) describe 4, ya que 3 está en la cuarta posición de la lista, mientras que índiceEn_De_([1, 4, 2, 3, 7, 3, 9], 4) describe 2, ya que 4 está en la segunda posición de la lista.

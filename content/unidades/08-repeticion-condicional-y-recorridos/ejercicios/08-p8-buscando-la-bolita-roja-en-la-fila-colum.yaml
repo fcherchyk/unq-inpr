@@ -1,0 +1,6 @@
+slug: p8-buscando-la-bolita-roja-en-la-fila-colum
+titulo: Buscando la bolita roja en la fila/columna
+seccion: Recorridos por celdas del tablero
+fuente: Guía P8
+borrador: true
+enunciado: Escribir un procedimiento IrHastaLaBolitaRojaHacia_(direcciónABuscar) que deja el cabezal posicionado en la celda más próxima a la actual en la dirección dada que posea una bolita de color Rojo. Cuidado, si hay una bolita de color Rojo en la celda actual, el cabezal debe moverse a la más cercana, no permanecer en la actual. ¿Cuál es la precondición de este procedimiento?

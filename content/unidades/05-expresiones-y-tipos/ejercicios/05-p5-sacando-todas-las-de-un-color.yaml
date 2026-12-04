@@ -1,0 +1,6 @@
+slug: p5-sacando-todas-las-de-un-color
+titulo: Sacando todas las de un color
+seccion: Las expresiones se mezclan en el código
+fuente: Guía P5
+borrador: true
+enunciado: "BIBLIOTECA Escribir un procedimiento SacarTodasLasDeColor_(colorASacar), que quite de la celda actual todas las bolitas del color indicado por el parámetro.PISTA: Considerar utilizar el procedimiento Sacar_DeColor_, definido en la práctica anterior. ¿Qué argumentos se le deberían pasar?"

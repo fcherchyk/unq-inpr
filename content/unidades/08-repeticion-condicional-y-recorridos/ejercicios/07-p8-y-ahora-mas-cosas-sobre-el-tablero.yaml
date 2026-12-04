@@ -1,0 +1,17 @@
+slug: p8-y-ahora-mas-cosas-sobre-el-tablero
+titulo: Y ahora más cosas sobre el tablero
+seccion: Recorridos por celdas del tablero
+fuente: Guía P8
+borrador: true
+enunciado: |-
+  Escribir ahora los siguientes procedimientos, teniendo en cuenta que para todos, el cabezal puede comenzar en cualquier lugar del tablero, y terminar en dónde usted crea conveniente.
+
+  a. PintarTableroDe_(color) que coloca exactamente una bolita del color dado en cada celda del tablero.
+
+  b. PonerUnaDeCadaEnTodoElTablero() que coloca una bolita de cada color en cada celda del tablero.
+
+  c. RellenarCon_EnAusenciaDe_EnElTablero(colorAPoner, colorAMirar) que coloca una bolita de color colorAPoner en cada celda del tablero en la que no haya al menos una bolita de color colorAMirar.
+
+  d. CompletarHasta_De_EnElTablero(cantidad, color) que deja en cada celda del tablero exactamente tantas bolitas del color dado como la cantidad indicada por el parámetro cantidad. Note que puede que ya existan bolitas del color dado en algunas de las celdas (pero no más de cantidad en ninguna). Realice el procedimiento sin hacer uso del comando Sacar ni ninguno de los procedimientos que implican Sacar.
+
+  RECORRIDOS DE BÚSQUEDA:

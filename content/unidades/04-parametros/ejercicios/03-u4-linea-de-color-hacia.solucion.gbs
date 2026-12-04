@@ -1,0 +1,16 @@
+procedure DibujarLíneaDe_Hacia_DeLargo_(color, dirección, largo)
+  /*
+    PROPÓSITO: Poner una bolita de color en largo celdas desde la actual hacia dirección, dejando el cabezal en la celda siguiente al final de la línea.
+    PRECONDICIONES:
+      * Hay al menos largo celdas hacia dirección desde la celda actual.
+    PARÁMETROS:
+      * color: Color - color de las bolitas.
+      * dirección: Dirección - hacia dónde se dibuja la línea.
+      * largo: Número - cantidad de celdas de la línea.
+  */
+{
+  repeat (largo) {
+    Poner(color)
+    Mover(dirección)
+  }
+}

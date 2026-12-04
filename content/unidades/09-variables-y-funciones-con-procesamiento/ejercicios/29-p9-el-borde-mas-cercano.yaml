@@ -1,0 +1,6 @@
+slug: p9-el-borde-mas-cercano
+titulo: El borde más cercano
+seccion: Recorridos de mínimo / máximo
+fuente: Guía P9
+borrador: true
+enunciado: Escribir la función bordeMásCercano que describe la dirección hacia la cual se encuentra el borde que está más cerca (a menor cantidad de celdas). Si hubiera dos bordes a la misma distancia describe la dirección más chica entre ellas.

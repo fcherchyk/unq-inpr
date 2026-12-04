@@ -1,0 +1,59 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-1-6-1-haz-lo-que-yo-digo
+titulo: Haz lo que yo digo…
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 1.6.1
+modo: bloques
+enunciado: |
+  En muchas ocasiones puede ser súmamente útil agregar comentarios a tu programa que 
+  permitan saber a los demás (y a vos mismo, por si te olvidas luego) 
+  qué es lo que hace tu programa, y en qué condiciones esperás que funcione correctamente.
+
+  Un comentario puede agregarse dando click con el botón derecho sobre cualquier bloque, 
+  y seleccionando "agregar comentario". 
+  En ese comentario puedo agregar texto que no afecta en absoluto el programa, pero que me permite 
+  a mí y a otros, entender mejor que es lo que programé.
+
+  > **Siempre actualizado**
+  >
+  > Hay que asegurarse que el comentario refleje efectivamente lo
+  > que el programa hace, y por tanto, si cambio mi programa, debo
+  > recordar siempre actualizar los comentarios de forma acorde.
+
+  ![Un comentario en un bloque](/media/jr/jr-1-6-1-haz-lo-que-yo-digo/imagen-1.png)
+
+  Un comentario aparece como un ícono azul con un signo de pregunta sobre el bloque, y 
+  puede verse dando click sobre dicho ícono.
+
+  > **Para pensar**
+  >
+  > En este caso
+  > - ¿El programa hace lo que se espera?
+  > - ¿El comentario es acorde al código?
+  > - ¿Cómo podría modificar mi programa para que lo haga?
+  > - ¿Cómo debería modificar el comentario para que coincida con el código?
+  > - ¿Tengo que cambiar el código o el programa? ¿Cuál es el que yo quería?
+
+  > Es una actividad de exploración: no tiene una solución para comparar.
+contratos: ninguno
+limite_pasos: 500000
+tablero:
+  ancho: 1
+  alto: 2
+  cabezal:
+    - 0
+    - 0
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - Sacar
+    - Mover
+    - EXPRESIONES
+    - Color
+    - Direccion
+  inicial: |-
+    <xml xmlns="http://www.w3.org/1999/xhtml"><variables></variables><block type="Program" id=")nm]i7P{#~=L8f*A4w;$" deletable="false" x="30" y="30"><mutation timestamp="1645891242681"></mutation><statement name="program"><block type="Mover" id="kU#:fs3J-,)TGL?)/fUH"><comment pinned="true" h="101" w="427">Mi programa pone una bolita de color Azul en la celda inmediatamente al Norte (la lindante al Norte), dejando el cabezal en la celda de donde arrancó (la celda actual).
+    Nótese que para que el programa funcione bien, el cabezal debe tener una celda al Norte de donde está ubicado, de lo contrario no podremos movernos y el programa no funcionará.</comment><value name="DIRECCION"><block type="DireccionSelector" id="2+W]eUq`Tb=UGmBzfiFc"><field name="DireccionDropdown">Norte</field></block></value><next><block type="Poner" id="33),}z$iRF_sHmp=(byf"><value name="COLOR"><block type="ColorSelector" id="$ah]fZj2~jGJ[jg$W-J~"><field name="ColorDropdown">Azul</field></block></value></block></next></block></statement></block></xml>
+tests: []
+borrador: true

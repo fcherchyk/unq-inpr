@@ -1,0 +1,11 @@
+slug: p8-un-nuevo-iralborde
+titulo: Un nuevo IrAlBorde
+seccion: Repetición condicional
+fuente: Guía P8
+borrador: true
+enunciado: |-
+  Definir el procedimiento IrAlBorde_(dirección), que lleva al cabezal al borde dado por el parámetro dirección.
+
+  ¡Atención! Debe realizar el ejercicio sin utilizar el comando primitivo IrAlBorde. Dado que el único otro comando primitivo que permite mover el cabezal es Mover, debe repetirse su uso hasta que se haya cumplido el propósito.
+
+  Reflexionamos ¿Cuál es la condición que indica que el propósito se cumplió?

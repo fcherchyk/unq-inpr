@@ -1,0 +1,105 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-2-1-3-dos-cuadrados-pero-mas-faciles
+titulo: Dos cuadrados, pero más fáciles
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 2.1.3
+modo: bloques
+enunciado: |
+  A) La idea es que de nuevo dibujes dos cuadrados rojos, como en la actividad 
+  _“Programo el cuadrado, programo el cuadrado”_, pero en esta ocasión te pedimos que 
+  encuentres una forma de definir tus propios comandos; en el proyecto vas a encontrar una ayuda. 
+  Indagá cómo completar las partes que ya vienen empezadas, y cómo usarlas. 
+  El tablero final es igual que el que pedía la actividad mencionada. 
+  Al terminar con esta parte, fijate que hay una segunda parte.
+
+  ![Tablero final esperado en la parte 1](/media/jr/jr-2-1-3-dos-cuadrados-pero-mas-faciles/imagen-1.png)
+
+  > **El dato**
+  >
+  > El programa principal es la parte del código que la máquina busca para empezar a ejecutar. 
+  > Un programa siempre está formado por muchos procedimientos y un programa principal. 
+
+  .
+
+  > **Recordatorio**
+  >
+  > Un comando es la descripción de una acción. 
+  > Puede ser un comando primitivo o uno que haya sido definido mediante un procedimiento. 
+  > Y puesto que los comandos describen acciones, cuando definimos un comando nuevo, elegimos como 
+  > nombre algo que empieza con un verbo, al igual que los nombres de los comandos primitivos: dibujar, 
+  > poner, mover, etcétera. 
+
+  B) Después de guardar tu solución en la computadora, cambiá el programa para que dibuje cuatro 
+     cuadrados, como en la figura. 
+     La parte más complicada es la de mover el cabezal hasta donde hay que empezar a dibujar… 
+     ¡pero para dibujar el cuadrado ya tenés tu propio comando!
+
+  ![Tablero final esperado en la parte 2](/media/jr/jr-2-1-3-dos-cuadrados-pero-mas-faciles/imagen-2.png)
+
+  > **Reutilizar es la clave**
+  >
+  > Reutilizar es aprovechar un programa o procedimiento ya hecho para no tener que hacerlo todo de nuevo, 
+  > y solamente hacerle pequeñas modificaciones para ajustarlo al nuevo problema.
+contratos: ninguno
+limite_pasos: 500000
+tablero: &a1
+  ancho: 9
+  alto: 9
+  cabezal:
+    - 0
+    - 0
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - Mis procedimientos
+    - EXPRESIONES
+    - Color
+    - Direccion
+    - DEFINICIONES
+    - procedures_defnoreturnnoparams
+  deshabilitados:
+    - Sacar
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><variables></variables><block type="Program" id="?(O,]JwU$YoSbsxo,_w`" deletable="false" x="30" y="30"><mutation timestamp="1533750771979"></mutation></block><block type="procedures_defnoreturnnoparams" id="a%1/:^xN/^3qeGsnXPQ-" x="31" y="115"><field name="NAME">Dibujar cuadrado rojo</field><statement name="STACK"><shadow type="ComandoCompletar" id="-Z810JdKfDt3{$ieZi{H"></shadow></statement></block></xml>
+tests:
+  - nombre: Tablero del proyecto
+    inicial: *a1
+    esperado:
+      celdas:
+        0,0:
+          rojo: 1
+        1,0:
+          rojo: 1
+        2,0:
+          rojo: 1
+        6,0:
+          rojo: 1
+        7,0:
+          rojo: 1
+        8,0:
+          rojo: 1
+        0,1:
+          rojo: 1
+        2,1:
+          rojo: 1
+        6,1:
+          rojo: 1
+        8,1:
+          rojo: 1
+        0,2:
+          rojo: 1
+        1,2:
+          rojo: 1
+        2,2:
+          rojo: 1
+        6,2:
+          rojo: 1
+        7,2:
+          rojo: 1
+        8,2:
+          rojo: 1
+      cabezal: ignorar
+borrador: false

@@ -1,0 +1,65 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-1-2-gobstones
+titulo: Gobstones
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 1.2
+modo: bloques
+enunciado: |
+  ¡Ahora es tu turno de usar Gobstones! 
+  Construí un programa que haga que la máquina al ejecutarlo ponga 4 bolitas, 
+  una de cada color, en la celda actual del tablero. 
+  O sea, el programa debe indicar que, comenzando con el tablero inicial de la 
+  izquierda, la máquina produzca el tablero final de la derecha.
+
+  ![Tableros inicial y final: partiendo del primero, tenés que conseguir hacer el segundo](/media/jr/jr-1-2-gobstones/imagen-1.png)
+
+  Explorá el entorno para descubrir cómo agregar comandos primitivos a un programa 
+  y cómo ejecutar ese programa. Son varias cosas a descubrir. 
+  Estos descubrimientos te van a permitir hacer cosas muy interesantes. 
+  (Te damos una pista: ¡mirá la “caja de herramientas” que está a la izquierda!)
+
+  ![Caja de herramientas](/media/jr/jr-1-2-gobstones/imagen-2.png)
+
+  > **Para tener en cuenta**
+  >
+  > Los colores de las bolitas en Gobstones son `Azul`, `Negro`, `Rojo` y `Verde`. 
+  > Llamamos tablero  inicial al tablero en el que la máquina empieza a ejecutar el programa. 
+  > Y al tablero que la máquina deja cuando termina de ejecutar el programa lo llamamos tablero final. 
+  > La celda actual es la celda que el cabezal tiene justo debajo, y es la única en la que puede 
+  > realizar acciones en cada momento.
+
+  &nbsp;
+
+  > **Cuestión de argumento**
+  >
+  > El comando primitivo `Poner` tiene un _agujero_. 
+  > En ese agujero hay que poner un color. 
+  > Al valor que ponés en el agujero se lo llama **argumento**. 
+  > Por ejemplo, `Rojo` es el argumento en `Poner(Rojo)`.
+contratos: ninguno
+limite_pasos: 500000
+tablero: &a1
+  ancho: 2
+  alto: 2
+  cabezal:
+    - 0
+    - 0
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - EXPRESIONES
+    - Color
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><variables></variables><block type="Program" id="xNzh1;YBQXN0{YVlEc#S" deletable="false" movable="false" editable="false" x="30" y="30"><mutation timestamp="1533475499733"></mutation><statement name="program"><shadow type="ComandoCompletar" id="L8;*T4E})QJY_*3f}Y_3"></shadow></statement></block></xml>
+tests:
+  - nombre: Tablero del proyecto
+    inicial: *a1
+    esperado:
+      celdas:
+        0,0:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+      cabezal: ignorar
+borrador: false

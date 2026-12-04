@@ -1,0 +1,9 @@
+slug: p11-cuantas-veces-esta
+titulo: Cuántas veces está
+seccion: Buscando en listas
+fuente: Guía P11
+borrador: true
+enunciado: |-
+  BIBLIOTECA Escribir la función cantidadDeAparicionesEn_De_, que dada una lista de elementos de cualquier tipo, y un elemento, describe la cantidad de veces que dicho elemento aparece en la lista.
+
+  Ejemplo: cantidadDeAparicionesEn_De_([1, 4, 2, 3, 7, 3, 9], 3) describe 4, ya que 3 está en la cuarta posición de la lista, mientras que íindiceEn_De_([1, 4, 2, 3, 7, 3, 9], 4) describe 2, ya que 4 está en la segunda posición de la lista.

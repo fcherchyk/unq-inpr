@@ -1,0 +1,23 @@
+slug: p7-a-la-batalla-parte-2
+titulo: ¡A la batalla!, parte 2
+seccion: Funciones simples
+fuente: Guía P7
+borrador: true
+enunciado: |-
+  Escribir las siguientes funciones para el juego ¡A la batalla! de la práctica 5, donde en las celdas del tablero se representan soldados (los aliados con una bolita de color Negro y los enemigos con una bolita de color Rojo por cada soldado).
+
+  a. cantidadDeSoldadosDe_(colorDelEjército), que describe la cantidad de soldados de la celda actual del ejército dado.
+
+  b. Vuelva a escribir EnviarAliadosParaDuplicarEnemigos(), y PelearLaBatalla(), que realizó en la práctica 5, ahora haciendo uso de la función hecha en el punto a, y luego conteste:  ¿Realizó procedimientos auxiliares para resolver el problema? ¿Cuál de los códigos (entre este y el de la práctica anterior) comunica mejor la solución al problema? ¿Por qué?
+
+  c. esCeldaIndefensa() que indica si no hay soldados aliados en la celda actual.
+
+  d. estadoDeEmergencia() que indica si existen más de 100 soldados enemigos, y además la celda está indefensa.
+
+  e. hayAlMenos_AliadosPorCada_Atacantes(cantidadDefensa, cantidadAtaque) que indica si hay por lo menos cantidadDefensa soldados aliados por cada cantidadAtaque soldados enemigos en la celda actual. Por ejemplos si en la celda actual hubiera 10 soldados aliados y 5 enemigos, la función invocada como hayAlMenos_AliadosPorCada_Atacantes(2, 1), describiría Verdadero, pues hay al menos dos aliados por cada atacante. Si se invocara con esos mismos argumentos en una celda donde hay 7 aliados y 5 enemigos, describiría Falso. Se puede asumir que hay al menos un soldado enemigo en la celda actual y que cantidadAtaque también es mayor a 0.
+
+  ```gobstones
+  aliadosNecesariosParaDefensaEficazContra_(
+  ```
+
+  cantidadDeSoldadosEnemigosAdicionales) que describe el número de soldados aliados que faltan para defender la celda actual si a ella se suman la cantidad de soldados enemigos dada. Tener en cuenta que en la celda actual puede ser que haya soldados, pero que es precondición de esta función que no más aliados de los necesarios. Recordemos que 2 soldados enemigos pelean contra 3 soldados aliados y todos mueren.

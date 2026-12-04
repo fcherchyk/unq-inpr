@@ -1,0 +1,6 @@
+slug: p11-cuantos-son
+titulo: ¿Cuántos son?
+seccion: Recorriendo listas y acumulando
+fuente: Guía P11
+borrador: true
+enunciado: "BIBLIOTECA Escribir la función longitudDe_, que dada una lista cualquiera, describa la cantidad de elementos de la misma. Ejemplo: longitudDe_([Azul,Azul,Verde,Rojo]) describe 4."

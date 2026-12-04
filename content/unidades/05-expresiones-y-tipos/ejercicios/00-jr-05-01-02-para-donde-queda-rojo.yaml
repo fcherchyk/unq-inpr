@@ -1,0 +1,56 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-5-1-2-para-donde-queda-rojo
+titulo: Para dónde queda Rojo
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 5.1.2
+modo: bloques
+enunciado: |
+  Antes de este ejercicio deberías hacer _“No encuentro bolitas de color Sur”_. 
+  Si ya hiciste ese, ahora tenés que tratar de pensar qué va a pasar si el programa intenta hacer `Mover(Rojo)`. 
+  ¡Atención! Tenés que anotar lo que creés que va a pasar antes de que lo ejecutes.
+   
+  ¿Ya terminaste de anotar tus suposiciones? 
+  Ahora sí, ejecutá el programa de este proyecto. 
+  ¿Pasó lo que escribiste? ¿Qué fue lo que sucedió? 
+  ¿Cuál es el tipo de datos de los argumentos que espera el comando `Mover`? 
+
+  ![Programa a construir](/media/jr/jr-5-1-2-para-donde-queda-rojo/imagen-1.png)
+
+  > Es una actividad de exploración: no tiene una solución para comparar.
+contratos: ninguno
+limite_pasos: 500000
+tablero:
+  ancho: 4
+  alto: 4
+  cabezal:
+    - 0
+    - 0
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - Procedimientos primitivos
+    - Mis procedimientos
+    - RepeticionSimple
+    - EXPRESIONES
+    - Color
+    - Direccion
+    - Numero
+    - DEFINICIONES
+    - procedures_defnoreturn
+  deshabilitados:
+    - Poner
+    - Sacar
+    - IrAlBorde
+    - Procedimientos primitivos
+    - Mis procedimientos
+    - RepeticionSimple
+    - Direccion
+    - Numero
+    - procedures_defnoreturn
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><block type="Program" id="8i/(np?DAKJJOPGyzOSy" deletable="false" movable="false" editable="false" x="30" y="30"><statement name="program"><block type="Mover" id="~R~,JZIb9Ja9p#IyqzP9"><value name="DIRECCION"><block type="ColorSelector" id="CT|a$yIN#Bx$(u!7s|hl"><field name="ColorDropdown">Rojo</field></block></value></block></statement></block></xml>
+tests: []
+borrador: true

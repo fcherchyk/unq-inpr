@@ -1,0 +1,5 @@
+slug: variables
+nombre: Variables
+descripcion: >-
+  Recordar un valor con nombre := expresión. Contadores y acumuladores.
+habilita: [variables]

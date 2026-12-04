@@ -1,0 +1,31 @@
+program { InformarLaCantidadDeBaldosas() }
+
+procedure InformarLaCantidadDeBaldosas() {
+  ComenzarElRecorrido()
+  cantidadDeBaldosasYaVistas := 0
+  while (not (esLaÚltimaBaldosa())) {
+    cantidadDeBaldosasYaVistas := cantidadDeBaldosasYaVistas + 1
+    PasarALaSiguienteBaldosa()
+  }
+  cantidadDeBaldosasYaVistas := cantidadDeBaldosasYaVistas + 1
+  IrALaEsquinaSuroeste()
+  Poner__Veces(Negro, cantidadDeBaldosasYaVistas)
+}
+
+procedure ComenzarElRecorrido() { IrALaEsquinaSuroeste() }
+
+function esLaÚltimaBaldosa() { return (not(puedeMover(Este)) && not(puedeMover(Norte))) }
+
+procedure PasarALaSiguienteBaldosa() {
+  if (puedeMover(Este)) 
+        { Mover(Este) } 
+   else { 
+          IrAlBorde(Oeste)
+          Mover(Norte)
+        }
+}
+
+procedure IrALaEsquinaSuroeste() {
+  IrAlBorde(Oeste)
+  IrAlBorde(Sur)
+}

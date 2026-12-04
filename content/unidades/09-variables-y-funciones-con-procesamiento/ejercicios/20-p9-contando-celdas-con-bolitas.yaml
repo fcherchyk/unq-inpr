@@ -1,0 +1,6 @@
+slug: p9-contando-celdas-con-bolitas
+titulo: Contando celdas con bolitas
+seccion: Variables y acumulaciones
+fuente: Guía P9
+borrador: true
+enunciado: BIBLIOTECA Escribir la función cantidadDeCeldasConBolitasDeColor_ que describe la cantidad de celdas que contienen al menos una bolita del color dado.

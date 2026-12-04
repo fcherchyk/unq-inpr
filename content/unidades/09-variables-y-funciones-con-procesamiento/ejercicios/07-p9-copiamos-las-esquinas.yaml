@@ -1,0 +1,6 @@
+slug: p9-copiamos-las-esquinas
+titulo: Copiamos las esquinas
+seccion: Variables
+fuente: Guía P9
+borrador: true
+enunciado: Escribir el procedimiento CopiarOrigenEnEsquinas que copia en cada esquina los contenidos que hay en la celda actual (las 4 esquinas deben terminar con exactamente las mismas bolitas de cada color que había en la celda donde estaba originalmente el cabezal en el tablero inicial. La posición final del cabezal no es relevante).

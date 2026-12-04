@@ -1,0 +1,13 @@
+slug: p7-titulo-ingenioso
+titulo: <título ingenioso>
+seccion: Funciones simples
+fuente: Guía P7
+borrador: true
+enunciado: |-
+  Escribir las siguientes funciones.
+
+  1. es_Par(número), que indica si el número dado es par.
+
+  2. es_Impar(número), que indica si el número dado es par.
+
+  3. es_MultiploDe_(numero, multiplo), que indica si el numero es multiplo.

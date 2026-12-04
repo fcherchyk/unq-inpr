@@ -1,0 +1,1600 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-8-5-limpiemos-imagenes
+titulo: Limpiemos imágenes
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 8.5
+modo: bloques
+enunciado: |
+  En este proyecto utilizamos una forma de representar muchos colores usando bolitas de 3 colores.
+  La representación admite entre 0 y 4 bolitas de cada uno de los colores Rojo, Verde y Azul.
+
+  Pero resulta que una de estas imágenes “se manchó con ceniza”, lo cual quiere decir 
+  que algunas celdas tienen bolitas negras que hacen que la imagen no se vea bien. 
+  Completá el programa para que cumpla el propósito de eliminar las bolitas negras 
+  de todas las celdas, para que la imagen vuelva a ser una imagen correctamente 
+  codificada.
+
+  La estrategia de solución, que ya está empezada en el procedimiento `Limpiar la imagen`,
+  es la de hacer un recorrido sobre las celdas del tablero. 
+  Tu trabajo consiste en completar ese recorrido, y también completar los procedimientos 
+  y funciones que representan las subtareas para las partes del mismo: 
+    * el procedimiento `Comenzar el recorrido` para posicionarse al principio de la imagen 
+       y no olvidarte ninguna celda, 
+    * la función `es la última celda` para indicar el fin del recorrido,
+    * el procedimiento `Eliminar ceniza de la celda actual` para procesar cada celda, y
+    * el procedimiento `Pasar a la siguiente celda` que ya te lo damos hecho. 
+    
+  Te mostramos un tablero inicial posible, y su correspondiente tablero final.
+
+  ![Un tablero inicial y su correspondiente tablero final](/media/jr/jr-8-5-limpiemos-imagenes/imagen-1.png)
+
+  > **RGB**
+  >
+  > La codificación de colores usando Rojo, Verde y Azul se conoce como codificación RGB (por 
+  > los nombres de los colores en inglés, Red, Green, Blue). 
+  > Usualmente, esa codificación usa 3 números entre 0 y 255: 256 posibilidades, representables 
+  > con 8 bits por color, 24 bits en total. 
+  > Acá, en cambio, utilizamos números entre 0 y 4, obteniendo en total 5 posibilidades por color.
+
+  &nbsp;
+
+  > **Recorrido _por celdas_**
+  >
+  > Cuando tenemos que recorrer todas las celdas del tablero, y lo hacemos con una única repetición 
+  > condicional como en este programa, decimos que es un "recorrido del tablero por celdas".
+  > Antes habíamos visto otras formas de recorrer: por ejemplo, en los proyectos donde aparece el Beto,
+  > los recorridos son "por fila", ya que se hace una repetición por cada fila.
+  > ¿Cómo será un "recorrido por columnas"?
+contratos: ninguno
+limite_pasos: 500000
+api: |-
+  procedure SacarTodas_(color) {	AuxSacar__Veces(color,nroBolitas(color)) }
+
+  procedure AuxSacar__Veces(color,n) { repeat(n) { Sacar(color) } }
+tablero: &a1
+  ancho: 10
+  alto: 10
+  cabezal:
+    - 0
+    - 0
+  celdas:
+    0,0:
+      azul: 2
+      verde: 1
+    1,0:
+      azul: 2
+      negro: 12
+      verde: 1
+    2,0:
+      azul: 2
+      verde: 1
+    3,0:
+      azul: 2
+      verde: 1
+    4,0:
+      azul: 2
+      verde: 1
+    5,0:
+      azul: 2
+      negro: 3
+      verde: 1
+    6,0:
+      azul: 2
+      verde: 1
+    7,0:
+      azul: 2
+      negro: 6
+      verde: 1
+    8,0:
+      azul: 2
+      negro: 6
+      verde: 1
+    9,0:
+      azul: 2
+      verde: 1
+    0,1:
+      azul: 3
+      verde: 3
+    1,1:
+      azul: 3
+      verde: 3
+    2,1:
+      azul: 3
+      verde: 3
+    3,1:
+      azul: 3
+      verde: 3
+    4,1:
+      azul: 3
+      negro: 1
+      verde: 3
+    5,1:
+      azul: 3
+      verde: 3
+    6,1:
+      azul: 3
+      verde: 3
+    7,1:
+      azul: 3
+      verde: 3
+    8,1:
+      azul: 3
+      verde: 3
+    9,1:
+      azul: 3
+      negro: 14
+      verde: 3
+    0,2:
+      azul: 4
+      rojo: 1
+      verde: 4
+    1,2:
+      azul: 4
+      rojo: 1
+      verde: 4
+    2,2:
+      rojo: 2
+      verde: 1
+    3,2:
+      rojo: 2
+      verde: 1
+    4,2:
+      negro: 2
+      rojo: 2
+      verde: 1
+    5,2:
+      rojo: 2
+      verde: 1
+    6,2:
+      rojo: 2
+      verde: 1
+    7,2:
+      azul: 4
+      rojo: 1
+      verde: 4
+    8,2:
+      azul: 4
+      rojo: 1
+      verde: 4
+    9,2:
+      azul: 4
+      rojo: 1
+      verde: 4
+    0,3:
+      azul: 4
+      rojo: 4
+      verde: 4
+    1,3:
+      negro: 10
+      rojo: 2
+      verde: 1
+    2,3:
+      rojo: 2
+      verde: 1
+    3,3:
+      rojo: 2
+      verde: 1
+    4,3:
+      rojo: 2
+      verde: 1
+    5,3:
+      rojo: 2
+      verde: 1
+    6,3:
+      rojo: 2
+      verde: 1
+    7,3:
+      rojo: 2
+      verde: 1
+    8,3:
+      azul: 4
+      rojo: 4
+      verde: 4
+    9,3:
+      azul: 4
+      rojo: 4
+      verde: 4
+    0,4:
+      rojo: 4
+      verde: 3
+    1,4:
+      rojo: 4
+      verde: 3
+    2,4:
+      rojo: 4
+      verde: 3
+    3,4:
+      rojo: 4
+      verde: 3
+    4,4:
+      azul: 4
+      negro: 8
+      rojo: 4
+      verde: 4
+    5,4:
+      azul: 2
+      rojo: 4
+      verde: 3
+    6,4:
+      azul: 2
+      rojo: 4
+      verde: 3
+    7,4:
+      azul: 2
+      negro: 8
+      rojo: 4
+      verde: 3
+    8,4:
+      azul: 2
+      negro: 7
+      rojo: 4
+      verde: 3
+    9,4:
+      azul: 4
+      rojo: 4
+      verde: 4
+    0,5:
+      azul: 4
+      rojo: 4
+      verde: 4
+    1,5:
+      rojo: 4
+      verde: 3
+    2,5:
+      rojo: 4
+      verde: 3
+    3,5:
+      rojo: 4
+      verde: 3
+    4,5:
+      azul: 4
+      rojo: 4
+      verde: 4
+    5,5:
+      azul: 2
+      rojo: 4
+      verde: 3
+    6,5:
+      azul: 2
+      rojo: 4
+      verde: 3
+    7,5:
+      azul: 2
+      negro: 2
+      rojo: 4
+      verde: 3
+    8,5:
+      azul: 4
+      rojo: 4
+      verde: 4
+    9,5:
+      azul: 4
+      rojo: 4
+      verde: 4
+    0,6:
+      azul: 4
+      rojo: 4
+      verde: 4
+    1,6:
+      azul: 4
+      rojo: 4
+      verde: 4
+    2,6:
+      rojo: 4
+      verde: 3
+    3,6:
+      negro: 3
+      rojo: 4
+      verde: 3
+    4,6:
+      azul: 4
+      rojo: 4
+      verde: 4
+    5,6:
+      azul: 2
+      negro: 5
+      rojo: 4
+      verde: 3
+    6,6:
+      azul: 2
+      negro: 10
+      rojo: 4
+      verde: 3
+    7,6:
+      azul: 4
+      rojo: 4
+      verde: 4
+    8,6:
+      azul: 4
+      rojo: 4
+      verde: 4
+    9,6:
+      azul: 4
+      rojo: 4
+      verde: 4
+    0,7:
+      azul: 4
+      rojo: 4
+      verde: 4
+    1,7:
+      azul: 4
+      rojo: 4
+      verde: 4
+    2,7:
+      negro: 6
+      rojo: 4
+      verde: 3
+    3,7:
+      rojo: 4
+      verde: 3
+    4,7:
+      azul: 4
+      negro: 9
+      rojo: 4
+      verde: 4
+    5,7:
+      azul: 2
+      rojo: 4
+      verde: 3
+    6,7:
+      azul: 4
+      rojo: 4
+      verde: 4
+    7,7:
+      azul: 4
+      rojo: 4
+      verde: 4
+    8,7:
+      azul: 4
+      rojo: 4
+      verde: 4
+    9,7:
+      azul: 4
+      negro: 12
+      rojo: 4
+      verde: 4
+    0,8:
+      azul: 4
+      rojo: 4
+      verde: 4
+    1,8:
+      azul: 4
+      rojo: 4
+      verde: 4
+    2,8:
+      azul: 4
+      rojo: 4
+      verde: 4
+    3,8:
+      negro: 8
+      rojo: 4
+      verde: 3
+    4,8:
+      azul: 4
+      rojo: 4
+      verde: 4
+    5,8:
+      azul: 4
+      rojo: 4
+      verde: 4
+    6,8:
+      azul: 4
+      negro: 3
+      rojo: 4
+      verde: 4
+    7,8:
+      negro: 4
+      rojo: 4
+      verde: 4
+    8,8:
+      negro: 2
+      rojo: 4
+      verde: 4
+    9,8:
+      azul: 4
+      rojo: 4
+      verde: 4
+    0,9:
+      azul: 4
+      rojo: 4
+      verde: 4
+    1,9:
+      azul: 4
+      rojo: 4
+      verde: 4
+    2,9:
+      azul: 4
+      rojo: 4
+      verde: 4
+    3,9:
+      negro: 1
+      rojo: 4
+      verde: 3
+    4,9:
+      azul: 4
+      rojo: 4
+      verde: 4
+    5,9:
+      azul: 4
+      rojo: 4
+      verde: 4
+    6,9:
+      azul: 4
+      negro: 3
+      rojo: 4
+      verde: 4
+    7,9:
+      rojo: 4
+      verde: 4
+    8,9:
+      rojo: 4
+      verde: 4
+    9,9:
+      azul: 4
+      negro: 6
+      rojo: 4
+      verde: 4
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - Procedimientos primitivos
+    - Mis procedimientos
+    - RepeticionSimple
+    - RepeticionCondicional
+    - AlternativaCompleta
+    - AlternativaSimple
+    - EXPRESIONES
+    - Color
+    - Direccion
+    - Numero
+    - nroBolitas
+    - hayBolitas
+    - puedeMover
+    - FuncionesPrimitivas
+    - Mis funciones
+    - OperadorNumerico
+    - OperadorDeComparacion
+    - OperadorDeNegacion
+    - OperadorLogico
+    - siguiente
+    - previo
+    - opuesto
+    - DEFINICIONES
+    - procedures_defnoreturn
+    - DefinicionDeFuncionSimpleConParametrosDeclarativa
+  deshabilitados:
+    - Poner
+    - Sacar
+    - RepeticionSimple
+    - AlternativaSimple
+    - Numero
+    - nroBolitas
+    - hayBolitas
+    - OperadorNumerico
+    - OperadorDeComparacion
+    - siguiente
+    - previo
+    - opuesto
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><variables></variables><block type="Program" id="b~%zC5SEgk2nh4/Yg+tS" deletable="false" x="96" y="30"><mutation timestamp="1647182578661"></mutation></block><block type="procedures_defnoreturn" id="FYV5NRh*3$K0l+lp`vQ1" x="99" y="115"><mutation isatomic="false"></mutation><field name="NAME">Limpiar la imagen</field><statement name="STACK"><shadow type="ComandoCompletar" id=".vU(SH/d=9E0d3kW]5pF"></shadow></statement></block><block type="procedures_defreturnsimplewithparams" id="4%nzbOh,xR6]T_P!4upn" x="443" y="111"><mutation statements="false"></mutation><field name="NAME">es la última celda</field><value name="RETURN"><block type="OperadorLogico" id="MotLN`853SC%w=J.jq-!"><field name="OPERATOR">&amp;&amp;</field><value name="arg1"><shadow type="ExpresionCompletar" id="$3eYUhueTK/$G-3FgKBv"></shadow></value><value name="arg2"><block type="not" id="4zzhZqP`6Vl9}*+`uG3u"><value name="VALUE"><block type="puedeMover" id="HI)?sxk]r[bl$[G=2oI}"><value name="VALUE"><block type="DireccionSelector" id="owF~^J:JSMkrV5Ibb;i|"><field name="DireccionDropdown">Norte</field></block></value></block></value></block></value></block></value></block><block type="procedures_defnoreturn" id="nGfgXOn~GpLDU(/)CqW+" x="93" y="333"><mutation isatomic="false"></mutation><field name="NAME">Comenzar el recorrido</field><statement name="STACK"><shadow type="ComandoCompletar" id="aM4np8bQGrIIm;P.a,7^"></shadow></statement></block><block type="procedures_defnoreturn" id="^-TSKOz}ddKhJLfTl_p_" x="461" y="329"><mutation isatomic="false"></mutation><field name="NAME">Pasar a la siguiente celda</field><statement name="STACK"><block type="AlternativaCompleta" id="zae^#V{rlNFh5ENfXi5!"><mutation else="1"></mutation><value name="condicion"><block type="puedeMover" id="|GzD;I|Wr_iz5ER3+~:("><value name="VALUE"><block type="DireccionSelector" id="0mQp#dyz0aa+,t9YdV*M"><field name="DireccionDropdown">Este</field></block></value></block></value><statement name="block1"><block type="Mover" id="f!b/.Xf/b1jD3qfcG66W"><value name="DIRECCION"><block type="DireccionSelector" id="E3O;uIiWx5Hv,ftcnRD2"><field name="DireccionDropdown">Este</field></block></value></block></statement><statement name="block2"><block type="IrAlBorde" id="59XiTs2{(9SL2Rhz-V_h"><value name="DIRECCION"><block type="DireccionSelector" id="qC*Tj3/j(JnOy3ps1y_a"><field name="DireccionDropdown">Oeste</field></block></value><next><block type="Mover" id="xd|=u0_;]|:)KkkC1,Ey"><value name="DIRECCION"><block type="DireccionSelector" id="$eY(]PmCH%}pkqb%}6k,"><field name="DireccionDropdown">Norte</field></block></value></block></next></block></statement></block></statement></block><block type="procedures_defnoreturn" id="75H}/5=Wc[X8gysm1grS" x="89" y="474"><mutation isatomic="false"></mutation><field name="NAME">Eliminar ceniza de la celda actual</field><statement name="STACK"><shadow type="ComandoCompletar" id="|YQrMTsCB8a3F;ah4Wkz"></shadow></statement></block></xml>
+vestimenta:
+  nombre: RGB con cenizas
+  activa: true
+  reglas:
+    - imagen: jr/vestimentas/26f6c39bf9f2cbf5.png
+      cuando:
+        negro: +
+        azul: "*"
+        verde: "*"
+        rojo: "*"
+    - imagen: jr/vestimentas/740755e722e9f9a0.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/4324cf23467593d6.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/825b08a1e16d8207.png
+      cuando:
+        negro: 0
+        azul: 2
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/fa56230f13065c74.png
+      cuando:
+        negro: 0
+        azul: 3
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/c143d501283b6cbe.png
+      cuando:
+        negro: 0
+        azul: 4
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/11440fa74d556654.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 1
+        rojo: 0
+    - imagen: jr/vestimentas/4bf7fec8bd219111.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 1
+        rojo: 0
+    - imagen: jr/vestimentas/acf23783d901a62c.png
+      cuando:
+        negro: 0
+        azul: 2
+        verde: 1
+        rojo: 0
+    - imagen: jr/vestimentas/ec80a2c3c2bb23a0.png
+      cuando:
+        negro: 0
+        azul: 3
+        verde: 1
+        rojo: 0
+    - imagen: jr/vestimentas/c4e9940d31a25737.png
+      cuando:
+        negro: 0
+        azul: 4
+        verde: 1
+        rojo: 0
+    - imagen: jr/vestimentas/76a5991df90891ef.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 2
+        rojo: 0
+    - imagen: jr/vestimentas/96ec7d96af023e2b.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 2
+        rojo: 0
+    - imagen: jr/vestimentas/cc7fdc1a9394c849.png
+      cuando:
+        negro: 0
+        azul: 2
+        verde: 2
+        rojo: 0
+    - imagen: jr/vestimentas/adc5c4203ecd9da1.png
+      cuando:
+        negro: 0
+        azul: 3
+        verde: 2
+        rojo: 0
+    - imagen: jr/vestimentas/7971e0bba88082b1.png
+      cuando:
+        negro: 0
+        azul: 4
+        verde: 2
+        rojo: 0
+    - imagen: jr/vestimentas/bce4e04ddb282833.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 3
+        rojo: 0
+    - imagen: jr/vestimentas/2acfe5722ca97136.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 3
+        rojo: 0
+    - imagen: jr/vestimentas/bf9a8aa1c1c27525.png
+      cuando:
+        negro: 0
+        azul: 2
+        verde: 3
+        rojo: 0
+    - imagen: jr/vestimentas/a878ffa2a06b676a.png
+      cuando:
+        negro: 0
+        azul: 3
+        verde: 3
+        rojo: 0
+    - imagen: jr/vestimentas/ed2ef8a70d198a25.png
+      cuando:
+        negro: 0
+        azul: 4
+        verde: 3
+        rojo: 0
+    - imagen: jr/vestimentas/8b15bf832821c81f.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 4
+        rojo: 0
+    - imagen: jr/vestimentas/d985f943129936c8.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 4
+        rojo: 0
+    - imagen: jr/vestimentas/8ffa20f72638c550.png
+      cuando:
+        negro: 0
+        azul: 2
+        verde: 4
+        rojo: 0
+    - imagen: jr/vestimentas/14ae82c4b1ec5bf1.png
+      cuando:
+        negro: 0
+        azul: 3
+        verde: 4
+        rojo: 0
+    - imagen: jr/vestimentas/a6de87e611c3e179.png
+      cuando:
+        negro: 0
+        azul: 4
+        verde: 4
+        rojo: 0
+    - imagen: jr/vestimentas/76ab275e9bb7f7e7.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 1
+    - imagen: jr/vestimentas/b69b3d8a80afaa4d.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 0
+        rojo: 1
+    - imagen: jr/vestimentas/17e5d598807e7d32.png
+      cuando:
+        negro: 0
+        azul: 2
+        verde: 0
+        rojo: 1
+    - imagen: jr/vestimentas/fc4ed6f3a365007c.png
+      cuando:
+        negro: 0
+        azul: 3
+        verde: 0
+        rojo: 1
+    - imagen: jr/vestimentas/9d4c10c4ec50158c.png
+      cuando:
+        negro: 0
+        azul: 4
+        verde: 0
+        rojo: 1
+    - imagen: jr/vestimentas/ebc4cb9ab7554218.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 1
+        rojo: 1
+    - imagen: jr/vestimentas/702b8ee7da8004a2.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 1
+        rojo: 1
+    - imagen: jr/vestimentas/b262a379ee50eb29.png
+      cuando:
+        negro: 0
+        azul: 2
+        verde: 1
+        rojo: 1
+    - imagen: jr/vestimentas/3e6645e5af5c1e4d.png
+      cuando:
+        negro: 0
+        azul: 3
+        verde: 1
+        rojo: 1
+    - imagen: jr/vestimentas/a305e7b6b7d33ca7.png
+      cuando:
+        negro: 0
+        azul: 4
+        verde: 1
+        rojo: 1
+    - imagen: jr/vestimentas/84a51457aa518e8c.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 2
+        rojo: 1
+    - imagen: jr/vestimentas/f8009d3f085800c2.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 2
+        rojo: 1
+    - imagen: jr/vestimentas/930e7207ed6d3947.png
+      cuando:
+        negro: 0
+        azul: 2
+        verde: 2
+        rojo: 1
+    - imagen: jr/vestimentas/37c15913b4626df0.png
+      cuando:
+        negro: 0
+        azul: 3
+        verde: 2
+        rojo: 1
+    - imagen: jr/vestimentas/17d0defcac14235c.png
+      cuando:
+        negro: 0
+        azul: 4
+        verde: 2
+        rojo: 1
+    - imagen: jr/vestimentas/c158270b38a89b3d.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 3
+        rojo: 1
+    - imagen: jr/vestimentas/a429b48c9235062d.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 3
+        rojo: 1
+    - imagen: jr/vestimentas/b1e0ce6cbf8bdd6f.png
+      cuando:
+        negro: 0
+        azul: 2
+        verde: 3
+        rojo: 1
+    - imagen: jr/vestimentas/e0450dc9ee9ad59d.png
+      cuando:
+        negro: 0
+        azul: 3
+        verde: 3
+        rojo: 1
+    - imagen: jr/vestimentas/f5b60e0afcdd4334.png
+      cuando:
+        negro: 0
+        azul: 4
+        verde: 3
+        rojo: 1
+    - imagen: jr/vestimentas/b7399519a05e3372.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 4
+        rojo: 1
+    - imagen: jr/vestimentas/254fcbf57dfa8eba.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 4
+        rojo: 1
+    - imagen: jr/vestimentas/cde535a32984547a.png
+      cuando:
+        negro: 0
+        azul: 2
+        verde: 4
+        rojo: 1
+    - imagen: jr/vestimentas/66408943dfd7067f.png
+      cuando:
+        negro: 0
+        azul: 3
+        verde: 4
+        rojo: 1
+    - imagen: jr/vestimentas/d8668ee9b0f9f014.png
+      cuando:
+        negro: 0
+        azul: 4
+        verde: 4
+        rojo: 1
+    - imagen: jr/vestimentas/49c9270bbd1843db.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 2
+    - imagen: jr/vestimentas/95fb3734294cbcfb.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 0
+        rojo: 2
+    - imagen: jr/vestimentas/e68a937bdacd28b6.png
+      cuando:
+        negro: 0
+        azul: 2
+        verde: 0
+        rojo: 2
+    - imagen: jr/vestimentas/a349c48886f35ccc.png
+      cuando:
+        negro: 0
+        azul: 3
+        verde: 0
+        rojo: 2
+    - imagen: jr/vestimentas/1105e41e4475a165.png
+      cuando:
+        negro: 0
+        azul: 4
+        verde: 0
+        rojo: 2
+    - imagen: jr/vestimentas/d62d1786098b1499.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 1
+        rojo: 2
+    - imagen: jr/vestimentas/df35ad0b3f23136a.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 1
+        rojo: 2
+    - imagen: jr/vestimentas/6b97d5c611004c74.png
+      cuando:
+        negro: 0
+        azul: 2
+        verde: 1
+        rojo: 2
+    - imagen: jr/vestimentas/755b47eaf38285f0.png
+      cuando:
+        negro: 0
+        azul: 3
+        verde: 1
+        rojo: 2
+    - imagen: jr/vestimentas/be4d7fb47151bb06.png
+      cuando:
+        negro: 0
+        azul: 4
+        verde: 1
+        rojo: 2
+    - imagen: jr/vestimentas/29252397f4b8d213.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 2
+        rojo: 2
+    - imagen: jr/vestimentas/b69e411539d73c5c.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 2
+        rojo: 2
+    - imagen: jr/vestimentas/fd8989eaa71a51eb.png
+      cuando:
+        negro: 0
+        azul: 2
+        verde: 2
+        rojo: 2
+    - imagen: jr/vestimentas/8db2bc250407c95d.png
+      cuando:
+        negro: 0
+        azul: 3
+        verde: 2
+        rojo: 2
+    - imagen: jr/vestimentas/35f4a5024fad99ec.png
+      cuando:
+        negro: 0
+        azul: 4
+        verde: 2
+        rojo: 2
+    - imagen: jr/vestimentas/f75aa6e9581441f0.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 3
+        rojo: 2
+    - imagen: jr/vestimentas/9c71da5a734db9e8.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 3
+        rojo: 2
+    - imagen: jr/vestimentas/fc016455ac280021.png
+      cuando:
+        negro: 0
+        azul: 2
+        verde: 3
+        rojo: 2
+    - imagen: jr/vestimentas/5c76c61d8d883c94.png
+      cuando:
+        negro: 0
+        azul: 3
+        verde: 3
+        rojo: 2
+    - imagen: jr/vestimentas/c23ec90746214200.png
+      cuando:
+        negro: 0
+        azul: 4
+        verde: 3
+        rojo: 2
+    - imagen: jr/vestimentas/2875799ca1e4ad36.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 4
+        rojo: 2
+    - imagen: jr/vestimentas/43734fa95d96e307.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 4
+        rojo: 2
+    - imagen: jr/vestimentas/3c48ff836b013313.png
+      cuando:
+        negro: 0
+        azul: 2
+        verde: 4
+        rojo: 2
+    - imagen: jr/vestimentas/841416f2498a9621.png
+      cuando:
+        negro: 0
+        azul: 3
+        verde: 4
+        rojo: 2
+    - imagen: jr/vestimentas/98121be9f6a1d72d.png
+      cuando:
+        negro: 0
+        azul: 4
+        verde: 4
+        rojo: 2
+    - imagen: jr/vestimentas/8314999e9a411edf.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 3
+    - imagen: jr/vestimentas/00cbb41ce95425b1.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 0
+        rojo: 3
+    - imagen: jr/vestimentas/84a3836b6dcf9745.png
+      cuando:
+        negro: 0
+        azul: 2
+        verde: 0
+        rojo: 3
+    - imagen: jr/vestimentas/62d2573e045848cd.png
+      cuando:
+        negro: 0
+        azul: 3
+        verde: 0
+        rojo: 3
+    - imagen: jr/vestimentas/6c5b210925c6e7d1.png
+      cuando:
+        negro: 0
+        azul: 4
+        verde: 0
+        rojo: 3
+    - imagen: jr/vestimentas/dd291f291481c1de.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 1
+        rojo: 3
+    - imagen: jr/vestimentas/ea4d2673b75d6fb9.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 1
+        rojo: 3
+    - imagen: jr/vestimentas/bdfe1468e22210b4.png
+      cuando:
+        negro: 0
+        azul: 2
+        verde: 1
+        rojo: 3
+    - imagen: jr/vestimentas/ae47afd83aea9848.png
+      cuando:
+        negro: 0
+        azul: 3
+        verde: 1
+        rojo: 3
+    - imagen: jr/vestimentas/fd8db257fcb51844.png
+      cuando:
+        negro: 0
+        azul: 4
+        verde: 1
+        rojo: 3
+    - imagen: jr/vestimentas/05bea4533719d3f9.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 2
+        rojo: 3
+    - imagen: jr/vestimentas/fd550633dee2584e.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 2
+        rojo: 3
+    - imagen: jr/vestimentas/539ee87082a3fb33.png
+      cuando:
+        negro: 0
+        azul: 2
+        verde: 2
+        rojo: 3
+    - imagen: jr/vestimentas/4bc9f09354dd2656.png
+      cuando:
+        negro: 0
+        azul: 3
+        verde: 2
+        rojo: 3
+    - imagen: jr/vestimentas/6768dd0333e8c0ca.png
+      cuando:
+        negro: 0
+        azul: 4
+        verde: 2
+        rojo: 3
+    - imagen: jr/vestimentas/a519ff18d7766c3d.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 3
+        rojo: 3
+    - imagen: jr/vestimentas/04ebe6e66d882402.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 3
+        rojo: 3
+    - imagen: jr/vestimentas/f97ef4a1f4a3709e.png
+      cuando:
+        negro: 0
+        azul: 2
+        verde: 3
+        rojo: 3
+    - imagen: jr/vestimentas/4078c16190ae1184.png
+      cuando:
+        negro: 0
+        azul: 3
+        verde: 3
+        rojo: 3
+    - imagen: jr/vestimentas/0c643b5526eed147.png
+      cuando:
+        negro: 0
+        azul: 4
+        verde: 3
+        rojo: 3
+    - imagen: jr/vestimentas/87eeaa4f3450df4c.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 4
+        rojo: 3
+    - imagen: jr/vestimentas/f933a8aaaccbe6ad.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 4
+        rojo: 3
+    - imagen: jr/vestimentas/03e119ca3fb327c3.png
+      cuando:
+        negro: 0
+        azul: 2
+        verde: 4
+        rojo: 3
+    - imagen: jr/vestimentas/8a2e919c2437ac3f.png
+      cuando:
+        negro: 0
+        azul: 3
+        verde: 4
+        rojo: 3
+    - imagen: jr/vestimentas/c8c1e972ae480cd8.png
+      cuando:
+        negro: 0
+        azul: 4
+        verde: 4
+        rojo: 3
+    - imagen: jr/vestimentas/febba0c1f4862b67.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 4
+    - imagen: jr/vestimentas/7d945e7b4f208486.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 0
+        rojo: 4
+    - imagen: jr/vestimentas/e649e0d7585fd974.png
+      cuando:
+        negro: 0
+        azul: 2
+        verde: 0
+        rojo: 4
+    - imagen: jr/vestimentas/fb0d5b2f476ece72.png
+      cuando:
+        negro: 0
+        azul: 3
+        verde: 0
+        rojo: 4
+    - imagen: jr/vestimentas/84dbbc92e4ecd9fd.png
+      cuando:
+        negro: 0
+        azul: 4
+        verde: 0
+        rojo: 4
+    - imagen: jr/vestimentas/f7729b66d1c98e45.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 1
+        rojo: 4
+    - imagen: jr/vestimentas/709cdcb0f586ad4b.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 1
+        rojo: 4
+    - imagen: jr/vestimentas/c6b8c3ca807015dc.png
+      cuando:
+        negro: 0
+        azul: 2
+        verde: 1
+        rojo: 4
+    - imagen: jr/vestimentas/1a11fe86bfc3fbd2.png
+      cuando:
+        negro: 0
+        azul: 3
+        verde: 1
+        rojo: 4
+    - imagen: jr/vestimentas/43902165029edb45.png
+      cuando:
+        negro: 0
+        azul: 4
+        verde: 1
+        rojo: 4
+    - imagen: jr/vestimentas/c181724001139217.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 2
+        rojo: 4
+    - imagen: jr/vestimentas/960cdbdd2242c382.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 2
+        rojo: 4
+    - imagen: jr/vestimentas/7f630b0251c5ea67.png
+      cuando:
+        negro: 0
+        azul: 2
+        verde: 2
+        rojo: 4
+    - imagen: jr/vestimentas/f9a7c970f0c915a6.png
+      cuando:
+        negro: 0
+        azul: 3
+        verde: 2
+        rojo: 4
+    - imagen: jr/vestimentas/9559c091ca271287.png
+      cuando:
+        negro: 0
+        azul: 4
+        verde: 2
+        rojo: 4
+    - imagen: jr/vestimentas/a124fbee910f6921.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 3
+        rojo: 4
+    - imagen: jr/vestimentas/6b4d75bfcdc156b4.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 3
+        rojo: 4
+    - imagen: jr/vestimentas/949571dc1985529d.png
+      cuando:
+        negro: 0
+        azul: 2
+        verde: 3
+        rojo: 4
+    - imagen: jr/vestimentas/7443bf5eb8175db9.png
+      cuando:
+        negro: 0
+        azul: 3
+        verde: 3
+        rojo: 4
+    - imagen: jr/vestimentas/d3221ff9f6beb5c6.png
+      cuando:
+        negro: 0
+        azul: 4
+        verde: 3
+        rojo: 4
+    - imagen: jr/vestimentas/9d789f2f4ddc9f08.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 4
+        rojo: 4
+    - imagen: jr/vestimentas/fe1ade44642861fb.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 4
+        rojo: 4
+    - imagen: jr/vestimentas/697fe5cfb6edc7ee.png
+      cuando:
+        negro: 0
+        azul: 2
+        verde: 4
+        rojo: 4
+    - imagen: jr/vestimentas/473fea13cd5ec73f.png
+      cuando:
+        negro: 0
+        azul: 3
+        verde: 4
+        rojo: 4
+    - imagen: jr/vestimentas/5f5a18fe88c279f3.png
+      cuando:
+        negro: 0
+        azul: 4
+        verde: 4
+        rojo: 4
+tests:
+  - nombre: Tablero del proyecto
+    inicial: *a1
+    esperado:
+      celdas:
+        0,0:
+          azul: 2
+          verde: 1
+        1,0:
+          azul: 2
+          verde: 1
+        2,0:
+          azul: 2
+          verde: 1
+        3,0:
+          azul: 2
+          verde: 1
+        4,0:
+          azul: 2
+          verde: 1
+        5,0:
+          azul: 2
+          verde: 1
+        6,0:
+          azul: 2
+          verde: 1
+        7,0:
+          azul: 2
+          verde: 1
+        8,0:
+          azul: 2
+          verde: 1
+        9,0:
+          azul: 2
+          verde: 1
+        0,1:
+          azul: 3
+          verde: 3
+        1,1:
+          azul: 3
+          verde: 3
+        2,1:
+          azul: 3
+          verde: 3
+        3,1:
+          azul: 3
+          verde: 3
+        4,1:
+          azul: 3
+          verde: 3
+        5,1:
+          azul: 3
+          verde: 3
+        6,1:
+          azul: 3
+          verde: 3
+        7,1:
+          azul: 3
+          verde: 3
+        8,1:
+          azul: 3
+          verde: 3
+        9,1:
+          azul: 3
+          verde: 3
+        0,2:
+          azul: 4
+          rojo: 1
+          verde: 4
+        1,2:
+          azul: 4
+          rojo: 1
+          verde: 4
+        2,2:
+          rojo: 2
+          verde: 1
+        3,2:
+          rojo: 2
+          verde: 1
+        4,2:
+          rojo: 2
+          verde: 1
+        5,2:
+          rojo: 2
+          verde: 1
+        6,2:
+          rojo: 2
+          verde: 1
+        7,2:
+          azul: 4
+          rojo: 1
+          verde: 4
+        8,2:
+          azul: 4
+          rojo: 1
+          verde: 4
+        9,2:
+          azul: 4
+          rojo: 1
+          verde: 4
+        0,3:
+          azul: 4
+          rojo: 4
+          verde: 4
+        1,3:
+          rojo: 2
+          verde: 1
+        2,3:
+          rojo: 2
+          verde: 1
+        3,3:
+          rojo: 2
+          verde: 1
+        4,3:
+          rojo: 2
+          verde: 1
+        5,3:
+          rojo: 2
+          verde: 1
+        6,3:
+          rojo: 2
+          verde: 1
+        7,3:
+          rojo: 2
+          verde: 1
+        8,3:
+          azul: 4
+          rojo: 4
+          verde: 4
+        9,3:
+          azul: 4
+          rojo: 4
+          verde: 4
+        0,4:
+          rojo: 4
+          verde: 3
+        1,4:
+          rojo: 4
+          verde: 3
+        2,4:
+          rojo: 4
+          verde: 3
+        3,4:
+          rojo: 4
+          verde: 3
+        4,4:
+          azul: 4
+          rojo: 4
+          verde: 4
+        5,4:
+          azul: 2
+          rojo: 4
+          verde: 3
+        6,4:
+          azul: 2
+          rojo: 4
+          verde: 3
+        7,4:
+          azul: 2
+          rojo: 4
+          verde: 3
+        8,4:
+          azul: 2
+          rojo: 4
+          verde: 3
+        9,4:
+          azul: 4
+          rojo: 4
+          verde: 4
+        0,5:
+          azul: 4
+          rojo: 4
+          verde: 4
+        1,5:
+          rojo: 4
+          verde: 3
+        2,5:
+          rojo: 4
+          verde: 3
+        3,5:
+          rojo: 4
+          verde: 3
+        4,5:
+          azul: 4
+          rojo: 4
+          verde: 4
+        5,5:
+          azul: 2
+          rojo: 4
+          verde: 3
+        6,5:
+          azul: 2
+          rojo: 4
+          verde: 3
+        7,5:
+          azul: 2
+          rojo: 4
+          verde: 3
+        8,5:
+          azul: 4
+          rojo: 4
+          verde: 4
+        9,5:
+          azul: 4
+          rojo: 4
+          verde: 4
+        0,6:
+          azul: 4
+          rojo: 4
+          verde: 4
+        1,6:
+          azul: 4
+          rojo: 4
+          verde: 4
+        2,6:
+          rojo: 4
+          verde: 3
+        3,6:
+          rojo: 4
+          verde: 3
+        4,6:
+          azul: 4
+          rojo: 4
+          verde: 4
+        5,6:
+          azul: 2
+          rojo: 4
+          verde: 3
+        6,6:
+          azul: 2
+          rojo: 4
+          verde: 3
+        7,6:
+          azul: 4
+          rojo: 4
+          verde: 4
+        8,6:
+          azul: 4
+          rojo: 4
+          verde: 4
+        9,6:
+          azul: 4
+          rojo: 4
+          verde: 4
+        0,7:
+          azul: 4
+          rojo: 4
+          verde: 4
+        1,7:
+          azul: 4
+          rojo: 4
+          verde: 4
+        2,7:
+          rojo: 4
+          verde: 3
+        3,7:
+          rojo: 4
+          verde: 3
+        4,7:
+          azul: 4
+          rojo: 4
+          verde: 4
+        5,7:
+          azul: 2
+          rojo: 4
+          verde: 3
+        6,7:
+          azul: 4
+          rojo: 4
+          verde: 4
+        7,7:
+          azul: 4
+          rojo: 4
+          verde: 4
+        8,7:
+          azul: 4
+          rojo: 4
+          verde: 4
+        9,7:
+          azul: 4
+          rojo: 4
+          verde: 4
+        0,8:
+          azul: 4
+          rojo: 4
+          verde: 4
+        1,8:
+          azul: 4
+          rojo: 4
+          verde: 4
+        2,8:
+          azul: 4
+          rojo: 4
+          verde: 4
+        3,8:
+          rojo: 4
+          verde: 3
+        4,8:
+          azul: 4
+          rojo: 4
+          verde: 4
+        5,8:
+          azul: 4
+          rojo: 4
+          verde: 4
+        6,8:
+          azul: 4
+          rojo: 4
+          verde: 4
+        7,8:
+          rojo: 4
+          verde: 4
+        8,8:
+          rojo: 4
+          verde: 4
+        9,8:
+          azul: 4
+          rojo: 4
+          verde: 4
+        0,9:
+          azul: 4
+          rojo: 4
+          verde: 4
+        1,9:
+          azul: 4
+          rojo: 4
+          verde: 4
+        2,9:
+          azul: 4
+          rojo: 4
+          verde: 4
+        3,9:
+          rojo: 4
+          verde: 3
+        4,9:
+          azul: 4
+          rojo: 4
+          verde: 4
+        5,9:
+          azul: 4
+          rojo: 4
+          verde: 4
+        6,9:
+          azul: 4
+          rojo: 4
+          verde: 4
+        7,9:
+          rojo: 4
+          verde: 4
+        8,9:
+          rojo: 4
+          verde: 4
+        9,9:
+          azul: 4
+          rojo: 4
+          verde: 4
+      cabezal: ignorar
+borrador: false

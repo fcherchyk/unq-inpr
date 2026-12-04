@@ -1,0 +1,45 @@
+slug: p8-distribucion-de-mercaderia
+titulo: Distribución de mercadería
+seccion: Integrando
+fuente: Guía P8
+borrador: true
+enunciado: |-
+  Se desea modelar el movimiento de mercadería en una sencilla red de depósitos, que tiene un depósito central, más un depósito local para cada punto cardinal. Para esto, se va a representar en el tablero un mapa muy simplificado.
+
+  1. Tres bolitas negras marcan el depósito central,
+
+  2. dos bolitas negras marcan un depósito local,
+
+  3. una bolita negra marca el camino de central a local,
+
+  4. cada bolita azul marca una unidad de mercadería.
+
+  Los depósitos locales forman una cruz, donde el centro es el depósito central. No se sabe a qué distancia están los depósitos locales del depósito central. Este es un ejemplo de modelo:
+
+  ![](media/P8/image4.png)
+
+  Escribir:
+
+  a. esDepósitoCentral() y esDepósitoLocal() que indican si el cabezal está, respectivamente, en el depósito central o en un depósito local.
+
+  b. IrDeCentralAlLocal_(dirección), que mueve el cabezal del depósito central al depósito local que está en la dirección dada, suponiendo que el cabezal comience en el depósito central.
+
+  c. IrDelLocal_ACentral(dirección), que mueve el cabezal al depósito central, suponiendo que el cabezal está en el depósito local que está en la dirección dada. Aclaración: si se pide IrDelLocal_ACentral(Sur), quiere decir que el cabezal está en el depósito Sur, por lo tanto, debe moverse hacia el Norte.
+
+  Antes de seguir, un ejemplo de uso de estos dos procedimientos. A partir del tablero que se mostró, IrDeCentralAlLocal_(Sur) deja el cabezal en el depósito local Sur, o sea:
+
+  ![](media/P8/image6.png)
+
+  A partir de este tablero, IrDelLocal_ACentral(Sur) “vuelve” al tablero inicial, o sea, el cabezal va a al depósito central.
+
+  d. Llevar_MercaderíasAlLocal_(cantidad, dirección), que lleva la cantidad de mercadería indicada del depósito central al depósito local que está en la dirección indicada. Si en el depósito central no hay suficiente cantidad de mercadería, no se hace nada. Se puede suponer que el cabezal está en el depósito central, y debe dejarse en el mismo lugar. Por ejemplo a partir del tablero inicial dado como ejemplo, Llevar_MercaderíasAlLocal_(3, Sur) tiene este efecto:
+
+  ![](media/P8/image7.png)
+
+  e. Traer_MercaderíasDelLocal_(cantidad, dirección), que lleva la cantidad de mercadería indicada del depósito local en la dirección indicada, al depósito central. Si en el depósito local indicado no hay suficiente cantidad de mercadería, no se hace nada. Se puede suponer que el cabezal está en el depósito central, y debe dejarse en el mismo lugar. Por ejemplo, a partir del tablero inicial, Traer_MercaderíasDelLocal_(3, Sur) tiene este efecto:
+
+  ![](media/P8/image8.png)
+
+  f. Mover_MercaderíasDelLocal_AlLocal_(cantidad, origen, destino), que mueve la cantidad indicada de mercadería del depósito local que está en dirección origen al que está en dirección destino. Si en el depósito origen no hay la cantidad de mercadería necesaria, no se hace nada. Nuevamente se puede suponer que el cabezal se encuentra en el depósito central. Por ejemplo, a partir del tablero inicial, Mover_MercaderíasDelLocal_AlLocal_(3, Este, Sur) tiene este efecto:
+
+  ![](media/P8/image5.png)

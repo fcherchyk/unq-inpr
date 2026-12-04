@@ -1,0 +1,275 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-2-6-reparando-la-nave
+titulo: Reparando la nave
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 2.6
+modo: bloques
+enunciado: |
+  Utilizando los procedimientos primitivos provistos, escribí un programa que permita que 
+  el marciano repare su nave y pueda volver a su planeta. 
+  Para reparar la nave, tiene que conseguir 3 unidades de carbón y 3 unidades de hierro. 
+  Pero el marciano no puede llevar más de una unidad de mineral por vez. 
+  Entonces, hay que planificar una estrategia que permita que el marciano haga varios viajes 
+  para completar su tarea. El tablero inicial muestra al marciano en su nave, y los depósitos de 
+  carbón y de hierro.
+
+  ![Tablero inicial](/media/jr/jr-2-6-reparando-la-nave/imagen-1.png)
+
+  Escribí un procedimiento por cada tarea que haya que hacer y ponele un nombre adecuado. 
+  Por ejemplo, `Ir hasta el carbón`, `Agarrar carbón`, `Volver con el carbón` podrían ser algunos de los 
+  procedimientos que definas. 
+  ¿Podés organizar bien el programa para que todas las tareas tengan su procedimiento? 
+  Al leer el programa final, ¿se entiende la estrategia de solución que pensaste?
+
+  > **Recordatorio**
+  >
+  > Cuando definas los procedimientos para cada una de las tareas, 
+  > ¡no te olvides de usar repetición para las cosas que se repiten! 
+  > Además, tené cuidado con las condiciones de borde.
+contratos: ninguno
+limite_pasos: 500000
+api: |-
+  /*
+     REPRESENTACIÓN:
+       * el marciano se representa con bolitas verdes
+  		- 1 bolita, marciano con las manos libres
+  		- 2 bolitas, marciano con carbón
+  		- 3 bolitas, marciano con hierro
+  	 * el carbón se representa con bolitas negras
+  	    - 1 bolita por cada unidad de carbón
+  	 * el hierro se representa con bolitas azules
+  	    - 1 bolita por cada unidad de hierro
+  	 * la nave se representa con bolitas rojas
+  	    - 1 bolita roja, nave sin reparar
+  		- 7 bolitas rojas, nave completamente reparada
+  		- de 2 a 6 bolitas rojas, nave parcialmente reparada
+  */
+
+  /*@ATTRIBUTE@PROPÓSITO@
+        * mover al marciano un lugar en la 
+  	    dirección dada dejando el cabezal 
+  		sobre el marciano@*/
+  /*@ATTRIBUTE@PRECONDICIONES@
+        * el marciano está en la celda actual
+  	  * hay una celda en la dirección dada@*/
+  procedure MoverMarcianoAl_(dirección) {
+    n := nroBolitas(Verde)
+    if (not puedeMover(dirección)) { BOOM("El marciano se cae si va en esa dirección") }
+    if (n==0)                      { BOOM("El marciano no está en esta celda")         }
+    repeat (n) { Sacar(Verde) }
+    Mover(dirección)
+    repeat (n) { Poner(Verde) }
+  }
+
+  /*@ATTRIBUTE@PROPÓSITO@tomar una unidad de carbón de la celda actual@*/
+  /*@ATTRIBUTE@PRECONDICIONES@
+  	  * el marciano está en la celda actual
+  	    y hay al menos un carbón en ella
+  	  * el marciano no está cargando nada
+  @*/
+  procedure AgarrarCarbón() {
+    if (not hayBolitas(Verde))  { BOOM("El marciano no está en esta celda") }
+    if (not hayBolitas(Negro))  { BOOM("No hay carbón en este lugar") }
+    if (nroBolitas(Verde) /= 1) { BOOM("Ya estoy cargando algo") }
+    Sacar(Negro)
+    Poner(Verde)
+  }
+
+  /*@ATTRIBUTE@PROPÓSITO@tomar una unidad de hierro de la celda actual@*/
+  /*@ATTRIBUTE@PRECONDICIONES@
+  	  * el marciano está en la celda actual
+  	    y hay al menos un hierro en ella
+  	  * el marciano no está cargando nada
+  @*/
+  procedure AgarrarHierro() {
+    if (not hayBolitas(Verde))  { BOOM("El marciano no está en esta celda") }
+    if (not hayBolitas(Azul))   { BOOM("No hay hierro en este lugar") }
+    if (nroBolitas(Verde) /= 1) { BOOM("Ya estoy cargando algo") }
+    Sacar(Azul)
+    Poner(Verde)
+    Poner(Verde)
+  }
+
+  /*@ATTRIBUTE@PROPÓSITO@dejar una unidad de carbón en la nave@*/
+  /*@ATTRIBUTE@PRECONDICIONES@
+  	  * el marciano y la nave están en la celda actual
+  	  * el marciano tiene un carbón
+  @*/
+  procedure PonerCarbónEnLaNave() {
+    if (not hayBolitas(Verde))  { BOOM("El marciano no está en esta celda") }
+    if (not hayBolitas(Rojo))   { BOOM("No estoy en la nave") }
+    if (nroBolitas(Verde) /= 2) { BOOM("No tengo carbón") }
+    Sacar(Verde)
+    Poner(Rojo)
+  }
+
+  /*@ATTRIBUTE@PROPÓSITO@dejar una unidad de hierro en la nave@*/
+  /*@ATTRIBUTE@PRECONDICIONES@
+  	  * el marciano y la nave están en la celda actual
+  	  * el marciano tiene un hierro
+  @*/
+  procedure PonerHierroEnLaNave() {
+    if (not hayBolitas(Verde))  { BOOM("El marciano no está en esta celda") }
+    if (not hayBolitas(Rojo))   { BOOM("No estoy en la nave") }
+    if (nroBolitas(Verde) /= 3) { BOOM("No tengo hierro") }
+    Sacar(Verde)
+    Sacar(Verde)
+    Poner(Rojo)
+  }
+
+  /*@ATTRIBUTE@PROPÓSITO@hacer que el marciano se vaya en la nave@*/
+  /*@ATTRIBUTE@PRECONDICIONES@
+  	  * el marciano y la nave están en la celda actual
+  	  * la nave está completamente reparada
+  @*/
+  procedure VolverACasa() {
+    if (nroBolitas(Rojo) == 0)  { BOOM("No estoy en la nave") }
+    if (nroBolitas(Rojo) /= 7)  { BOOM("La nave no está lista") }
+    if (nroBolitas(Verde) /= 1) { BOOM("No estoy listo para manejar la nave") }
+    Sacar(Verde)
+    repeat (7) { Sacar(Rojo) }
+  }
+tablero: &a1
+  ancho: 5
+  alto: 4
+  cabezal:
+    - 0
+    - 0
+  celdas:
+    0,0:
+      rojo: 1
+      verde: 1
+    0,3:
+      azul: 3
+    4,3:
+      negro: 3
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - Procedimientos primitivos
+    - Mis procedimientos
+    - RepeticionSimple
+    - EXPRESIONES
+    - Color
+    - Direccion
+    - Numero
+    - DEFINICIONES
+    - procedures_defnoreturnnoparams
+  deshabilitados:
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - Color
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><variables></variables><block type="Program" id="j0TD5;sA-JIV}w:HS9Om" deletable="false" x="30" y="30"><mutation timestamp="1646329177615"></mutation></block></xml>
+vestimenta:
+  nombre: Reparando la nave
+  activa: true
+  reglas:
+    - imagen: jr/vestimentas/fa2eb982aecba8a1.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/70b455088723a4fe.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 1
+        rojo: 0
+    - imagen: jr/vestimentas/e260672e0fbebdeb.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 2
+        rojo: 0
+    - imagen: jr/vestimentas/502c98e126acef9c.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 3
+        rojo: 0
+    - imagen: jr/vestimentas/7fa41934c77d357b.png
+      cuando:
+        negro: "*"
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/6010752d719019d8.png
+      cuando:
+        negro: "*"
+        azul: 0
+        verde: 1
+        rojo: 0
+    - imagen: jr/vestimentas/cd7b255bd1d35d7b.png
+      cuando:
+        negro: "*"
+        azul: 0
+        verde: 2
+        rojo: 0
+    - imagen: jr/vestimentas/5b404e8749d814b6.png
+      cuando:
+        negro: "*"
+        azul: 0
+        verde: 3
+        rojo: 0
+    - imagen: jr/vestimentas/3feaea677cb2e9fb.png
+      cuando:
+        negro: 0
+        azul: "*"
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/a0823e86a5c5cac2.png
+      cuando:
+        negro: 0
+        azul: "*"
+        verde: 1
+        rojo: 0
+    - imagen: jr/vestimentas/829f8503865ac9ad.png
+      cuando:
+        negro: 0
+        azul: "*"
+        verde: 2
+        rojo: 0
+    - imagen: jr/vestimentas/65e2aa0c931059ad.png
+      cuando:
+        negro: 0
+        azul: "*"
+        verde: 3
+        rojo: 0
+    - imagen: jr/vestimentas/29ddd6d744c46cb8.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: "*"
+    - imagen: jr/vestimentas/bf434201aa588565.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 1
+        rojo: "*"
+    - imagen: jr/vestimentas/6bdb0da5248d537e.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 2
+        rojo: "*"
+    - imagen: jr/vestimentas/35b86d7dd316efb4.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 3
+        rojo: "*"
+tests:
+  - nombre: Tablero del proyecto
+    inicial: *a1
+    esperado:
+      celdas: {}
+      cabezal: ignorar
+borrador: false

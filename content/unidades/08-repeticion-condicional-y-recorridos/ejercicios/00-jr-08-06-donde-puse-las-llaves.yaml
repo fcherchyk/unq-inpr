@@ -1,0 +1,1259 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-8-6-donde-puse-las-llaves
+titulo: ¿Dónde puse las llaves?
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 8.6
+modo: bloques
+enunciado: |
+  ¿Alguna vez te pasó de ver a alguien buscando las llaves, porque no sabe dónde las dejó? 
+  En ocasiones en un programa también hay que buscar algo, como por ejemplo, una celda especial. 
+  En esta actividad vamos a hacer un programa para buscar: tenés que completar el programa para 
+  que la máquina encuentre las llaves. 
+  Cada celda del tablero representa un cajón en un armario, y sabemos que las llaves están en 
+  alguno de los cajones, pero la máquina no sabe en cuál. 
+  La forma de resolverlo es realizar un **recorrido de búsqueda**, que es un recorrido que en 
+  lugar de recorrer todas celdas hasta el final, frena cuando encuentra lo que está buscando. 
+  La idea es que la máquina recorra las celdas empezando por la esquina suroeste, y avanzando 
+  hacia el Este primero y después hacia el Norte. 
+  Te mostramos un tablero inicial posible, y su correspondiente tablero final; fijate que al 
+  principio todos los cajones están cerrados, pero al final no los tuvo que abrir todos. 
+  Y tené en cuenta que puede ser que el cabezal no empiece en la esquina sureste…
+
+  ![Un tablero inicial y su correspondiente tablero final, con y sin vestimentas](/media/jr/jr-8-6-donde-puse-las-llaves/imagen-1.png)
+
+  Para poder construir los procedimientos y funciones necesarios, tenés que saber cómo es la 
+  representación de los elementos: un cajón cerrado se representa con una bolita negra en la 
+  celda; las llaves se representan con una bolita roja; y un cajón abierto se representa con 
+  una celda sin la bolita negra.
+
+  ¿Qué va a pasar con tu programa si las llaves no están en ningún cajón?
+
+  > **Recordatorio**
+  >
+  > Un **recorrido** tiene varias subtareas: una para preparar el recorrido, una para procesar 
+  > cada elemento, una para pasar al siguiente elemento y una pregunta sobre si quedan elementos 
+  > para procesar. En un **recorrido de búsqueda**, no hace falta procesar, y la pregunta cambia 
+  > para ver si encontró lo que buscaba…
+contratos: ninguno
+limite_pasos: 500000
+tablero: &a1
+  ancho: 5
+  alto: 3
+  cabezal:
+    - 1
+    - 2
+  celdas:
+    0,1:
+      negro: 1
+    0,0:
+      negro: 1
+    0,2:
+      negro: 1
+    1,0:
+      negro: 1
+    1,1:
+      negro: 1
+    1,2:
+      negro: 1
+    2,0:
+      negro: 1
+    2,1:
+      negro: 1
+    2,2:
+      negro: 1
+    3,0:
+      negro: 1
+    3,1:
+      negro: 1
+    3,2:
+      negro: 1
+      rojo: 1
+    4,0:
+      negro: 1
+    4,1:
+      negro: 1
+    4,2:
+      negro: 1
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - Procedimientos primitivos
+    - Mis procedimientos
+    - RepeticionSimple
+    - RepeticionCondicional
+    - AlternativaCompleta
+    - AlternativaSimple
+    - EXPRESIONES
+    - Color
+    - Direccion
+    - Numero
+    - nroBolitas
+    - hayBolitas
+    - puedeMover
+    - FuncionesPrimitivas
+    - Mis funciones
+    - OperadorNumerico
+    - OperadorDeComparacion
+    - OperadorDeNegacion
+    - OperadorLogico
+    - siguiente
+    - previo
+    - opuesto
+    - DEFINICIONES
+    - procedures_defnoreturn
+    - DefinicionDeFuncionSimpleConParametrosDeclarativa
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><variables></variables><block type="Program" id="3f5pC/T!5`8..Q:xc-7W" deletable="false" x="30" y="30"><mutation timestamp="1647182857752"></mutation></block><block type="procedures_defreturnsimple" id="$UQI*W8T2/Qu)xbAXQbx" x="378" y="32"><mutation statements="false"></mutation><field name="NAME">encontré las llaves</field><value name="RETURN"><shadow type="ExpresionCompletar" id="3KxH]O.bB9nl-oT5|uOC"></shadow></value></block><block type="procedures_defnoreturn" id="IT=9=QdP!I)r7%172!9/" x="27" y="115"><mutation isatomic="false"></mutation><field name="NAME">Buscar las llaves</field><statement name="STACK"><shadow type="ComandoCompletar" id="w1ttFwIc%#R)Fz|cy0|;"></shadow></statement></block><block type="procedures_defnoreturn" id="1NtsrY60;-#s:*(`Q=z*" x="385" y="235"><mutation isatomic="false"></mutation><field name="NAME">Pasar al siguiente cajón y abrirlo</field><statement name="STACK"><block type="AlternativaCompleta" id="t5|g6X:a,BVjoezS9g9K"><mutation else="1"></mutation><value name="condicion"><shadow type="ExpresionCompletar" id=":JB~4m7`_ImF=A)kZ)5k"></shadow></value><statement name="block1"><block type="Mover" id="cB!;!nBS3+kqVrus.U67"><value name="DIRECCION"><block type="DireccionSelector" id="wiix/px)k[^{EbY93fg^"><field name="DireccionDropdown">Este</field></block></value></block></statement><statement name="block2"><shadow type="ComandoCompletar" id="q_n$lc1!%z*9#da|wo%i"></shadow></statement><next><block type="procedures_callnoreturn" id="KqNv8[H/g}?Qe.GoMf,h"><mutation name="Abrir el cajón"></mutation></block></next></block></statement></block><block type="procedures_defnoreturn" id="c7h%:ab);K!i;w=3A~P*" x="29" y="279"><mutation isatomic="false"></mutation><field name="NAME">Ir al primer cajón y abrirlo</field><statement name="STACK"><shadow type="ComandoCompletar" id="$v1$g;mdE}ZgYcVwF[{6"></shadow></statement></block><block type="procedures_defnoreturn" id="0YmnX0p3DEAU1}7eo}^t" x="27" y="435"><mutation isatomic="false"></mutation><field name="NAME">Abrir el cajón</field><statement name="STACK"><shadow type="ComandoCompletar" id="/:Sxl9iH;z%1$1{j)Dm{"></shadow></statement></block></xml>
+vestimenta:
+  nombre: Cajones y llaves
+  activa: true
+  reglas:
+    - imagen: jr/vestimentas/447b24cefe6b17fc.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 0
+        rojo: "*"
+    - imagen: jr/vestimentas/a5a2d83340330eca.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/94070c7bf7072498.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 1
+tests:
+  - nombre: Tablero 1
+    inicial: *a1
+    esperado:
+      celdas:
+        3,2:
+          rojo: 1
+        4,2:
+          negro: 1
+      cabezal: ignorar
+  - nombre: Tablero 2
+    inicial:
+      ancho: 5
+      alto: 4
+      cabezal:
+        - 2
+        - 3
+      celdas:
+        0,0:
+          negro: 1
+        0,1:
+          negro: 1
+        0,2:
+          negro: 1
+        0,3:
+          negro: 1
+        1,0:
+          negro: 1
+        1,1:
+          negro: 1
+        1,2:
+          negro: 1
+        1,3:
+          negro: 1
+        2,0:
+          negro: 1
+        2,1:
+          negro: 1
+          rojo: 1
+        2,2:
+          negro: 1
+        2,3:
+          negro: 1
+        3,0:
+          negro: 1
+        3,1:
+          negro: 1
+        3,2:
+          negro: 1
+        3,3:
+          negro: 1
+        4,0:
+          negro: 1
+        4,1:
+          negro: 1
+        4,2:
+          negro: 1
+        4,3:
+          negro: 1
+    esperado:
+      celdas:
+        2,1:
+          rojo: 1
+        3,1:
+          negro: 1
+        4,1:
+          negro: 1
+        0,2:
+          negro: 1
+        1,2:
+          negro: 1
+        2,2:
+          negro: 1
+        3,2:
+          negro: 1
+        4,2:
+          negro: 1
+        0,3:
+          negro: 1
+        1,3:
+          negro: 1
+        2,3:
+          negro: 1
+        3,3:
+          negro: 1
+        4,3:
+          negro: 1
+      cabezal: ignorar
+  - nombre: Tablero 3
+    inicial:
+      ancho: 5
+      alto: 5
+      cabezal:
+        - 1
+        - 1
+      celdas:
+        0,0:
+          negro: 1
+        0,1:
+          negro: 1
+        0,2:
+          negro: 1
+        0,3:
+          negro: 1
+        0,4:
+          negro: 1
+        1,0:
+          negro: 1
+        1,1:
+          negro: 1
+        1,2:
+          negro: 1
+        1,3:
+          negro: 1
+        1,4:
+          negro: 1
+        2,0:
+          negro: 1
+        2,1:
+          negro: 1
+        2,2:
+          negro: 1
+        2,3:
+          negro: 1
+        2,4:
+          negro: 1
+        3,0:
+          negro: 1
+        3,1:
+          negro: 1
+        3,2:
+          negro: 1
+        3,3:
+          negro: 1
+          rojo: 1
+        3,4:
+          negro: 1
+        4,0:
+          negro: 1
+        4,1:
+          negro: 1
+        4,2:
+          negro: 1
+        4,3:
+          negro: 1
+        4,4:
+          negro: 1
+    esperado:
+      celdas:
+        3,3:
+          rojo: 1
+        4,3:
+          negro: 1
+        0,4:
+          negro: 1
+        1,4:
+          negro: 1
+        2,4:
+          negro: 1
+        3,4:
+          negro: 1
+        4,4:
+          negro: 1
+      cabezal: ignorar
+  - nombre: Tablero 4
+    inicial:
+      ancho: 1
+      alto: 6
+      cabezal:
+        - 0
+        - 3
+      celdas:
+        0,0:
+          negro: 1
+        0,1:
+          negro: 1
+        0,2:
+          negro: 1
+          rojo: 1
+        0,3:
+          negro: 1
+        0,4:
+          negro: 1
+        0,5:
+          negro: 1
+    esperado:
+      celdas:
+        0,2:
+          rojo: 1
+        0,3:
+          negro: 1
+        0,4:
+          negro: 1
+        0,5:
+          negro: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 5
+    inicial:
+      ancho: 2
+      alto: 6
+      cabezal:
+        - 1
+        - 4
+      celdas:
+        0,0:
+          negro: 1
+        0,1:
+          negro: 1
+        0,2:
+          negro: 1
+        0,3:
+          negro: 1
+        0,4:
+          negro: 1
+        0,5:
+          negro: 1
+        1,0:
+          negro: 1
+        1,1:
+          negro: 1
+        1,2:
+          negro: 1
+          rojo: 1
+        1,3:
+          negro: 1
+        1,4:
+          negro: 1
+        1,5:
+          negro: 1
+    esperado:
+      celdas:
+        1,2:
+          rojo: 1
+        0,3:
+          negro: 1
+        1,3:
+          negro: 1
+        0,4:
+          negro: 1
+        1,4:
+          negro: 1
+        0,5:
+          negro: 1
+        1,5:
+          negro: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 6
+    inicial:
+      ancho: 2
+      alto: 4
+      cabezal:
+        - 1
+        - 3
+      celdas:
+        0,0:
+          negro: 1
+        0,1:
+          negro: 1
+        0,2:
+          negro: 1
+        0,3:
+          negro: 1
+          rojo: 1
+        1,0:
+          negro: 1
+        1,1:
+          negro: 1
+        1,2:
+          negro: 1
+        1,3:
+          negro: 1
+    esperado:
+      celdas:
+        0,3:
+          rojo: 1
+        1,3:
+          negro: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 7
+    inicial:
+      ancho: 1
+      alto: 3
+      cabezal:
+        - 0
+        - 1
+      celdas:
+        0,0:
+          negro: 1
+        0,1:
+          negro: 1
+        0,2:
+          negro: 1
+          rojo: 1
+    esperado:
+      celdas:
+        0,2:
+          rojo: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 8
+    inicial:
+      ancho: 7
+      alto: 6
+      cabezal:
+        - 5
+        - 2
+      celdas:
+        0,0:
+          negro: 1
+        0,1:
+          negro: 1
+        0,2:
+          negro: 1
+        0,3:
+          negro: 1
+        0,4:
+          negro: 1
+        0,5:
+          negro: 1
+        1,0:
+          negro: 1
+        1,1:
+          negro: 1
+        1,2:
+          negro: 1
+        1,3:
+          negro: 1
+        1,4:
+          negro: 1
+        1,5:
+          negro: 1
+        2,0:
+          negro: 1
+        2,1:
+          negro: 1
+        2,2:
+          negro: 1
+        2,3:
+          negro: 1
+        2,4:
+          negro: 1
+        2,5:
+          negro: 1
+        3,0:
+          negro: 1
+        3,1:
+          negro: 1
+        3,2:
+          negro: 1
+        3,3:
+          negro: 1
+        3,4:
+          negro: 1
+        3,5:
+          negro: 1
+        4,0:
+          negro: 1
+        4,1:
+          negro: 1
+        4,2:
+          negro: 1
+        4,3:
+          negro: 1
+        4,4:
+          negro: 1
+        4,5:
+          negro: 1
+        5,0:
+          negro: 1
+        5,1:
+          negro: 1
+        5,2:
+          negro: 1
+        5,3:
+          negro: 1
+        5,4:
+          negro: 1
+          rojo: 1
+        5,5:
+          negro: 1
+        6,0:
+          negro: 1
+        6,1:
+          negro: 1
+        6,2:
+          negro: 1
+        6,3:
+          negro: 1
+        6,4:
+          negro: 1
+        6,5:
+          negro: 1
+    esperado:
+      celdas:
+        5,4:
+          rojo: 1
+        6,4:
+          negro: 1
+        0,5:
+          negro: 1
+        1,5:
+          negro: 1
+        2,5:
+          negro: 1
+        3,5:
+          negro: 1
+        4,5:
+          negro: 1
+        5,5:
+          negro: 1
+        6,5:
+          negro: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 9
+    inicial:
+      ancho: 1
+      alto: 8
+      cabezal:
+        - 0
+        - 4
+      celdas:
+        0,0:
+          negro: 1
+        0,1:
+          negro: 1
+        0,2:
+          negro: 1
+        0,3:
+          negro: 1
+          rojo: 1
+        0,4:
+          negro: 1
+        0,5:
+          negro: 1
+        0,6:
+          negro: 1
+        0,7:
+          negro: 1
+    esperado:
+      celdas:
+        0,3:
+          rojo: 1
+        0,4:
+          negro: 1
+        0,5:
+          negro: 1
+        0,6:
+          negro: 1
+        0,7:
+          negro: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 10
+    inicial:
+      ancho: 7
+      alto: 6
+      cabezal:
+        - 3
+        - 3
+      celdas:
+        0,0:
+          negro: 1
+        1,0:
+          negro: 1
+        2,0:
+          negro: 1
+        3,0:
+          negro: 1
+        4,0:
+          negro: 1
+        5,0:
+          negro: 1
+        6,0:
+          negro: 1
+        0,1:
+          negro: 1
+        1,1:
+          negro: 1
+        2,1:
+          negro: 1
+        3,1:
+          negro: 1
+          rojo: 1
+        4,1:
+          negro: 1
+        5,1:
+          negro: 1
+        6,1:
+          negro: 1
+        0,2:
+          negro: 1
+        1,2:
+          negro: 1
+        2,2:
+          negro: 1
+        3,2:
+          negro: 1
+        4,2:
+          negro: 1
+        5,2:
+          negro: 1
+        6,2:
+          negro: 1
+        0,3:
+          negro: 1
+        1,3:
+          negro: 1
+        2,3:
+          negro: 1
+        3,3:
+          negro: 1
+        4,3:
+          negro: 1
+        5,3:
+          negro: 1
+        6,3:
+          negro: 1
+        0,4:
+          negro: 1
+        1,4:
+          negro: 1
+        2,4:
+          negro: 1
+        3,4:
+          negro: 1
+        4,4:
+          negro: 1
+        5,4:
+          negro: 1
+        6,4:
+          negro: 1
+        0,5:
+          negro: 1
+        1,5:
+          negro: 1
+        2,5:
+          negro: 1
+        3,5:
+          negro: 1
+        4,5:
+          negro: 1
+        5,5:
+          negro: 1
+        6,5:
+          negro: 1
+    esperado:
+      celdas:
+        3,1:
+          rojo: 1
+        4,1:
+          negro: 1
+        5,1:
+          negro: 1
+        6,1:
+          negro: 1
+        0,2:
+          negro: 1
+        1,2:
+          negro: 1
+        2,2:
+          negro: 1
+        3,2:
+          negro: 1
+        4,2:
+          negro: 1
+        5,2:
+          negro: 1
+        6,2:
+          negro: 1
+        0,3:
+          negro: 1
+        1,3:
+          negro: 1
+        2,3:
+          negro: 1
+        3,3:
+          negro: 1
+        4,3:
+          negro: 1
+        5,3:
+          negro: 1
+        6,3:
+          negro: 1
+        0,4:
+          negro: 1
+        1,4:
+          negro: 1
+        2,4:
+          negro: 1
+        3,4:
+          negro: 1
+        4,4:
+          negro: 1
+        5,4:
+          negro: 1
+        6,4:
+          negro: 1
+        0,5:
+          negro: 1
+        1,5:
+          negro: 1
+        2,5:
+          negro: 1
+        3,5:
+          negro: 1
+        4,5:
+          negro: 1
+        5,5:
+          negro: 1
+        6,5:
+          negro: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 11
+    inicial:
+      ancho: 1
+      alto: 8
+      cabezal:
+        - 0
+        - 7
+      celdas:
+        0,0:
+          negro: 1
+        0,1:
+          negro: 1
+        0,2:
+          negro: 1
+        0,3:
+          negro: 1
+        0,4:
+          negro: 1
+        0,5:
+          negro: 1
+        0,6:
+          negro: 1
+          rojo: 1
+        0,7:
+          negro: 1
+    esperado:
+      celdas:
+        0,6:
+          rojo: 1
+        0,7:
+          negro: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 12
+    inicial:
+      ancho: 5
+      alto: 4
+      cabezal:
+        - 2
+        - 3
+      celdas:
+        0,0:
+          negro: 1
+        1,0:
+          negro: 1
+        2,0:
+          negro: 1
+        3,0:
+          negro: 1
+        4,0:
+          negro: 1
+        0,1:
+          negro: 1
+        1,1:
+          negro: 1
+        2,1:
+          negro: 1
+          rojo: 1
+        3,1:
+          negro: 1
+        4,1:
+          negro: 1
+        0,2:
+          negro: 1
+        1,2:
+          negro: 1
+        2,2:
+          negro: 1
+        3,2:
+          negro: 1
+        4,2:
+          negro: 1
+        0,3:
+          negro: 1
+        1,3:
+          negro: 1
+        2,3:
+          negro: 1
+        3,3:
+          negro: 1
+        4,3:
+          negro: 1
+    esperado:
+      celdas:
+        2,1:
+          rojo: 1
+        3,1:
+          negro: 1
+        4,1:
+          negro: 1
+        0,2:
+          negro: 1
+        1,2:
+          negro: 1
+        2,2:
+          negro: 1
+        3,2:
+          negro: 1
+        4,2:
+          negro: 1
+        0,3:
+          negro: 1
+        1,3:
+          negro: 1
+        2,3:
+          negro: 1
+        3,3:
+          negro: 1
+        4,3:
+          negro: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 13
+    inicial:
+      ancho: 2
+      alto: 2
+      cabezal:
+        - 1
+        - 1
+      celdas:
+        0,0:
+          negro: 1
+          rojo: 1
+        1,0:
+          negro: 1
+        0,1:
+          negro: 1
+        1,1:
+          negro: 1
+    esperado:
+      celdas:
+        0,0:
+          rojo: 1
+        1,0:
+          negro: 1
+        0,1:
+          negro: 1
+        1,1:
+          negro: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 14
+    inicial:
+      ancho: 5
+      alto: 5
+      cabezal:
+        - 1
+        - 1
+      celdas:
+        0,0:
+          negro: 1
+        1,0:
+          negro: 1
+        2,0:
+          negro: 1
+        3,0:
+          negro: 1
+        4,0:
+          negro: 1
+        0,1:
+          negro: 1
+        1,1:
+          negro: 1
+        2,1:
+          negro: 1
+        3,1:
+          negro: 1
+        4,1:
+          negro: 1
+        0,2:
+          negro: 1
+        1,2:
+          negro: 1
+        2,2:
+          negro: 1
+        3,2:
+          negro: 1
+        4,2:
+          negro: 1
+        0,3:
+          negro: 1
+        1,3:
+          negro: 1
+        2,3:
+          negro: 1
+        3,3:
+          negro: 1
+          rojo: 1
+        4,3:
+          negro: 1
+        0,4:
+          negro: 1
+        1,4:
+          negro: 1
+        2,4:
+          negro: 1
+        3,4:
+          negro: 1
+        4,4:
+          negro: 1
+    esperado:
+      celdas:
+        3,3:
+          rojo: 1
+        4,3:
+          negro: 1
+        0,4:
+          negro: 1
+        1,4:
+          negro: 1
+        2,4:
+          negro: 1
+        3,4:
+          negro: 1
+        4,4:
+          negro: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 15
+    inicial:
+      ancho: 1
+      alto: 6
+      cabezal:
+        - 0
+        - 3
+      celdas:
+        0,0:
+          negro: 1
+        0,1:
+          negro: 1
+        0,2:
+          negro: 1
+          rojo: 1
+        0,3:
+          negro: 1
+        0,4:
+          negro: 1
+        0,5:
+          negro: 1
+    esperado:
+      celdas:
+        0,2:
+          rojo: 1
+        0,3:
+          negro: 1
+        0,4:
+          negro: 1
+        0,5:
+          negro: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 16
+    inicial:
+      ancho: 2
+      alto: 6
+      cabezal:
+        - 1
+        - 4
+      celdas:
+        0,0:
+          negro: 1
+        1,0:
+          negro: 1
+        0,1:
+          negro: 1
+        1,1:
+          negro: 1
+        0,2:
+          negro: 1
+        1,2:
+          negro: 1
+          rojo: 1
+        0,3:
+          negro: 1
+        1,3:
+          negro: 1
+        0,4:
+          negro: 1
+        1,4:
+          negro: 1
+        0,5:
+          negro: 1
+        1,5:
+          negro: 1
+    esperado:
+      celdas:
+        1,2:
+          rojo: 1
+        0,3:
+          negro: 1
+        1,3:
+          negro: 1
+        0,4:
+          negro: 1
+        1,4:
+          negro: 1
+        0,5:
+          negro: 1
+        1,5:
+          negro: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 17
+    inicial:
+      ancho: 2
+      alto: 4
+      cabezal:
+        - 1
+        - 3
+      celdas:
+        0,0:
+          negro: 1
+        1,0:
+          negro: 1
+        0,1:
+          negro: 1
+        1,1:
+          negro: 1
+        0,2:
+          negro: 1
+        1,2:
+          negro: 1
+        0,3:
+          negro: 1
+          rojo: 1
+        1,3:
+          negro: 1
+    esperado:
+      celdas:
+        0,3:
+          rojo: 1
+        1,3:
+          negro: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 18
+    inicial:
+      ancho: 1
+      alto: 3
+      cabezal:
+        - 0
+        - 1
+      celdas:
+        0,0:
+          negro: 1
+        0,1:
+          negro: 1
+        0,2:
+          negro: 1
+          rojo: 1
+    esperado:
+      celdas:
+        0,2:
+          rojo: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 19
+    inicial:
+      ancho: 7
+      alto: 6
+      cabezal:
+        - 5
+        - 2
+      celdas:
+        0,0:
+          negro: 1
+        1,0:
+          negro: 1
+        2,0:
+          negro: 1
+        3,0:
+          negro: 1
+        4,0:
+          negro: 1
+        5,0:
+          negro: 1
+        6,0:
+          negro: 1
+        0,1:
+          negro: 1
+        1,1:
+          negro: 1
+        2,1:
+          negro: 1
+        3,1:
+          negro: 1
+        4,1:
+          negro: 1
+        5,1:
+          negro: 1
+        6,1:
+          negro: 1
+        0,2:
+          negro: 1
+        1,2:
+          negro: 1
+        2,2:
+          negro: 1
+        3,2:
+          negro: 1
+        4,2:
+          negro: 1
+        5,2:
+          negro: 1
+        6,2:
+          negro: 1
+        0,3:
+          negro: 1
+        1,3:
+          negro: 1
+        2,3:
+          negro: 1
+        3,3:
+          negro: 1
+        4,3:
+          negro: 1
+        5,3:
+          negro: 1
+        6,3:
+          negro: 1
+        0,4:
+          negro: 1
+        1,4:
+          negro: 1
+        2,4:
+          negro: 1
+        3,4:
+          negro: 1
+        4,4:
+          negro: 1
+        5,4:
+          negro: 1
+          rojo: 1
+        6,4:
+          negro: 1
+        0,5:
+          negro: 1
+        1,5:
+          negro: 1
+        2,5:
+          negro: 1
+        3,5:
+          negro: 1
+        4,5:
+          negro: 1
+        5,5:
+          negro: 1
+        6,5:
+          negro: 1
+    esperado:
+      celdas:
+        5,4:
+          rojo: 1
+        6,4:
+          negro: 1
+        0,5:
+          negro: 1
+        1,5:
+          negro: 1
+        2,5:
+          negro: 1
+        3,5:
+          negro: 1
+        4,5:
+          negro: 1
+        5,5:
+          negro: 1
+        6,5:
+          negro: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 20
+    inicial:
+      ancho: 1
+      alto: 8
+      cabezal:
+        - 0
+        - 4
+      celdas:
+        0,0:
+          negro: 1
+        0,1:
+          negro: 1
+        0,2:
+          negro: 1
+        0,3:
+          negro: 1
+          rojo: 1
+        0,4:
+          negro: 1
+        0,5:
+          negro: 1
+        0,6:
+          negro: 1
+        0,7:
+          negro: 1
+    esperado:
+      celdas:
+        0,3:
+          rojo: 1
+        0,4:
+          negro: 1
+        0,5:
+          negro: 1
+        0,6:
+          negro: 1
+        0,7:
+          negro: 1
+      cabezal: ignorar
+    oculto: true
+borrador: false

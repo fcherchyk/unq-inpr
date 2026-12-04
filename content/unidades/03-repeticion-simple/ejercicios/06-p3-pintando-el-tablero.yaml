@@ -1,0 +1,325 @@
+slug: p3-pintando-el-tablero
+titulo: Pintando el tablero
+seccion: Repetición simple en subtareas
+fuente: Guía P3
+enunciado: |-
+  Escribir un procedimiento PintarElTableroDeAzul() que, asumiendo que el tablero tiene 10 celdas de largo y 7 celdas de alto, pinte absolutamente todo el tablero con bolitas azules, dejando exactamente una bolita azul en cada celda. No es relevante la posición final del cabezal.
+
+  a. ¿Cuál es la precondición del procedimiento?
+
+  b. ¿Se le ocurre otra estrategia para resolver el problema?
+
+  Importante: Recuerde que la estrategia de solución debe quedar clara a partir de la lectura del código. Use subtareas con nombres apropiados para dicho objetivo.
+contratos: completo
+ejecutar: PintarElTableroDeAzul()
+estructura:
+  - define_procedimiento: PintarElTableroDeAzul
+  - usa: repeticion
+tablero:
+  ancho: 10
+  alto: 7
+  cabezal:
+    - 0
+    - 0
+tests:
+  - nombre: Desde la esquina suroeste
+    inicial:
+      ancho: 10
+      alto: 7
+    esperado:
+      celdas:
+        0,0:
+          azul: 1
+        1,0:
+          azul: 1
+        2,0:
+          azul: 1
+        3,0:
+          azul: 1
+        4,0:
+          azul: 1
+        5,0:
+          azul: 1
+        6,0:
+          azul: 1
+        7,0:
+          azul: 1
+        8,0:
+          azul: 1
+        9,0:
+          azul: 1
+        0,1:
+          azul: 1
+        1,1:
+          azul: 1
+        2,1:
+          azul: 1
+        3,1:
+          azul: 1
+        4,1:
+          azul: 1
+        5,1:
+          azul: 1
+        6,1:
+          azul: 1
+        7,1:
+          azul: 1
+        8,1:
+          azul: 1
+        9,1:
+          azul: 1
+        0,2:
+          azul: 1
+        1,2:
+          azul: 1
+        2,2:
+          azul: 1
+        3,2:
+          azul: 1
+        4,2:
+          azul: 1
+        5,2:
+          azul: 1
+        6,2:
+          azul: 1
+        7,2:
+          azul: 1
+        8,2:
+          azul: 1
+        9,2:
+          azul: 1
+        0,3:
+          azul: 1
+        1,3:
+          azul: 1
+        2,3:
+          azul: 1
+        3,3:
+          azul: 1
+        4,3:
+          azul: 1
+        5,3:
+          azul: 1
+        6,3:
+          azul: 1
+        7,3:
+          azul: 1
+        8,3:
+          azul: 1
+        9,3:
+          azul: 1
+        0,4:
+          azul: 1
+        1,4:
+          azul: 1
+        2,4:
+          azul: 1
+        3,4:
+          azul: 1
+        4,4:
+          azul: 1
+        5,4:
+          azul: 1
+        6,4:
+          azul: 1
+        7,4:
+          azul: 1
+        8,4:
+          azul: 1
+        9,4:
+          azul: 1
+        0,5:
+          azul: 1
+        1,5:
+          azul: 1
+        2,5:
+          azul: 1
+        3,5:
+          azul: 1
+        4,5:
+          azul: 1
+        5,5:
+          azul: 1
+        6,5:
+          azul: 1
+        7,5:
+          azul: 1
+        8,5:
+          azul: 1
+        9,5:
+          azul: 1
+        0,6:
+          azul: 1
+        1,6:
+          azul: 1
+        2,6:
+          azul: 1
+        3,6:
+          azul: 1
+        4,6:
+          azul: 1
+        5,6:
+          azul: 1
+        6,6:
+          azul: 1
+        7,6:
+          azul: 1
+        8,6:
+          azul: 1
+        9,6:
+          azul: 1
+      cabezal: ignorar
+  - nombre: Desde el medio del tablero
+    inicial:
+      ancho: 10
+      alto: 7
+      cabezal:
+        - 5
+        - 3
+    esperado:
+      celdas:
+        0,0:
+          azul: 1
+        1,0:
+          azul: 1
+        2,0:
+          azul: 1
+        3,0:
+          azul: 1
+        4,0:
+          azul: 1
+        5,0:
+          azul: 1
+        6,0:
+          azul: 1
+        7,0:
+          azul: 1
+        8,0:
+          azul: 1
+        9,0:
+          azul: 1
+        0,1:
+          azul: 1
+        1,1:
+          azul: 1
+        2,1:
+          azul: 1
+        3,1:
+          azul: 1
+        4,1:
+          azul: 1
+        5,1:
+          azul: 1
+        6,1:
+          azul: 1
+        7,1:
+          azul: 1
+        8,1:
+          azul: 1
+        9,1:
+          azul: 1
+        0,2:
+          azul: 1
+        1,2:
+          azul: 1
+        2,2:
+          azul: 1
+        3,2:
+          azul: 1
+        4,2:
+          azul: 1
+        5,2:
+          azul: 1
+        6,2:
+          azul: 1
+        7,2:
+          azul: 1
+        8,2:
+          azul: 1
+        9,2:
+          azul: 1
+        0,3:
+          azul: 1
+        1,3:
+          azul: 1
+        2,3:
+          azul: 1
+        3,3:
+          azul: 1
+        4,3:
+          azul: 1
+        5,3:
+          azul: 1
+        6,3:
+          azul: 1
+        7,3:
+          azul: 1
+        8,3:
+          azul: 1
+        9,3:
+          azul: 1
+        0,4:
+          azul: 1
+        1,4:
+          azul: 1
+        2,4:
+          azul: 1
+        3,4:
+          azul: 1
+        4,4:
+          azul: 1
+        5,4:
+          azul: 1
+        6,4:
+          azul: 1
+        7,4:
+          azul: 1
+        8,4:
+          azul: 1
+        9,4:
+          azul: 1
+        0,5:
+          azul: 1
+        1,5:
+          azul: 1
+        2,5:
+          azul: 1
+        3,5:
+          azul: 1
+        4,5:
+          azul: 1
+        5,5:
+          azul: 1
+        6,5:
+          azul: 1
+        7,5:
+          azul: 1
+        8,5:
+          azul: 1
+        9,5:
+          azul: 1
+        0,6:
+          azul: 1
+        1,6:
+          azul: 1
+        2,6:
+          azul: 1
+        3,6:
+          azul: 1
+        4,6:
+          azul: 1
+        5,6:
+          azul: 1
+        6,6:
+          azul: 1
+        7,6:
+          azul: 1
+        8,6:
+          azul: 1
+        9,6:
+          azul: 1
+      cabezal: ignorar
+hints:
+  - "El cabezal puede estar en cualquier celda: empezá yendo a una esquina con IrAlBorde."
+  - "Subtarea sugerida: PintarFilaDeAzul(), que pinta las 10 celdas de una fila y vuelve al Oeste."
+  - "Son 7 filas: repetí pintar fila y subir 6 veces, y pintá la última."

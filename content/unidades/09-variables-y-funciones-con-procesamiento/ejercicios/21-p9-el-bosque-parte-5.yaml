@@ -1,0 +1,9 @@
+slug: p9-el-bosque-parte-5
+titulo: El bosque, parte 5
+seccion: Variables y acumulaciones
+fuente: Guía P9
+borrador: true
+enunciado: |-
+  a. Escribir la función cantidadTotalDeÁrbolesEnElTerreno que describa la cantidad de árboles que hay en el bosque. Organizar el código como un recorrido genérico sobre las parcelas instanciado para el sentido Sur-Oeste.
+
+  b. Escribir cantidadTotalDeÁrbolesEnElTerrenoLuegoDeExplosiones, una función que indica la cantidad total de árboles que quedarán en el terreno luego de explotar todas las bombas que hayan en este.

@@ -1,0 +1,11 @@
+{
+  "_nota": "Usuarios de desarrollo. Solo se cargan si la base está vacía. No usar en producción.",
+  "usuarios": [
+    { "email": "admin@plataforma.test", "nombre": "Admin de Prueba", "rol": "admin", "password": "admin-dev-2026" },
+    { "email": "docente@plataforma.test", "nombre": "Docente de Prueba", "perfiles": ["docente", "alumno"], "password": "docente-dev-2026" },
+    { "email": "ayudante@plataforma.test", "nombre": "Ayudante de Prueba", "rol": "ayudante", "password": "ayudante-dev-2026" },
+    { "email": "alumna@plataforma.test", "nombre": "Alumna de Prueba", "rol": "alumno", "password": "alumna-dev-2026" },
+    { "email": "alumno.nuevo@plataforma.test", "nombre": "Alumno Nuevo", "rol": "alumno", "temporal": true }
+  ],
+  "herramientas_habilitadas": ["programas", "contratos"]
+}

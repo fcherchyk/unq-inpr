@@ -1,0 +1,131 @@
+slug: p1-sacando-un-cuadrado
+titulo: Sacando un cuadrado
+seccion: Programas un poco más complejos
+fuente: Guía P1
+enunciado: |-
+  Escriba un programa que saque del tablero un cuadrado multicolor de dos celdas de lado, donde la celda actual representa el vértice inferior izquierdo del mismo.
+
+  Recuerde escribir primero el contrato del programa, y luego el código.
+
+  Considere las siguientes preguntas como guía para escribir su programa:
+
+  1. ¿Qué hace el programa? (Determina el propósito del programa)
+
+  2. ¿Cuándo funciona tal cual se espera? (Determina la precondición del programa)
+
+  3. ¿Cómo lo hace? (Determina el código del programa)
+
+  ![](media/P1/image3.png)              ![](media/P1/image8.png)
+
+  (a) tablero inicial                                              (b) tablero final
+contratos: completo
+plantilla: |
+  program
+    /*
+      PROPÓSITO: 
+      PRECONDICIONES:
+        * 
+    */
+  {
+    
+  }
+tablero:
+  ancho: 2
+  alto: 2
+  cabezal:
+    - 0
+    - 0
+  celdas:
+    0,0:
+      azul: 1
+      negro: 1
+      rojo: 1
+      verde: 1
+    1,0:
+      azul: 1
+      negro: 1
+      rojo: 1
+      verde: 1
+    0,1:
+      azul: 1
+      negro: 1
+      rojo: 1
+      verde: 1
+    1,1:
+      azul: 1
+      negro: 1
+      rojo: 1
+      verde: 1
+tests:
+  - nombre: El tablero de la figura
+    inicial:
+      ancho: 2
+      alto: 2
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        0,0:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+        1,0:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+        0,1:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+        1,1:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+    esperado:
+      celdas: {}
+      cabezal: ignorar
+  - nombre: En un tablero más grande
+    inicial:
+      ancho: 4
+      alto: 3
+      cabezal:
+        - 1
+        - 1
+      celdas:
+        1,1:
+          azul: 2
+          negro: 1
+          rojo: 1
+          verde: 1
+        2,1:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+        1,2:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+        2,2:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+        0,0:
+          rojo: 3
+    esperado:
+      celdas:
+        1,1:
+          azul: 1
+        0,0:
+          rojo: 3
+      cabezal: ignorar
+hints:
+  - "Primero el contrato: ¿qué hace? (propósito) y ¿cuándo funciona? (precondiciones)."
+  - "La precondición tiene que hablar del tablero inicial: ¿hay lugar al Norte y al Este? ¿hay bolitas para sacar en cada celda?"
+  - En cada celda del cuadrado hay que sacar una bolita de cada uno de los cuatro colores.

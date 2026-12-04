@@ -1,0 +1,49 @@
+slug: p3-y-6-verdes
+titulo: Y 6 Verdes
+seccion: Repetición simple básica
+fuente: Guía P3
+enunciado: Escribir un procedimiento Poner6DeColorVerde() que ponga 6 bolitas de color Verde  en la celda actual.
+contratos: completo
+ejecutar: Poner6DeColorVerde()
+estructura:
+  - define_procedimiento: Poner6DeColorVerde
+  - usa: repeticion
+tablero:
+  ancho: 3
+  alto: 3
+  cabezal:
+    - 1
+    - 1
+tests:
+  - nombre: Celda vacía
+    inicial:
+      ancho: 1
+      alto: 1
+    esperado:
+      celdas:
+        0,0:
+          verde: 6
+      cabezal:
+        - 0
+        - 0
+  - nombre: Celda con bolitas
+    inicial:
+      ancho: 2
+      alto: 1
+      cabezal:
+        - 1
+        - 0
+      celdas:
+        1,0:
+          verde: 4
+          azul: 1
+    esperado:
+      celdas:
+        1,0:
+          verde: 10
+          azul: 1
+      cabezal:
+        - 1
+        - 0
+hints:
+  - Igual que el anterior, otro color. ¿Notás el patrón? Lo vamos a generalizar con parámetros.

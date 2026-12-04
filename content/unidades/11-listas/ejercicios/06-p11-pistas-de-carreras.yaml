@@ -1,0 +1,21 @@
+slug: p11-pistas-de-carreras
+titulo: Pistas de carreras
+seccion: Introducción a listas
+fuente: Guía P11
+borrador: true
+enunciado: |-
+  Queremos modelar unas pistas de carreras de un juego, para lo cual vamos a utilizar una lista de direcciones. La pista podemos pensarla entonces como dividida en tramos, donde cada tramo va a es la conjunción de dos elementos de la lista. Por ejemplo, la pista [Norte, Norte, Este, Este] es una pista con tres tramos, el primero es una recta, Norte-Norte, el segundo es una curva a la derecha, Norte-Este, y el tercero otra recta al Este, Este-Este.
+
+  Vamos a decir que el “siguiente tramo”  es el primero de los tramos de una pista. Pedimos entonces que escriba las siguientes funciones:
+
+  a. sigueRectaEn_, que dada una pista que tiene un siguiente tramo, indique si el siguiente tramo es una recta.
+
+  b. sigueCurvaADerechaEn_, que dada una pista que tiene un siguiente tramo, indica si el siguiente tramo es una curva a la derecha.
+
+  c. sigueCurvaAIzquierdaEn_, que dada una pista que tiene un siguiente tramo, indica si el siguiente tramo es una curva a la izquierda.
+
+  d. hayUnSiguienteTramoEn_, que dada una pista indique si la misma tiene un siguiente tramo. La función debe ser total.
+
+  e. sigueUnaCurvaEn_, que dada una pista indique si el siguiente tramo es una curva. La función debe ser total.
+
+  f. siguienteTramoEn_EsVálido, que dada una pista que tiene un siguiente tramo, indique si el mismo es válido. Un tramo válido es una recta o una curva.

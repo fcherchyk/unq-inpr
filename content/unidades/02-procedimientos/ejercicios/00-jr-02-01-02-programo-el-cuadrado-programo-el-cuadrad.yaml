@@ -1,0 +1,93 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-2-1-2-programo-el-cuadrado-programo-el-cuadrado
+titulo: Programo el cuadrado, programo el cuadrado
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 2.1.2
+modo: bloques
+enunciado: |
+  A) Construí un programa para dibujar dos cuadrados de color rojo, cada uno de tres bolitas 
+     de lado, como muestra la figura. 
+     ¿Te acordás de las actividades _“Lugar para los corners”_ y _“Programo el cuadrado”_? 
+     Esta combina un poco de cada una. 
+
+  ![Tablero final a producir, con 2 cuadrados de 3 bolitas de lado](/media/jr/jr-2-1-2-programo-el-cuadrado-programo-el-cuadrado/imagen-1.png)
+
+  Prestá atención a la celda donde tiene que terminar el cabezal. 
+  Esto te puede ayudar porque los dos cuadrados se pueden dibujar con instrucciones muy parecidas, 
+  si los dos se empiezan a dibujar desde la misma esquina... 
+
+  > **El dato**
+  >
+  > Antes de dibujar el segundo cuadrado deberías usar un par de veces el comando primitivo `Mover(Oeste)`.
+
+  B) Luego de guardar el programa en tu computadora, tratá de hacer un cambio. 
+     ¿Cómo habría que modificar al programa para que dibuje los cuadrados un poco más grandes? 
+     El resultado tiene que ser como la siguiente imagen.
+
+  ![Tablero final a producir, con 2 cuadrados de 4 bolitas de lado](/media/jr/jr-2-1-2-programo-el-cuadrado-programo-el-cuadrado/imagen-2.png)
+
+  ¿Fue muy difícil hacer el cambio? 
+  ¿Te salió de una o tuviste que probar varias veces antes de conseguir que hiciera todo bien? 
+  ¿Cuántos comandos primitivos tuviste que agregar y en qué lugares? 
+  ¿Y si los cuadrados tuvieran que ocupar toda la altura del tablero, qué tan difícil sería hacer los cambios?
+  Acordate, al terminar, de volver a guardar tu solución con un nombre diferente al de antes.
+contratos: ninguno
+limite_pasos: 500000
+tablero: &a1
+  ancho: 9
+  alto: 9
+  cabezal:
+    - 0
+    - 0
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - EXPRESIONES
+    - Color
+    - Direccion
+  deshabilitados:
+    - Sacar
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><block type="Program" id="u9VPU5Qp1=F(t-?K/HN;" deletable="false" movable="false" editable="false" x="30" y="30"></block></xml>
+tests:
+  - nombre: Tablero del proyecto
+    inicial: *a1
+    esperado:
+      celdas:
+        0,0:
+          rojo: 1
+        1,0:
+          rojo: 1
+        2,0:
+          rojo: 1
+        6,0:
+          rojo: 1
+        7,0:
+          rojo: 1
+        8,0:
+          rojo: 1
+        0,1:
+          rojo: 1
+        2,1:
+          rojo: 1
+        6,1:
+          rojo: 1
+        8,1:
+          rojo: 1
+        0,2:
+          rojo: 1
+        1,2:
+          rojo: 1
+        2,2:
+          rojo: 1
+        6,2:
+          rojo: 1
+        7,2:
+          rojo: 1
+        8,2:
+          rojo: 1
+      cabezal: ignorar
+borrador: false

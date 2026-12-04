@@ -1,0 +1,1572 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-7-1-2-y-tambien
+titulo: Y también…
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 7.1.2
+modo: bloques
+enunciado: |
+  En este proyecto también se representan flores, pero con una diferencia interesante respecto del anterior: 
+  en lugar de representarse con dos bolitas rojas, en éste las flores se representan con dos rojas y una verde. 
+  Tu trabajo es completar las definiciones de `Plantar flor` y `hay flor` para tener en cuenta la nueva representación. 
+  La condición que tenés que definir para saber si hay una flor está compuesta por dos partes: preguntar si hay bolitas 
+  rojas _y también_ preguntar si hay una bolita verde. 
+  Como siempre, la caja de herramientas puede tener alguna nueva herramienta que te ayude con este problema. 
+
+  ![Fragmento de tablero inicial donde se ve la representación de una flor](/media/jr/jr-7-1-2-y-tambien/imagen-1.png)
+contratos: ninguno
+limite_pasos: 500000
+tablero: &a1
+  ancho: 10
+  alto: 1
+  cabezal:
+    - 0
+    - 0
+  celdas:
+    3,0:
+      rojo: 2
+      verde: 1
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - Procedimientos primitivos
+    - Mis procedimientos
+    - RepeticionSimple
+    - AlternativaCompleta
+    - AlternativaSimple
+    - EXPRESIONES
+    - Color
+    - Direccion
+    - Numero
+    - nroBolitas
+    - hayBolitas
+    - puedeMover
+    - FuncionesPrimitivas
+    - Mis funciones
+    - OperadorNumerico
+    - OperadorDeComparacion
+    - OperadorDeNegacion
+    - OperadorLogico
+    - siguiente
+    - previo
+    - opuesto
+    - DEFINICIONES
+    - procedures_defnoreturn
+    - DefinicionDeFuncionSimpleDeclarativa
+  deshabilitados:
+    - Sacar
+    - IrAlBorde
+    - puedeMover
+    - OperadorNumerico
+    - siguiente
+    - previo
+    - opuesto
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><variables></variables><block type="Program" id="9T?o+Yq^KXqI?LY)s*M:" deletable="false" movable="false" editable="false" x="30" y="30"><mutation timestamp="1647010790888"></mutation></block><block type="procedures_defnoreturnnoparams" id="5^}E7Ea5-QX+`]*;}#Kc" x="31" y="113"><field name="NAME">Mantener el cantero</field><statement name="STACK"><block type="RepeticionSimple" id="I=`O#gmNY4v=y5G!%ruj"><value name="count"><block type="math_number" id="H},!:ixG}wj;0]L~WFTu"><field name="NUM">9</field></block></value><statement name="block"><block type="procedures_callnoreturnnoparams" id="V2[GpH#%s.zd-bd]J5YU"><mutation name="Mantener sección del cantero"></mutation><next><block type="procedures_callnoreturnnoparams" id="9tH/zpPkzn]oSS;Xn6J7"><mutation name="Ir a la siguiente sección del cantero"></mutation></block></next></block></statement><next><block type="procedures_callnoreturnnoparams" id="=E]2JNJ6bfjzmA!%bV$5"><mutation name="Mantener sección del cantero"></mutation></block></next></block></statement></block><block type="procedures_defnoreturnnoparams" id="h8}+n,Wor?p3HPR^dkZD" x="335" y="106"><field name="NAME">Mantener sección del cantero</field><statement name="STACK"><block type="AlternativaSimple" id=")#nozyrv/_aMbb~k%$V%"><value name="condicion"><block type="not" id="$mjG:[Sq7pchL_BPtmi#"><value name="VALUE"><block type="procedures_callreturndeclarativesimple" id="e8P3Eiqul+Xg.3kBL(}{"><mutation name="hay flor"></mutation></block></value></block></value><statement name="block"><block type="procedures_callnoreturnnoparams" id="_j]|%jmi]e6PaSW9sU?."><mutation name="Plantar flor"></mutation></block></statement></block></statement></block><block type="procedures_defnoreturnnoparams" id="5p^M*Lm5[+:7z)zwdmjC" x="340" y="246"><field name="NAME">Ir a la siguiente sección del cantero</field><statement name="STACK"><block type="Mover" id="8BZ_ydixZdi35MS-1HwM"><value name="DIRECCION"><block type="DireccionSelector" id="wBnAtSafad]#|fPU0`N{"><field name="DireccionDropdown">Este</field></block></value></block></statement></block><block type="procedures_defnoreturnnoparams" id="BvLJx}B[.K]9rxDQ_O;1" x="34" y="380"><field name="NAME">Plantar flor</field><statement name="STACK"><shadow type="ComandoCompletar" id="00gTHpw]q.aaF*g+Fe,r"></shadow></statement></block><block type="DefinicionDeFuncionSimpleDeclarativa" id="L.v%{U!-*69GlmV1Dsg[" x="460" y="369"><mutation statements="false"></mutation><field name="NAME">hay flor</field><value name="RETURN"><shadow type="ExpresionCompletar" id="icy{8ZF]GRd6W^0dvm2l"></shadow></value></block></xml>
+tests:
+  - nombre: Tablero 1
+    inicial: *a1
+    esperado:
+      celdas:
+        0,0:
+          rojo: 2
+          verde: 1
+        1,0:
+          rojo: 2
+          verde: 1
+        2,0:
+          rojo: 2
+          verde: 1
+        3,0:
+          rojo: 2
+          verde: 1
+        4,0:
+          rojo: 2
+          verde: 1
+        5,0:
+          rojo: 2
+          verde: 1
+        6,0:
+          rojo: 2
+          verde: 1
+        7,0:
+          rojo: 2
+          verde: 1
+        8,0:
+          rojo: 2
+          verde: 1
+        9,0:
+          rojo: 2
+          verde: 1
+      cabezal: ignorar
+  - nombre: Tablero 2
+    inicial:
+      ancho: 10
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        5,0:
+          rojo: 2
+          verde: 1
+    esperado:
+      celdas:
+        0,0:
+          rojo: 2
+          verde: 1
+        1,0:
+          rojo: 2
+          verde: 1
+        2,0:
+          rojo: 2
+          verde: 1
+        3,0:
+          rojo: 2
+          verde: 1
+        4,0:
+          rojo: 2
+          verde: 1
+        5,0:
+          rojo: 2
+          verde: 1
+        6,0:
+          rojo: 2
+          verde: 1
+        7,0:
+          rojo: 2
+          verde: 1
+        8,0:
+          rojo: 2
+          verde: 1
+        9,0:
+          rojo: 2
+          verde: 1
+      cabezal: ignorar
+  - nombre: Tablero 3
+    inicial:
+      ancho: 10
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        7,0:
+          rojo: 2
+          verde: 1
+    esperado:
+      celdas:
+        0,0:
+          rojo: 2
+          verde: 1
+        1,0:
+          rojo: 2
+          verde: 1
+        2,0:
+          rojo: 2
+          verde: 1
+        3,0:
+          rojo: 2
+          verde: 1
+        4,0:
+          rojo: 2
+          verde: 1
+        5,0:
+          rojo: 2
+          verde: 1
+        6,0:
+          rojo: 2
+          verde: 1
+        7,0:
+          rojo: 2
+          verde: 1
+        8,0:
+          rojo: 2
+          verde: 1
+        9,0:
+          rojo: 2
+          verde: 1
+      cabezal: ignorar
+  - nombre: Tablero 4
+    inicial:
+      ancho: 10
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        9,0:
+          rojo: 2
+          verde: 1
+    esperado:
+      celdas:
+        0,0:
+          rojo: 2
+          verde: 1
+        1,0:
+          rojo: 2
+          verde: 1
+        2,0:
+          rojo: 2
+          verde: 1
+        3,0:
+          rojo: 2
+          verde: 1
+        4,0:
+          rojo: 2
+          verde: 1
+        5,0:
+          rojo: 2
+          verde: 1
+        6,0:
+          rojo: 2
+          verde: 1
+        7,0:
+          rojo: 2
+          verde: 1
+        8,0:
+          rojo: 2
+          verde: 1
+        9,0:
+          rojo: 2
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 5
+    inicial:
+      ancho: 10
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        4,0:
+          rojo: 2
+          verde: 1
+    esperado:
+      celdas:
+        0,0:
+          rojo: 2
+          verde: 1
+        1,0:
+          rojo: 2
+          verde: 1
+        2,0:
+          rojo: 2
+          verde: 1
+        3,0:
+          rojo: 2
+          verde: 1
+        4,0:
+          rojo: 2
+          verde: 1
+        5,0:
+          rojo: 2
+          verde: 1
+        6,0:
+          rojo: 2
+          verde: 1
+        7,0:
+          rojo: 2
+          verde: 1
+        8,0:
+          rojo: 2
+          verde: 1
+        9,0:
+          rojo: 2
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 6
+    inicial:
+      ancho: 10
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        2,0:
+          rojo: 2
+          verde: 1
+        3,0:
+          rojo: 2
+          verde: 1
+    esperado:
+      celdas:
+        0,0:
+          rojo: 2
+          verde: 1
+        1,0:
+          rojo: 2
+          verde: 1
+        2,0:
+          rojo: 2
+          verde: 1
+        3,0:
+          rojo: 2
+          verde: 1
+        4,0:
+          rojo: 2
+          verde: 1
+        5,0:
+          rojo: 2
+          verde: 1
+        6,0:
+          rojo: 2
+          verde: 1
+        7,0:
+          rojo: 2
+          verde: 1
+        8,0:
+          rojo: 2
+          verde: 1
+        9,0:
+          rojo: 2
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 7
+    inicial:
+      ancho: 10
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        2,0:
+          rojo: 2
+          verde: 1
+        4,0:
+          rojo: 2
+          verde: 1
+    esperado:
+      celdas:
+        0,0:
+          rojo: 2
+          verde: 1
+        1,0:
+          rojo: 2
+          verde: 1
+        2,0:
+          rojo: 2
+          verde: 1
+        3,0:
+          rojo: 2
+          verde: 1
+        4,0:
+          rojo: 2
+          verde: 1
+        5,0:
+          rojo: 2
+          verde: 1
+        6,0:
+          rojo: 2
+          verde: 1
+        7,0:
+          rojo: 2
+          verde: 1
+        8,0:
+          rojo: 2
+          verde: 1
+        9,0:
+          rojo: 2
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 8
+    inicial:
+      ancho: 10
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        2,0:
+          rojo: 2
+          verde: 1
+        6,0:
+          rojo: 2
+          verde: 1
+    esperado:
+      celdas:
+        0,0:
+          rojo: 2
+          verde: 1
+        1,0:
+          rojo: 2
+          verde: 1
+        2,0:
+          rojo: 2
+          verde: 1
+        3,0:
+          rojo: 2
+          verde: 1
+        4,0:
+          rojo: 2
+          verde: 1
+        5,0:
+          rojo: 2
+          verde: 1
+        6,0:
+          rojo: 2
+          verde: 1
+        7,0:
+          rojo: 2
+          verde: 1
+        8,0:
+          rojo: 2
+          verde: 1
+        9,0:
+          rojo: 2
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 9
+    inicial:
+      ancho: 10
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        2,0:
+          rojo: 2
+          verde: 1
+        9,0:
+          rojo: 2
+          verde: 1
+    esperado:
+      celdas:
+        0,0:
+          rojo: 2
+          verde: 1
+        1,0:
+          rojo: 2
+          verde: 1
+        2,0:
+          rojo: 2
+          verde: 1
+        3,0:
+          rojo: 2
+          verde: 1
+        4,0:
+          rojo: 2
+          verde: 1
+        5,0:
+          rojo: 2
+          verde: 1
+        6,0:
+          rojo: 2
+          verde: 1
+        7,0:
+          rojo: 2
+          verde: 1
+        8,0:
+          rojo: 2
+          verde: 1
+        9,0:
+          rojo: 2
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 10
+    inicial:
+      ancho: 10
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        2,0:
+          rojo: 2
+          verde: 1
+        4,0:
+          rojo: 2
+          verde: 1
+        7,0:
+          rojo: 2
+          verde: 1
+    esperado:
+      celdas:
+        0,0:
+          rojo: 2
+          verde: 1
+        1,0:
+          rojo: 2
+          verde: 1
+        2,0:
+          rojo: 2
+          verde: 1
+        3,0:
+          rojo: 2
+          verde: 1
+        4,0:
+          rojo: 2
+          verde: 1
+        5,0:
+          rojo: 2
+          verde: 1
+        6,0:
+          rojo: 2
+          verde: 1
+        7,0:
+          rojo: 2
+          verde: 1
+        8,0:
+          rojo: 2
+          verde: 1
+        9,0:
+          rojo: 2
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 11
+    inicial:
+      ancho: 10
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        2,0:
+          rojo: 2
+          verde: 1
+        5,0:
+          rojo: 2
+          verde: 1
+        8,0:
+          rojo: 2
+          verde: 1
+    esperado:
+      celdas:
+        0,0:
+          rojo: 2
+          verde: 1
+        1,0:
+          rojo: 2
+          verde: 1
+        2,0:
+          rojo: 2
+          verde: 1
+        3,0:
+          rojo: 2
+          verde: 1
+        4,0:
+          rojo: 2
+          verde: 1
+        5,0:
+          rojo: 2
+          verde: 1
+        6,0:
+          rojo: 2
+          verde: 1
+        7,0:
+          rojo: 2
+          verde: 1
+        8,0:
+          rojo: 2
+          verde: 1
+        9,0:
+          rojo: 2
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 12
+    inicial:
+      ancho: 10
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        5,0:
+          rojo: 2
+          verde: 1
+    esperado:
+      celdas:
+        0,0:
+          rojo: 2
+          verde: 1
+        1,0:
+          rojo: 2
+          verde: 1
+        2,0:
+          rojo: 2
+          verde: 1
+        3,0:
+          rojo: 2
+          verde: 1
+        4,0:
+          rojo: 2
+          verde: 1
+        5,0:
+          rojo: 2
+          verde: 1
+        6,0:
+          rojo: 2
+          verde: 1
+        7,0:
+          rojo: 2
+          verde: 1
+        8,0:
+          rojo: 2
+          verde: 1
+        9,0:
+          rojo: 2
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 13
+    inicial:
+      ancho: 10
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        4,0:
+          rojo: 2
+          verde: 1
+        6,0:
+          rojo: 2
+          verde: 1
+        7,0:
+          rojo: 2
+          verde: 1
+    esperado:
+      celdas:
+        0,0:
+          rojo: 2
+          verde: 1
+        1,0:
+          rojo: 2
+          verde: 1
+        2,0:
+          rojo: 2
+          verde: 1
+        3,0:
+          rojo: 2
+          verde: 1
+        4,0:
+          rojo: 2
+          verde: 1
+        5,0:
+          rojo: 2
+          verde: 1
+        6,0:
+          rojo: 2
+          verde: 1
+        7,0:
+          rojo: 2
+          verde: 1
+        8,0:
+          rojo: 2
+          verde: 1
+        9,0:
+          rojo: 2
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 14
+    inicial:
+      ancho: 10
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        5,0:
+          rojo: 2
+          verde: 1
+        7,0:
+          rojo: 2
+          verde: 1
+        8,0:
+          rojo: 2
+          verde: 1
+    esperado:
+      celdas:
+        0,0:
+          rojo: 2
+          verde: 1
+        1,0:
+          rojo: 2
+          verde: 1
+        2,0:
+          rojo: 2
+          verde: 1
+        3,0:
+          rojo: 2
+          verde: 1
+        4,0:
+          rojo: 2
+          verde: 1
+        5,0:
+          rojo: 2
+          verde: 1
+        6,0:
+          rojo: 2
+          verde: 1
+        7,0:
+          rojo: 2
+          verde: 1
+        8,0:
+          rojo: 2
+          verde: 1
+        9,0:
+          rojo: 2
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 15
+    inicial:
+      ancho: 10
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        0,0:
+          rojo: 2
+          verde: 1
+        3,0:
+          rojo: 2
+          verde: 1
+        4,0:
+          rojo: 2
+          verde: 1
+        7,0:
+          rojo: 2
+          verde: 1
+    esperado:
+      celdas:
+        0,0:
+          rojo: 2
+          verde: 1
+        1,0:
+          rojo: 2
+          verde: 1
+        2,0:
+          rojo: 2
+          verde: 1
+        3,0:
+          rojo: 2
+          verde: 1
+        4,0:
+          rojo: 2
+          verde: 1
+        5,0:
+          rojo: 2
+          verde: 1
+        6,0:
+          rojo: 2
+          verde: 1
+        7,0:
+          rojo: 2
+          verde: 1
+        8,0:
+          rojo: 2
+          verde: 1
+        9,0:
+          rojo: 2
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 16
+    inicial:
+      ancho: 10
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        0,0:
+          rojo: 2
+          verde: 1
+        4,0:
+          rojo: 2
+          verde: 1
+        6,0:
+          rojo: 2
+          verde: 1
+        7,0:
+          rojo: 2
+          verde: 1
+    esperado:
+      celdas:
+        0,0:
+          rojo: 2
+          verde: 1
+        1,0:
+          rojo: 2
+          verde: 1
+        2,0:
+          rojo: 2
+          verde: 1
+        3,0:
+          rojo: 2
+          verde: 1
+        4,0:
+          rojo: 2
+          verde: 1
+        5,0:
+          rojo: 2
+          verde: 1
+        6,0:
+          rojo: 2
+          verde: 1
+        7,0:
+          rojo: 2
+          verde: 1
+        8,0:
+          rojo: 2
+          verde: 1
+        9,0:
+          rojo: 2
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 17
+    inicial:
+      ancho: 10
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        1,0:
+          rojo: 2
+          verde: 1
+        5,0:
+          rojo: 2
+          verde: 1
+        7,0:
+          rojo: 2
+          verde: 1
+        9,0:
+          rojo: 2
+          verde: 1
+    esperado:
+      celdas:
+        0,0:
+          rojo: 2
+          verde: 1
+        1,0:
+          rojo: 2
+          verde: 1
+        2,0:
+          rojo: 2
+          verde: 1
+        3,0:
+          rojo: 2
+          verde: 1
+        4,0:
+          rojo: 2
+          verde: 1
+        5,0:
+          rojo: 2
+          verde: 1
+        6,0:
+          rojo: 2
+          verde: 1
+        7,0:
+          rojo: 2
+          verde: 1
+        8,0:
+          rojo: 2
+          verde: 1
+        9,0:
+          rojo: 2
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 18
+    inicial:
+      ancho: 10
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        0,0:
+          rojo: 2
+          verde: 1
+        1,0:
+          rojo: 2
+          verde: 1
+        4,0:
+          rojo: 2
+          verde: 1
+        7,0:
+          rojo: 2
+          verde: 1
+        8,0:
+          rojo: 2
+          verde: 1
+    esperado:
+      celdas:
+        0,0:
+          rojo: 2
+          verde: 1
+        1,0:
+          rojo: 2
+          verde: 1
+        2,0:
+          rojo: 2
+          verde: 1
+        3,0:
+          rojo: 2
+          verde: 1
+        4,0:
+          rojo: 2
+          verde: 1
+        5,0:
+          rojo: 2
+          verde: 1
+        6,0:
+          rojo: 2
+          verde: 1
+        7,0:
+          rojo: 2
+          verde: 1
+        8,0:
+          rojo: 2
+          verde: 1
+        9,0:
+          rojo: 2
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 19
+    inicial:
+      ancho: 10
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        1,0:
+          rojo: 2
+          verde: 1
+        3,0:
+          rojo: 2
+          verde: 1
+        4,0:
+          rojo: 2
+          verde: 1
+        7,0:
+          rojo: 2
+          verde: 1
+        9,0:
+          rojo: 2
+          verde: 1
+    esperado:
+      celdas:
+        0,0:
+          rojo: 2
+          verde: 1
+        1,0:
+          rojo: 2
+          verde: 1
+        2,0:
+          rojo: 2
+          verde: 1
+        3,0:
+          rojo: 2
+          verde: 1
+        4,0:
+          rojo: 2
+          verde: 1
+        5,0:
+          rojo: 2
+          verde: 1
+        6,0:
+          rojo: 2
+          verde: 1
+        7,0:
+          rojo: 2
+          verde: 1
+        8,0:
+          rojo: 2
+          verde: 1
+        9,0:
+          rojo: 2
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 20
+    inicial:
+      ancho: 10
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        0,0:
+          rojo: 2
+          verde: 1
+        2,0:
+          rojo: 2
+          verde: 1
+        3,0:
+          rojo: 2
+          verde: 1
+        6,0:
+          rojo: 2
+          verde: 1
+        7,0:
+          rojo: 2
+          verde: 1
+        8,0:
+          rojo: 2
+          verde: 1
+    esperado:
+      celdas:
+        0,0:
+          rojo: 2
+          verde: 1
+        1,0:
+          rojo: 2
+          verde: 1
+        2,0:
+          rojo: 2
+          verde: 1
+        3,0:
+          rojo: 2
+          verde: 1
+        4,0:
+          rojo: 2
+          verde: 1
+        5,0:
+          rojo: 2
+          verde: 1
+        6,0:
+          rojo: 2
+          verde: 1
+        7,0:
+          rojo: 2
+          verde: 1
+        8,0:
+          rojo: 2
+          verde: 1
+        9,0:
+          rojo: 2
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 21
+    inicial:
+      ancho: 10
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        1,0:
+          rojo: 2
+          verde: 1
+        2,0:
+          rojo: 2
+          verde: 1
+        5,0:
+          rojo: 2
+          verde: 1
+        6,0:
+          rojo: 2
+          verde: 1
+        7,0:
+          rojo: 2
+          verde: 1
+        9,0:
+          rojo: 2
+          verde: 1
+    esperado:
+      celdas:
+        0,0:
+          rojo: 2
+          verde: 1
+        1,0:
+          rojo: 2
+          verde: 1
+        2,0:
+          rojo: 2
+          verde: 1
+        3,0:
+          rojo: 2
+          verde: 1
+        4,0:
+          rojo: 2
+          verde: 1
+        5,0:
+          rojo: 2
+          verde: 1
+        6,0:
+          rojo: 2
+          verde: 1
+        7,0:
+          rojo: 2
+          verde: 1
+        8,0:
+          rojo: 2
+          verde: 1
+        9,0:
+          rojo: 2
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 22
+    inicial:
+      ancho: 10
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        0,0:
+          rojo: 2
+          verde: 1
+        1,0:
+          rojo: 2
+          verde: 1
+        4,0:
+          rojo: 2
+          verde: 1
+        5,0:
+          rojo: 2
+          verde: 1
+        7,0:
+          rojo: 2
+          verde: 1
+        8,0:
+          rojo: 2
+          verde: 1
+        9,0:
+          rojo: 2
+          verde: 1
+    esperado:
+      celdas:
+        0,0:
+          rojo: 2
+          verde: 1
+        1,0:
+          rojo: 2
+          verde: 1
+        2,0:
+          rojo: 2
+          verde: 1
+        3,0:
+          rojo: 2
+          verde: 1
+        4,0:
+          rojo: 2
+          verde: 1
+        5,0:
+          rojo: 2
+          verde: 1
+        6,0:
+          rojo: 2
+          verde: 1
+        7,0:
+          rojo: 2
+          verde: 1
+        8,0:
+          rojo: 2
+          verde: 1
+        9,0:
+          rojo: 2
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 23
+    inicial:
+      ancho: 10
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        7,0:
+          rojo: 2
+          verde: 1
+    esperado:
+      celdas:
+        0,0:
+          rojo: 2
+          verde: 1
+        1,0:
+          rojo: 2
+          verde: 1
+        2,0:
+          rojo: 2
+          verde: 1
+        3,0:
+          rojo: 2
+          verde: 1
+        4,0:
+          rojo: 2
+          verde: 1
+        5,0:
+          rojo: 2
+          verde: 1
+        6,0:
+          rojo: 2
+          verde: 1
+        7,0:
+          rojo: 2
+          verde: 1
+        8,0:
+          rojo: 2
+          verde: 1
+        9,0:
+          rojo: 2
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 24
+    inicial:
+      ancho: 10
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        9,0:
+          rojo: 2
+          verde: 1
+    esperado:
+      celdas:
+        0,0:
+          rojo: 2
+          verde: 1
+        1,0:
+          rojo: 2
+          verde: 1
+        2,0:
+          rojo: 2
+          verde: 1
+        3,0:
+          rojo: 2
+          verde: 1
+        4,0:
+          rojo: 2
+          verde: 1
+        5,0:
+          rojo: 2
+          verde: 1
+        6,0:
+          rojo: 2
+          verde: 1
+        7,0:
+          rojo: 2
+          verde: 1
+        8,0:
+          rojo: 2
+          verde: 1
+        9,0:
+          rojo: 2
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 25
+    inicial:
+      ancho: 10
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        4,0:
+          rojo: 2
+          verde: 1
+    esperado:
+      celdas:
+        0,0:
+          rojo: 2
+          verde: 1
+        1,0:
+          rojo: 2
+          verde: 1
+        2,0:
+          rojo: 2
+          verde: 1
+        3,0:
+          rojo: 2
+          verde: 1
+        4,0:
+          rojo: 2
+          verde: 1
+        5,0:
+          rojo: 2
+          verde: 1
+        6,0:
+          rojo: 2
+          verde: 1
+        7,0:
+          rojo: 2
+          verde: 1
+        8,0:
+          rojo: 2
+          verde: 1
+        9,0:
+          rojo: 2
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 26
+    inicial:
+      ancho: 10
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        2,0:
+          rojo: 2
+          verde: 1
+        3,0:
+          rojo: 2
+          verde: 1
+    esperado:
+      celdas:
+        0,0:
+          rojo: 2
+          verde: 1
+        1,0:
+          rojo: 2
+          verde: 1
+        2,0:
+          rojo: 2
+          verde: 1
+        3,0:
+          rojo: 2
+          verde: 1
+        4,0:
+          rojo: 2
+          verde: 1
+        5,0:
+          rojo: 2
+          verde: 1
+        6,0:
+          rojo: 2
+          verde: 1
+        7,0:
+          rojo: 2
+          verde: 1
+        8,0:
+          rojo: 2
+          verde: 1
+        9,0:
+          rojo: 2
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 27
+    inicial:
+      ancho: 10
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        2,0:
+          rojo: 2
+          verde: 1
+        4,0:
+          rojo: 2
+          verde: 1
+    esperado:
+      celdas:
+        0,0:
+          rojo: 2
+          verde: 1
+        1,0:
+          rojo: 2
+          verde: 1
+        2,0:
+          rojo: 2
+          verde: 1
+        3,0:
+          rojo: 2
+          verde: 1
+        4,0:
+          rojo: 2
+          verde: 1
+        5,0:
+          rojo: 2
+          verde: 1
+        6,0:
+          rojo: 2
+          verde: 1
+        7,0:
+          rojo: 2
+          verde: 1
+        8,0:
+          rojo: 2
+          verde: 1
+        9,0:
+          rojo: 2
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 28
+    inicial:
+      ancho: 10
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        2,0:
+          rojo: 2
+          verde: 1
+        6,0:
+          rojo: 2
+          verde: 1
+    esperado:
+      celdas:
+        0,0:
+          rojo: 2
+          verde: 1
+        1,0:
+          rojo: 2
+          verde: 1
+        2,0:
+          rojo: 2
+          verde: 1
+        3,0:
+          rojo: 2
+          verde: 1
+        4,0:
+          rojo: 2
+          verde: 1
+        5,0:
+          rojo: 2
+          verde: 1
+        6,0:
+          rojo: 2
+          verde: 1
+        7,0:
+          rojo: 2
+          verde: 1
+        8,0:
+          rojo: 2
+          verde: 1
+        9,0:
+          rojo: 2
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 29
+    inicial:
+      ancho: 10
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        2,0:
+          rojo: 2
+          verde: 1
+        9,0:
+          rojo: 2
+          verde: 1
+    esperado:
+      celdas:
+        0,0:
+          rojo: 2
+          verde: 1
+        1,0:
+          rojo: 2
+          verde: 1
+        2,0:
+          rojo: 2
+          verde: 1
+        3,0:
+          rojo: 2
+          verde: 1
+        4,0:
+          rojo: 2
+          verde: 1
+        5,0:
+          rojo: 2
+          verde: 1
+        6,0:
+          rojo: 2
+          verde: 1
+        7,0:
+          rojo: 2
+          verde: 1
+        8,0:
+          rojo: 2
+          verde: 1
+        9,0:
+          rojo: 2
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 30
+    inicial:
+      ancho: 10
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        0,0:
+          rojo: 2
+          verde: 1
+        1,0:
+          rojo: 2
+          verde: 1
+        4,0:
+          rojo: 2
+          verde: 1
+        5,0:
+          rojo: 2
+          verde: 1
+        7,0:
+          rojo: 2
+          verde: 1
+        8,0:
+          rojo: 2
+          verde: 1
+        9,0:
+          rojo: 2
+          verde: 1
+    esperado:
+      celdas:
+        0,0:
+          rojo: 2
+          verde: 1
+        1,0:
+          rojo: 2
+          verde: 1
+        2,0:
+          rojo: 2
+          verde: 1
+        3,0:
+          rojo: 2
+          verde: 1
+        4,0:
+          rojo: 2
+          verde: 1
+        5,0:
+          rojo: 2
+          verde: 1
+        6,0:
+          rojo: 2
+          verde: 1
+        7,0:
+          rojo: 2
+          verde: 1
+        8,0:
+          rojo: 2
+          verde: 1
+        9,0:
+          rojo: 2
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+borrador: false

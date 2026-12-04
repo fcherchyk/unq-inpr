@@ -1,0 +1,49 @@
+slug: p10-y-ahora-puedo-calcular-cosas-sobre-las-f
+titulo: Y ahora puedo calcular cosas sobre las fechas
+seccion: Registros
+fuente: Guía P10
+borrador: true
+enunciado: |-
+  Escribir las siguientes funciones sobre fechas:
+
+  a. es_DíaDeÑoquis, que indica si el día de la fecha dada es un 29.
+
+  b. es_DelPrimerSemestre, que indica si el día determinado por la fecha dada es uno del primer semestre (entre el 1ro de enero y el 30 de junio).AYUDA: Considere implementar una función auxiliar númeroDelMes_ que describa el número de un mes dado, y otra que le permita determinar si un mes es anterior a otro.
+
+  c. es_DeAñoBisiesto, que dada una fecha, indica si la misma cae dentro de un año bisiesto.AYUDA: Para saber si un año es bisiesto, hay que verificar que el año sea múltiplo de 4, pero no de 100 a menos que sea múltiplo de 400. Por ejemplo, 1796, 1896 y 1996 son bisiestos (son múltiplos de 4 y no de 100), pero 1800 y 1900 NO lo son (son múltiplos de 4 y de 100, pero no de 400); en cambio 2000 ES bisiesto (es múltiplo de 4, de 100 y de 400).
+
+  d. primerDíaDelInviernoDe_, que describa el primer día del invierno del año dado (en el hemisferio sur).
+
+  e. últimoDíaDelInviernoDe_, que describa el último día del invierno del año dado (en el hemisferio sur).
+
+  f. esMásAntigua_Que_, que dadas dos fechas indique si la primera es anterior a la segunda. AYUDA: Considere primero comparar por año, si no se pudiera determinar en base a este pues son iguales, considerar los meses, y si con los meses no se pudiera determinar, considerar el día.
+
+  g. esInviernoEl_, que dada una fecha indica si el día dado es uno del invierno.AYUDA: considerar utilizar las funciones de los 3 puntos anteriores.
+
+  h. Escriba también esVeranoEl_, esPrimaveraEl_ y esOtoñoEl_, siguiendo la misma estrategia que la utilizada para esInviernoEl_.
+
+  i. estaciónDe_, que dada una fecha retorna la estación del año en la que ocurre la fecha. Para ello, definir un tipo variante Estación que modela las estaciones del año.
+
+  j. añosTranscurridosEntre_Y_, que dadas dos fechas describa el número de años que hay entre las dos fechas (no tiene en cuenta períodos de menos de 1 año -- o sea, si la distancia es menor a 1 año, describe 0).
+
+  k. siguienteFecha_, que dada una fecha, devuelve la fecha del día siguiente.AYUDA: usar funciones auxiliares siguienteDíaParaDía_YMes_ y siguienteMesParaDía_YMes_.
+
+  l. previoFecha_, que dada una fecha, devuelve la fecha del día anterior.AYUDA: usar funciones auxiliares previoDíaParaDía_YMes_ y previoMesParaDía_YMes_.
+
+  m. EscribirCalendarioDeAño_ que escriba en el tablero en forma vertical todas las fechas del año dado, usando la representación del ejercicio anterior, con la primera más al Norte del tablero, y la última más al Sur. No se olvide sus precondiciones.
+
+  n. EN PAPEL Dada la siguiente función primitiva:
+
+  ```gobstones
+  function hayCumpleañosEn_(unaFecha) 
+  /*
+      PROPÓSITO: Indica si en la fecha dada hay un cumpleaños de alguno
+                 de los creadores de Gobstones
+      PARÁMETROS:
+          * unaFecha : Fecha - La fecha de la cual saber si hay un cumpleaños
+      TIPO: Booleano
+      PRECONDICIÓN: Ninguna
+  */
+  ```
+
+  Escriba las funciones primerCumpleañosDelAño_ y últimoCumpleañosDelAño_ que dado un año describen la fecha en la que se da el primero de los cumpleaños del año, y la última, respectivamente.

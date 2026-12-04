@@ -1,0 +1,72 @@
+slug: u4-poner-de-color
+titulo: Poner N de un color
+seccion: Parámetros
+enunciado: |-
+  En la unidad anterior escribimos `Poner6DeColorNegro()` y `Poner6DeColorVerde()`, que son casi iguales. Con parámetros podemos escribir un único procedimiento.
+
+  Escribir el procedimiento `Poner_DeColor_(cantidad, color)` que ponga `cantidad` bolitas de color `color` en la celda actual.
+
+  Recordá documentar los parámetros en el contrato:
+
+  ```gobstones
+  procedure Poner_DeColor_(cantidad, color)
+    /*
+      PROPÓSITO: ...
+      PRECONDICIONES: ...
+      PARÁMETROS:
+        * cantidad: Número - ...
+        * color: Color - ...
+    */
+  ```
+contratos: completo
+ejecutar: Poner_DeColor_(6, Negro)
+estructura:
+  - define_procedimiento: Poner_DeColor_
+  - usa: parametros
+tablero:
+  ancho: 3
+  alto: 3
+  cabezal:
+    - 1
+    - 1
+tests:
+  - nombre: Poner_DeColor_(6, Negro)
+    ejecutar: Poner_DeColor_(6, Negro)
+    inicial:
+      ancho: 1
+      alto: 1
+    esperado:
+      celdas:
+        0,0:
+          negro: 6
+      cabezal:
+        - 0
+        - 0
+  - nombre: Poner_DeColor_(3, Verde) con verdes previas
+    ejecutar: Poner_DeColor_(3, Verde)
+    inicial:
+      ancho: 2
+      alto: 1
+      cabezal:
+        - 1
+        - 0
+      celdas:
+        1,0:
+          verde: 2
+    esperado:
+      celdas:
+        1,0:
+          verde: 5
+      cabezal:
+        - 1
+        - 0
+  - nombre: Poner_DeColor_(0, Rojo) no pone nada
+    ejecutar: Poner_DeColor_(0, Rojo)
+    inicial:
+      ancho: 1
+      alto: 1
+    esperado:
+      celdas: {}
+hints:
+  - "El parámetro se usa como cualquier valor: repeat (cantidad) { ... }."
+  - "Adentro del repeat: Poner(color). Sin mayúscula: color es el parámetro, no un color fijo."

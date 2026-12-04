@@ -1,0 +1,116 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-2-2-2-armamos-el-alien-toca-boton
+titulo: Armamos 'El alien toca botón'
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 2.2.2
+modo: bloques
+enunciado: |
+  Esta actividad es muy parecida a la anterior, en cuanto a que hay un alien que tiene que tocar un botón.
+  Pero, a diferencia de la actividad anterior, ahora te toca a vos armar los procedimientos para mover al alien
+  y para tocar el botón. ¿Cómo? Pues, con bolitas.
+
+  Dado que el alien no existe previamente, tenemos que imaginarnos cómo es, y cómo decirle a Gobstones que queremos
+  un alien. Pero, como la base del lenguaje Gobstones son bolitas en el tablero, entonces, tenemos que usar bolitas 
+  para _"crear"_ un alien o cualquier otro elemento que querramos. 
+  A eso lo llamamos **representar** los elementos.
+
+  En este caso, la representación de los elementos te la damos ya definida, y vos tenés que completar los procedimientos
+  para que todo funcione. La representación es así:
+
+  | Elemento a representar     | Representación  | 
+  |:---------------------------|:----------------|
+  | El alien                   | 1 bolita verde  | 
+  | El botón sin tocar         | 2 bolitas rojas |
+  | El botón cuando fue tocado | 1 bolita roja   |
+
+  El tablero inicial de la actividad anterior, pero sin la vestimenta, es así:
+
+  ![Tablero inicial](/media/jr/jr-2-2-2-armamos-el-alien-toca-boton/imagen-1.png)
+
+  ¿Qué vas a ver cuando actives la vestimenta? Tratá de pensarlo antes de hacerlo, para ver si estás
+  entendiendo cómo es la representación.
+
+  Completá los procedimientos que están comenzandos para que el programa de esta actividad funcione igual que el 
+  de la actividad anterior. ¡No te olvides de activar la vestimenta!
+
+  > **Procedimientos y procedimientos**
+  >
+  > Fijate que en la actividad anterior los procedimientos eran _primitivos_ porque ya venían hechos
+  > con la actividad, pero ahora vos tenés que hacerlos, con los mismos nombres.
+  > La diferencia entre un procedimiento primitivo y uno que construís para resolver la actividad es
+  > solamente quién lo escribe.
+contratos: ninguno
+limite_pasos: 500000
+tablero: &a1
+  ancho: 4
+  alto: 1
+  cabezal:
+    - 0
+    - 0
+  celdas:
+    0,0:
+      verde: 1
+    3,0:
+      rojo: 2
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - Procedimientos primitivos
+    - Mis procedimientos
+    - EXPRESIONES
+    - Color
+    - Direccion
+    - DEFINICIONES
+    - procedures_defnoreturnnoparams
+  deshabilitados:
+    - IrAlBorde
+    - Procedimientos primitivos
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><variables></variables><block type="Program" id="0f(v#b{b691CVfHEA(fl" deletable="false" movable="false" editable="false" x="30" y="30"><mutation timestamp="1533758200267"></mutation><statement name="program"><block type="procedures_callnoreturnnoparams" id="OBtJ4+k!P7(I*iN9ctm~"><mutation name="Mover al Alien al Este"></mutation><next><block type="procedures_callnoreturnnoparams" id="T7:yR;OqfUa6d*7mH:?V"><mutation name="Mover al Alien al Este"></mutation><next><block type="procedures_callnoreturnnoparams" id="emX!N8h0Wpc#jxHtg5!)"><mutation name="Mover al Alien al Este"></mutation><next><block type="procedures_callnoreturnnoparams" id="w)mkWAwjer/,[=nT!~Sr"><mutation name="Tocar botón"></mutation></block></next></block></next></block></next></block></statement></block><block type="procedures_defnoreturnnoparams" id="f9z8[Y:=nXAqR.E/Erme" x="34" y="184"><field name="NAME">Mover al Alien al Este</field><statement name="STACK"><shadow type="ComandoCompletar" id="QctXgW?zfF`eYMDpm#+V"></shadow></statement></block><block type="procedures_defnoreturnnoparams" id="/c~ZNeP;bu+V}]IK6$Rv" x="335" y="181"><field name="NAME">Tocar botón</field><statement name="STACK"><shadow type="ComandoCompletar" id="[4A6ly_R7,cPwaAVjk6l"></shadow></statement></block></xml>
+vestimenta:
+  nombre: El alien toca botón
+  activa: true
+  reglas:
+    - imagen: jr/vestimentas/9059091855626c01.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/8eb834259a342cc8.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 1
+        rojo: 0
+    - imagen: jr/vestimentas/3d1e12fe83b9efad.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 2
+    - imagen: jr/vestimentas/dfd1fd045466ab2d.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 1
+        rojo: 2
+    - imagen: jr/vestimentas/2657493f9ebabb94.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 1
+        rojo: 1
+tests:
+  - nombre: Tablero del proyecto
+    inicial: *a1
+    esperado:
+      celdas:
+        3,0:
+          rojo: 1
+          verde: 1
+      cabezal: ignorar
+borrador: false

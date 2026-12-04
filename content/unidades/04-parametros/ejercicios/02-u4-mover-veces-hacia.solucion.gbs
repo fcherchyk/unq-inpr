@@ -1,0 +1,12 @@
+procedure Mover_VecesAl_(cantidad, dirección)
+  /*
+    PROPÓSITO: Mover el cabezal cantidad celdas hacia dirección.
+    PRECONDICIONES:
+      * Hay al menos cantidad celdas hacia dirección desde la celda actual.
+    PARÁMETROS:
+      * cantidad: Número - la cantidad de celdas a mover.
+      * dirección: Dirección - hacia dónde mover.
+  */
+{
+  repeat (cantidad) { Mover(dirección) }
+}

@@ -1,0 +1,9 @@
+slug: p11-todos-desde
+titulo: Todos desde
+seccion: Otros ejercicios complejos sobre listas
+fuente: Guía P11
+borrador: true
+enunciado: |-
+  BIBLIOTECA Escribir las funciones elementosEn_Desde_ y elementosEn_DespuésDe_, que dada una lista de elementos y un índice (posición de la lista), describe la lista de todos los elementos en la original desde dicho índice (incluyéndolo en la primera y sin incluirlo en la segunda).
+
+  Ejemplo: elementosEn_Desde_([5, 4, 2, 3, 7, 8, 9], 4) describe la lista [3, 7, 8, 9], es decir, todos los elementos desde la posición 4. elementosEn_DespuésDe_([5, 4, 2, 3, 7, 8, 9], 4) describe la lista [7, 8, 9], es decir, todos los elementos que están después de la posición 4.

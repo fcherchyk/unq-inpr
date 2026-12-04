@@ -1,0 +1,137 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-2-3-1-preparar-el-futbol-de-robots
+titulo: Preparar el fútbol de robots
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 2.3.1
+modo: bloques
+enunciado: |
+  En esta actividad vas a completar un programa para que el robot Beto juegue al fútbol, 
+  llevando una pelota hacia el arco y haciendo un gol. 
+  Pero en lugar de darte al Beto, la pelota y el arco ya hechos, vamos a pedirte que los 
+  representes con bolitas, justo como en la actividad anterior.
+  La representación se hace como indica la siguiente tabla:
+
+  | Elemento a representar | Representación | 
+  |:-----------------------|:---------------|
+  | El robot Beto          | 1 bolita azul  | 
+  | La pelota              | 1 bolita negra |
+  | El arco                | 1 bolita roja  |
+
+  El tablero inicial es el siguiente:
+
+  ![Tablero inicial sin vestimenta](/media/jr/jr-2-3-1-preparar-el-futbol-de-robots/imagen-1.png)
+
+  ¡Pero no se ve un robot o una pelota, sino bolitas! 
+  Para eso podés usar las vestimentas: cliqueá en el ojo…
+  ¡Ahora sí tenemos al robot Beto, una pelota y un arco! 
+
+  Para poder hacer el programa vamos a precisar algunos procedimientos que, en lugar de hablar de 
+  poner y sacar bolitas, hablen de poner, sacar y mover al Beto y a la pelota, y de mover la pierna del robot. 
+  Es como en la actividad _“Armamos 'El alien toca botón'”_, pero con un poco más de complejidad.
+  Vamos por partes:
+  * en esta actividad el Beto se mueve de a un lugar hacia el Este, para lo cual hay que sacar las bolitas de 
+    una celda y ponerlas en otra;
+  * la pelota se mueve de a dos celdas por vez que es pateada, también hacia el Este, pero, para patear la 
+    pelota, el Beto debe llegar a ella y mover el pie;
+  * para mover el pie, se pone y se saca una bolita azul sobre el robot; es decir, dos bolitas azules 
+    representan al Beto con el pie preparado para patear.
+
+  Tu tarea es completar el programa que permita que el Beto patee la pelota hasta meter el gol. 
+  Para eso tenés que terminar de definir los procedimientos que te damos, y utilizarlos para que el 
+  programa cumpla su cometido.
+
+  > **El dato**
+  >
+  > Al activar la vestimenta cambia el aspecto del tablero y se ve como si las celdas fueran otra cosa…
+  > ¿Te acordás de la actividad de los caramelos y los tomates? 
+  > En algunas actividades vos podés elegir activar o desactivar la vestimenta. Y cuando hagas tus propios
+  > programas, vas a poder elegir vos la vestimenta que quieras.
+
+  > La solución del curso no corre sobre sus tableros; queda para revisión docente.
+contratos: ninguno
+limite_pasos: 500000
+tablero:
+  ancho: 9
+  alto: 3
+  cabezal:
+    - 0
+    - 1
+  celdas:
+    0,1:
+      azul: 1
+    2,1:
+      negro: 1
+    8,1:
+      rojo: 1
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - Procedimientos primitivos
+    - Mis procedimientos
+    - EXPRESIONES
+    - Color
+    - Direccion
+    - DEFINICIONES
+    - procedures_defnoreturnnoparams
+  deshabilitados:
+    - IrAlBorde
+    - Procedimientos primitivos
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><variables></variables><block type="Program" id="A;gr*R)7yNE.:J=TbtqP" deletable="false" movable="false" editable="false" x="30" y="30"><mutation timestamp="1646327167923"></mutation><statement name="program"><shadow type="ComandoCompletar" id="Rp5XcyiohFfT+PyIeD#m"></shadow></statement></block><block type="procedures_defnoreturnnoparams" id="#q+}y?NVP}7a7-z6^_us" x="420" y="25"><field name="NAME">Meter el gol</field><statement name="STACK"><block type="procedures_callnoreturnnoparams" id="r_HI]xt^1x2fBhYSbrWE"><mutation name="Avanzar y patear"></mutation><next><block type="procedures_callnoreturnnoparams" id="hxja])J~cLDI(hcbcT^e"><mutation name="Avanzar y patear"></mutation><next><block type="procedures_callnoreturnnoparams" id="J7{y}-JH^|8wps%ha7sv"><mutation name="Avanzar y patear"></mutation></block></next></block></next></block></statement></block><block type="procedures_defnoreturnnoparams" id="]kF{9s9xF0yV/)7xwRn2" x="675" y="23"><field name="NAME">Mover el pie del Beto</field><statement name="STACK"><block type="Poner" id="#ye$d5r9uJa2WT^|,uS)"><value name="COLOR"><block type="ColorSelector" id="F6wuH2jG20++6%_r=3PJ"><field name="ColorDropdown">Azul</field></block></value><next><block type="Sacar" id="EaJfzQov[{gxLG];y7kx"><value name="COLOR"><block type="ColorSelector" id="?R6gT_!oMiaxqI]D0W!e"><field name="ColorDropdown">Azul</field></block></value></block></next></block></statement></block><block type="procedures_defnoreturnnoparams" id="iXS}HEQfF:m*ni[$kSN1" x="30" y="124"><field name="NAME">Avanzar y patear</field><statement name="STACK"><shadow type="ComandoCompletar" id="g[tc|9*MD{4/krQJ-Eco"></shadow></statement></block><block type="procedures_defnoreturnnoparams" id="K/;ZD[Yg^}?l.Vd1juQa" x="421" y="153"><field name="NAME">Patear la pelota</field><statement name="STACK"><block type="procedures_callnoreturnnoparams" id=".-1[BQ[yaX|bIZ},T4in"><mutation name="Mover el pie del Beto"></mutation><next><block type="procedures_callnoreturnnoparams" id="7m?^lCIj6=C0k=jSzABZ"><mutation name="Sacar la pelota"></mutation><next><block type="Mover" id=")JPUk:$ci~M/4!44JaY)"><value name="DIRECCION"><block type="DireccionSelector" id="nDrdo=}4)e-a3CM3|C~Z"><field name="DireccionDropdown">Este</field></block></value><next><block type="procedures_callnoreturnnoparams" id="v.)3H?BiYPQO7q|2lpJC"><mutation name="Poner la pelota"></mutation><next><block type="procedures_callnoreturnnoparams" id="FX;jGG~e8xs5#TRoeYAr"><mutation name="Sacar la pelota"></mutation><next><block type="Mover" id="z`hO]efMCBlK?FgqNtfe"><value name="DIRECCION"><block type="DireccionSelector" id="3aPqC%le{4)J~HQj|TaD"><field name="DireccionDropdown">Este</field></block></value><next><block type="procedures_callnoreturnnoparams" id="|w0^|g|64(_RXXLNg/Iw"><mutation name="Poner la pelota"></mutation><next><block type="Mover" id="7?e[$SUmK-]iGyW:U1|Z"><value name="DIRECCION"><block type="DireccionSelector" id="Xx)Xa`bQAVDuDXby4(wg"><field name="DireccionDropdown">Oeste</field></block></value><next><block type="Mover" id="0-aOm2D#$R{+ml%jB6?c"><value name="DIRECCION"><block type="DireccionSelector" id="7ma1bC1GCr|HKjma_NL3"><field name="DireccionDropdown">Oeste</field></block></value></block></next></block></next></block></next></block></next></block></next></block></next></block></next></block></next></block></statement></block><block type="procedures_defnoreturnnoparams" id="MrzC:RF$.vM/I^isUKk(" x="674" y="152"><field name="NAME">Poner la pelota</field><statement name="STACK"><block type="Poner" id="1j(sT8G2aDg{+TKmD;pp"><value name="COLOR"><block type="ColorSelector" id="[nJRp*`HReAjXT,.NRm("><field name="ColorDropdown">Negro</field></block></value></block></statement></block><block type="procedures_defnoreturnnoparams" id="7a!2/8PL;L[8:hB0rs1%" x="30" y="208"><field name="NAME">Mover al Beto al Este</field><statement name="STACK"><shadow type="ComandoCompletar" id="b`c6p~sa,W(KUQdc`UOR"></shadow></statement></block><block type="procedures_defnoreturnnoparams" id="SdKGM]`*dmE-H+p/LMkD" x="675" y="249"><field name="NAME">Sacar al Beto</field><statement name="STACK"><block type="Sacar" id=",0Vhsp~PD2n#GqqM_^ma"><value name="COLOR"><block type="ColorSelector" id="J*i;gM_!bl9,ZXn]y;.t"><field name="ColorDropdown">Azul</field></block></value></block></statement></block><block type="procedures_defnoreturnnoparams" id="UCYeu9=tD,k5b0SJaXqV" x="29" y="292"><field name="NAME">Poner al Beto</field><statement name="STACK"><shadow type="ComandoCompletar" id="y{LXS1y}0.xF}I$Ix)2O"></shadow></statement></block><block type="procedures_defnoreturnnoparams" id="].-mXT39)C1k[Afn;OMh" x="29" y="375"><field name="NAME">Sacar la pelota</field><statement name="STACK"><shadow type="ComandoCompletar" id="m5Y~zgEtsVdO.hL/=iJX"></shadow></statement></block></xml>
+vestimenta:
+  nombre: Fútbol de robots
+  activa: true
+  reglas:
+    - imagen: jr/vestimentas/b1bcc10bd0da4feb.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/77d0e8070ee6eb50.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/d68ab44b3ec0e8ac.png
+      cuando:
+        negro: 0
+        azul: 2
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/a96e336e19692d1c.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/223989677e81cf89.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 1
+    - imagen: jr/vestimentas/d265c13a05fcd3ec.png
+      cuando:
+        negro: 1
+        azul: 1
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/7b07dbdef22a659c.png
+      cuando:
+        negro: 1
+        azul: 2
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/53a8eae2b0a3bc24.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 0
+        rojo: 1
+tests: []
+borrador: true

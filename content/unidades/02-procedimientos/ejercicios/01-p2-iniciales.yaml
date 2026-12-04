@@ -1,0 +1,44 @@
+slug: p2-iniciales
+titulo: Iniciales
+seccion: Procedimientos y estrategia de solución
+fuente: Guía P2
+enunciado: |-
+  Escribir un programa que ponga sus iniciales en el tablero usando bolitas color Verde para los nombres y color Rojo para el apellido, dejando el cabezal en la celda inicial. Para escribir sus iniciales, se debe definir cómo se verán las letras en el tablero.
+
+  Reflexionamos: ¿Cuál es el propósito y las precondiciones del programa? ¿Cómo lo puede ayudar la definición de procedimientos? ¿Qué características tienen que tener los procedimientos para favorecer su adecuada combinación? ¿Cuál es el propósito y las precondiciones de los procedimientos realizados?
+contratos: completo
+estructura:
+  - usa: procedimientos
+tablero:
+  ancho: 12
+  alto: 6
+  cabezal:
+    - 0
+    - 0
+tests:
+  - nombre: Termina en la celda inicial (tablero 12x6)
+    inicial:
+      ancho: 12
+      alto: 6
+      cabezal:
+        - 0
+        - 0
+    esperado:
+      cabezal:
+        - 0
+        - 0
+  - nombre: Termina en la celda inicial (tablero 15x8)
+    inicial:
+      ancho: 15
+      alto: 8
+      cabezal:
+        - 1
+        - 1
+    esperado:
+      cabezal:
+        - 1
+        - 1
+hints:
+  - "Este ejercicio tiene una parte libre: los tests solo verifican que el programa no falle y que el cabezal vuelva. El dibujo lo revisa un docente: pedí revisión al terminar."
+  - Definí un procedimiento por letra, por ejemplo DibujarLetraFVerde(), con su contrato.
+  - Para que las letras se puedan combinar, conviene que todas empiecen y terminen en el mismo lugar relativo (por ejemplo, la esquina inferior izquierda de la letra).

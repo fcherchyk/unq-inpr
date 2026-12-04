@@ -1,0 +1,24 @@
+procedure PonerGuardaEnL()
+  /*
+    PROPÓSITO: Poner una guarda en L de azulejos, 3 hacia el Este y 3 hacia el Norte desde la celda actual, dejando el cabezal en la celda inicial.
+    PRECONDICIONES:
+      * Hay al menos 2 celdas al Este y 2 al Norte de la celda actual.
+  */
+{
+  PonerAzulejo() Mover(Este) PonerAzulejo() Mover(Este) PonerAzulejo()
+  Mover(Oeste) Mover(Oeste)
+  Mover(Norte) PonerAzulejo() Mover(Norte) PonerAzulejo()
+  Mover(Sur) Mover(Sur)
+}
+
+procedure PonerAzulejo()
+  /*
+    PROPÓSITO: Poner un azulejo (1 verde, 5 negras y 9 rojas) en la celda actual.
+    PRECONDICIONES: Ninguna.
+  */
+{
+  Poner(Verde)
+  Poner(Negro) Poner(Negro) Poner(Negro) Poner(Negro) Poner(Negro)
+  Poner(Rojo) Poner(Rojo) Poner(Rojo) Poner(Rojo) Poner(Rojo)
+  Poner(Rojo) Poner(Rojo) Poner(Rojo) Poner(Rojo)
+}

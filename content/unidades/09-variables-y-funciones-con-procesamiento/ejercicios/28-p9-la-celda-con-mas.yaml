@@ -1,0 +1,6 @@
+slug: p9-la-celda-con-mas
+titulo: La celda con más
+seccion: Recorridos de mínimo / máximo
+fuente: Guía P9
+borrador: true
+enunciado: Escribir las funciones coordenadaXConMásBolitas y coordenadaYConMásBolitas que describen las coordenadas X e Y de aquella celda que tiene más bolitas (en total) que el resto. Se garantiza por precondición que hay alguna celda que tiene más bolitas que el resto.

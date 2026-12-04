@@ -1,0 +1,6 @@
+slug: p8-buscando-la-celda-vacia
+titulo: Buscando la celda vacía
+seccion: Recorridos por celdas del tablero
+fuente: Guía P8
+borrador: true
+enunciado: Escribir un procedimiento IrALaSiguienteVacíaHacia_(dirección) que posiciona el cabezal en la próxima celda vacía en la fila o columna, desde la celda en donde se encuentra el cabezal (sin incluirla) hacia el borde en la dirección dada, dejando el cabezal en el borde en caso de no haber ninguna celda vacía en dicha dirección.

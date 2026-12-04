@@ -1,0 +1,297 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-2-5-2-lucho-enciende-las-luces-extendido
+titulo: Lucho enciende las luces, extendido
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 2.5.2
+modo: bloques
+enunciado: |
+  El programa a realizar es similar al de la actividad anterior: debe instruir a Lucho para que encienda 
+  todas las luces que aparecen en el escenario, que están siempre en el mismo lugar. 
+  Pero ahora el escenario inicial es diferente:
+
+  ![El escenario inicial](/media/jr/jr-2-5-2-lucho-enciende-las-luces-extendido/imagen-1.png)
+
+  En la actividad anterior pensaste algunas estrategias de solución, y construiste algunos procedimientos para 
+  expresar las subtareas involucradas. 
+  Fijate si podés reutilizar alguno de estos procedimientos para construir el programa de esta actividad, generalizando 
+  las estrategias anteriores para este nuevo escenario.
+
+  > **Reutilizar procedimientos es importante**
+  >
+  > Cuando escribís un procedimiento para solucionar una subtarea podés volver a utilizarlo en cualquier otro problema 
+  > que tenga la misma subtarea. 
+  > Solo tenés que copiar el código del proyecto anterior y utilizarlo en este: no hace falta que lo vuelvas a pensar.
+
+  https://raw.githubusercontent.com/gobstones/curso-InPr-UNQ/master/Proyectos/2.Procedimientos/5.2.Lucho%20enciende%20las%20luces%2C%20extendido/assets/resources/description.pdf "Enunciado de 'Lucho enciende las luces, extendido' en PDF"
+
+  > La solución del curso no corre sobre sus tableros; queda para revisión docente.
+contratos: ninguno
+limite_pasos: 500000
+api: |-
+  /*----------------------------------------------------------------------------------------*/
+  /*---------------- INTERFAZ --------------------------------------------------------------*/
+  /*----------------------------------------------------------------------------------------*/
+  /*@ATTRIBUTE@block_name@Encender luz@*/
+  procedure EncenderLuz() { AuxEncenderLuz() }
+
+  /*@ATTRIBUTE@block_name@Mover a Lucho al _@*/
+  procedure MoverALuchoAl_(dir) { AuxMoverALuchoAl(dir) }
+
+  /*----------------------------------------------------------------------------------------*/
+  /*---------------- OPERACIONES AUXILIARES ------------------------------------------------*/
+  /*----------------------------------------------------------------------------------------*/
+  procedure AuxEncenderLuz() { 
+    AuxVerificarPresenciaDeLucho()
+    if (nroBolitas(Azul) == 1)      { Poner(Azul) } 
+     elseif (nroBolitas(Azul) == 2) { BOOM("La luz ya está encendida") }
+     else                           { BOOM("No hay luz en esta celda") }
+  }
+
+  procedure AuxMoverALuchoAl(dir) { 
+     AuxVerificarPresenciaDeLucho()
+     AuxVerificarLímitesDelTableroAl(dir)
+     Sacar(Negro) Mover(dir) Poner(Negro) 
+  }
+
+  procedure AuxVerificarPresenciaDeLucho() {
+     if (not hayBolitas(Negro)) { BOOM("No está Lucho en este lugar") }
+  }
+
+  procedure AuxVerificarLímitesDelTableroAl(dir) {
+     if (not puedeMover(dir)) { BOOM("No está permitido moverse fuera del escenario") }
+  }
+tablero:
+  ancho: 19
+  alto: 5
+  cabezal:
+    - 0
+    - 0
+  celdas:
+    0,0:
+      negro: 1
+    0,1:
+      azul: 1
+    3,1:
+      azul: 1
+    6,1:
+      azul: 1
+    9,1:
+      azul: 1
+    12,1:
+      azul: 1
+    15,1:
+      azul: 1
+    1,2:
+      azul: 1
+    4,2:
+      azul: 1
+    7,2:
+      azul: 1
+    10,2:
+      azul: 1
+    13,2:
+      azul: 1
+    16,2:
+      azul: 1
+    2,3:
+      azul: 1
+    5,3:
+      azul: 1
+    8,3:
+      azul: 1
+    11,3:
+      azul: 1
+    14,3:
+      azul: 1
+    17,3:
+      azul: 1
+    3,4:
+      azul: 1
+    6,4:
+      azul: 1
+    9,4:
+      azul: 1
+    12,4:
+      azul: 1
+    15,4:
+      azul: 1
+    18,4:
+      azul: 1
+tableros:
+  - ancho: 22
+    alto: 5
+    cabezal:
+      - 0
+      - 0
+    celdas:
+      0,0:
+        negro: 1
+      0,1:
+        azul: 1
+      3,1:
+        azul: 1
+      6,1:
+        azul: 1
+      9,1:
+        azul: 1
+      12,1:
+        azul: 1
+      15,1:
+        azul: 1
+      18,1:
+        azul: 1
+      1,2:
+        azul: 1
+      4,2:
+        azul: 1
+      7,2:
+        azul: 1
+      10,2:
+        azul: 1
+      13,2:
+        azul: 1
+      16,2:
+        azul: 1
+      19,2:
+        azul: 1
+      2,3:
+        azul: 1
+      5,3:
+        azul: 1
+      8,3:
+        azul: 1
+      11,3:
+        azul: 1
+      14,3:
+        azul: 1
+      17,3:
+        azul: 1
+      20,3:
+        azul: 1
+      3,4:
+        azul: 1
+      6,4:
+        azul: 1
+      9,4:
+        azul: 1
+      12,4:
+        azul: 1
+      15,4:
+        azul: 1
+      18,4:
+        azul: 1
+      21,4:
+        azul: 1
+  - ancho: 16
+    alto: 5
+    cabezal:
+      - 0
+      - 0
+    celdas:
+      0,0:
+        negro: 1
+      0,1:
+        azul: 1
+      3,1:
+        azul: 1
+      6,1:
+        azul: 1
+      9,1:
+        azul: 1
+      12,1:
+        azul: 1
+      1,2:
+        azul: 1
+      4,2:
+        azul: 1
+      7,2:
+        azul: 1
+      10,2:
+        azul: 1
+      13,2:
+        azul: 1
+      2,3:
+        azul: 1
+      5,3:
+        azul: 1
+      8,3:
+        azul: 1
+      11,3:
+        azul: 1
+      14,3:
+        azul: 1
+      3,4:
+        azul: 1
+      6,4:
+        azul: 1
+      9,4:
+        azul: 1
+      12,4:
+        azul: 1
+      15,4:
+        azul: 1
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - Procedimientos primitivos
+    - Mis procedimientos
+    - RepeticionSimple
+    - EXPRESIONES
+    - Color
+    - Direccion
+    - Numero
+    - DEFINICIONES
+    - procedures_defnoreturnnoparams
+  deshabilitados:
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - Color
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><variables></variables><block type="Program" id="kf!F$o(k*Bs*L~|Bx/W5" deletable="false" x="30" y="30"><mutation timestamp="1531517666619"></mutation></block></xml>
+vestimenta:
+  nombre: Lucho enciende las luces
+  activa: true
+  reglas:
+    - imagen: jr/vestimentas/4de10cbb9356ecd0.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/4cda332febbda2b1.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/a70c5131a97335de.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/86f4b1a25fad7b7b.png
+      cuando:
+        negro: 0
+        azul: 2
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/88462279b8463e48.png
+      cuando:
+        negro: 1
+        azul: 1
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/57409abe340e0913.png
+      cuando:
+        negro: 1
+        azul: 2
+        verde: 0
+        rojo: 0
+tests: []
+borrador: true

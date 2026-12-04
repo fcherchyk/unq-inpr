@@ -1,0 +1,6 @@
+slug: p9-mirando-en-la-fila-o-columna
+titulo: Mirando en la fila o columna
+seccion: Funciones con procesamiento
+fuente: Guía P9
+borrador: true
+enunciado: Escribir la función hayBolitas_Hacia_ que indica si en alguna de las celdas hacia la dirección dada (sin incluir la celda actual) hay bolitas del color dado.

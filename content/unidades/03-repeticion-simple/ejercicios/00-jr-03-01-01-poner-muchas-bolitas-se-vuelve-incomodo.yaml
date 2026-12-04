@@ -1,0 +1,66 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-3-1-1-poner-muchas-bolitas-se-vuelve-incomodo
+titulo: Poner muchas bolitas se vuelve incómodo
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 3.1.1
+modo: bloques
+enunciado: |
+  La idea de esta actividad es poner muchas bolitas. 
+  Al principio vas a ver que, según cuántas bolitas haya que poner, eso puede ser incómodo. 
+  Por eso, es necesario que busquemos herramientas nuevas para que sea más fácil. 
+  Seguí las tareas propuestas. 
+  1. Escribir en una hoja de papel los procedimientos `Poner5Rojas`, `Poner10Rojas` y `Poner16Rojas` 
+     que pongan 5, 10 y 16 bolitas rojas respectivamente, siempre en la celda actual. 
+     Para hacerlos, se puede utilizar el comando primitivo `Poner` (y también los procedimientos que definís…)
+  2. Luego de tener los procedimientos escritos, pasá en la computadora los procedimientos que pensaste antes 
+     para poner 5, 10 y 16 bolitas, y también escribí procedimientos para poner 13, 28, 35 y 118 bolitas rojas 
+     respectivamente. 
+     ¡Recordá probar los procedimientos, utilizándolos para poner bolitas en celdas diferentes! 
+     El tablero final debería quedarte así:
+
+  ![Tablero final](/media/jr/jr-3-1-1-poner-muchas-bolitas-se-vuelve-incomodo/imagen-1.png)
+contratos: ninguno
+limite_pasos: 500000
+tablero: &a1
+  ancho: 8
+  alto: 2
+  cabezal:
+    - 0
+    - 0
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - Procedimientos primitivos
+    - Mis procedimientos
+    - EXPRESIONES
+    - Color
+    - Direccion
+    - DEFINICIONES
+    - procedures_defnoreturnnoparams
+    - procedures_defnoreturn
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><block type="Program" id=";Yvhom5=NX1+e1+X!.Xz" deletable="false" movable="false" editable="false" x="30" y="30"></block></xml>
+tests:
+  - nombre: Tablero del proyecto
+    inicial: *a1
+    esperado:
+      celdas:
+        0,0:
+          rojo: 5
+        1,0:
+          rojo: 10
+        2,0:
+          rojo: 13
+        3,0:
+          rojo: 16
+        4,0:
+          rojo: 28
+        5,0:
+          rojo: 35
+        6,0:
+          rojo: 118
+      cabezal: ignorar
+borrador: false

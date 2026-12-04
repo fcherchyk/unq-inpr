@@ -1,0 +1,19 @@
+slug: p8-vaciando-una-fila
+titulo: Vaciando una fila
+seccion: Recorridos por celdas de la fila o columna
+fuente: Guía P8
+borrador: true
+enunciado: |-
+  Considerar el procedimiento SacarTodasLasDeColor_DeFila(color), que debe quitar todas las bolitas del color dado por el parámetro color de cada una de las celdas de la fila actual. El cabezal puede empezar en cualquier celda de la fila, y también puede terminar en cualquier celda de la fila (ya sea celda inicial o cualquier otra).
+
+  a. Definir el procedimiento, como siempre, comenzando por establecer el contrato, y luego recién el código.
+
+  b. ¿La solución dada funciona si el cabezal se encuentra en medio de una fila? Si no es así, corregir el programa para que funcione en este caso también.
+
+  c. Al recorrer la fila, ¿en qué dirección se movió el cabezal? ¿Podría haberse movido en la dirección opuesta?
+
+  d. A partir de la respuesta anterior, ¿de cuántas formas posibles se puede realizar el recorrido de una fila?
+
+  e. Volver a definir el procedimiento con direcciones distintas.
+
+  f. ¿Y si tuviéramos que vaciar la columna en lugar de la fila? ¿Qué cambia entre las distintas formas de moverse?

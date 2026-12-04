@@ -1,0 +1,6 @@
+slug: p9-hacia-donde-hay-bolitas
+titulo: Hacia dónde hay bolitas
+seccion: Recorridos sobre enumerativos
+fuente: Guía P9
+borrador: true
+enunciado: Escribir la función direcciónHaciaLaCualHayBolitasDe_ que dado un color describe la dirección hacia la cual hay bolitas de dicho color, bajo la suposición de que existe una celda vecina con bolitas de dicho color en alguna de las dirección, y es única (no hay más de una vecina con bolitas de ese color).

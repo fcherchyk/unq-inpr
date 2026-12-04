@@ -1,0 +1,6 @@
+slug: p11-vacia-o-con-cosas
+titulo: Vacía o con cosas
+seccion: Construyendo listas
+fuente: Guía P11
+borrador: true
+enunciado: BIBLIOTECA Escribir la función singular_Si_ que dado un elemento de cualquier tipo, y un booleano que actúa de condición, describe una lista del tipo del elemento dado con las siguientes características. Si el booleano dado es verdadero, entonces la lista será una lista con un único elemento, el dado. Si en cambio es falso, será una lista vacía.

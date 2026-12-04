@@ -1,0 +1,5 @@
+program { 
+  cantidadDeAzulesAImitar := nroBolitas(Azul)
+  Mover(Este)
+  Poner__Veces(Rojo, cantidadDeAzulesAImitar)
+}

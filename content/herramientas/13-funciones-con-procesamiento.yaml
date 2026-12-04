@@ -1,0 +1,5 @@
+slug: funciones-con-procesamiento
+nombre: Funciones con procesamiento
+descripcion: >-
+  Funciones que ejecutan comandos antes del return. Trabajan sobre una copia del tablero: el tablero real no cambia.
+habilita: [funciones_con_procesamiento]

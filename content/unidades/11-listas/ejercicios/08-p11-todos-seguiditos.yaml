@@ -1,0 +1,9 @@
+slug: p11-todos-seguiditos
+titulo: Todos seguiditos
+seccion: Construyendo listas
+fuente: Guía P11
+borrador: true
+enunciado: |-
+  BIBLIOTECA Escribir la función listaDesde_Hasta_ que dados dos enumerativos (por ejemplo, números), en donde el primero es más chico que el segundo, describe la lista que va del primero de los elementos, al segundo de los elementos, pasando por cada elemento intermedio.
+
+  Ejemplo: listaDesde_Hasta_(3, 7) describe la lista [3,4,5,6,7], y listaDesde_Hasta_(Azul, Rojo) describe la lista [Azul, Negro, Rojo].

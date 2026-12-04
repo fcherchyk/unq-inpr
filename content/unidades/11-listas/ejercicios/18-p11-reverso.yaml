@@ -1,0 +1,9 @@
+slug: p11-reverso
+titulo: Reverso
+seccion: Recorriendo listas y construyendo otras
+fuente: Guía P11
+borrador: true
+enunciado: |-
+  BIBLIOTECA Escribir la función reversoDe_, que dada una lista describe su reverso.
+
+  Ejemplo: reversoDe_([Rojo, Azul, Negro, Verde]) describe la lista [Verde, Negro, Azul, Rojo].

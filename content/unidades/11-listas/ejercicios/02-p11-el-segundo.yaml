@@ -1,0 +1,6 @@
+slug: p11-el-segundo
+titulo: El segundo
+seccion: Introducción a listas
+fuente: Guía P11
+borrador: true
+enunciado: Escribir la función segundoDe_ que dada una lista, describe el segundo elemento de la lista. Puede asumir que la lista tiene al menos dos elementos.

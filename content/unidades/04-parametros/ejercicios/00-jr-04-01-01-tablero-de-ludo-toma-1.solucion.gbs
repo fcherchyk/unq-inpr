@@ -1,0 +1,57 @@
+program {
+  PosicionarseParaElPrimerCuadrado()
+  DibujarCuadradoDeColorRojo()
+  PosicionarseParaElSegundoCuadrado()
+  DibujarCuadradoDeColorNegro()
+  PosicionarseParaElTercerCuadrado()
+  DibujarCuadradoDeColorAzul()
+  PosicionarseParaElCuartoCuadrado()
+  DibujarCuadradoDeColorVerde()
+}
+
+procedure DibujarCuadradoDeColorRojo()  {
+  repeat(2) { Poner(Rojo)  Mover(Norte) }
+  repeat(2) { Poner(Rojo)  Mover(Este)  }
+  repeat(2) { Poner(Rojo)  Mover(Sur)   }
+  repeat(2) { Poner(Rojo)  Mover(Oeste) }
+}
+
+procedure DibujarCuadradoDeColorNegro() {
+  repeat(2) { Poner(Negro) Mover(Norte) }
+  repeat(2) { Poner(Negro) Mover(Este)  }
+  repeat(2) { Poner(Negro) Mover(Sur)   }
+  repeat(2) { Poner(Negro) Mover(Oeste) }
+}
+
+procedure DibujarCuadradoDeColorAzul()  {
+  repeat(2) { Poner(Azul)  Mover(Norte) }
+  repeat(2) { Poner(Azul)  Mover(Este)  }
+  repeat(2) { Poner(Azul)  Mover(Sur)   }
+  repeat(2) { Poner(Azul)  Mover(Oeste) }
+}
+
+procedure DibujarCuadradoDeColorVerde() {
+  repeat(2) { Poner(Verde) Mover(Norte) }
+  repeat(2) { Poner(Verde) Mover(Este)  }
+  repeat(2) { Poner(Verde) Mover(Sur)   }
+  repeat(2) { Poner(Verde) Mover(Oeste) }
+}
+
+procedure PosicionarseParaElPrimerCuadrado() {
+  IrAlBorde(Oeste)  IrAlBorde(Sur)
+}
+
+procedure PosicionarseParaElSegundoCuadrado() {
+  IrAlBorde(Sur)    IrAlBorde(Este)
+  repeat(2) { Mover(Oeste) }
+}
+
+procedure PosicionarseParaElTercerCuadrado() {
+  IrAlBorde(Norte)  IrAlBorde(Este)
+  repeat(2) { Mover(Sur)  Mover(Oeste) }
+}
+
+procedure PosicionarseParaElCuartoCuadrado() {
+  IrAlBorde(Oeste)  IrAlBorde(Norte)
+  repeat(2) { Mover(Sur) }
+}

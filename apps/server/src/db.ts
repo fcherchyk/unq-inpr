@@ -1,0 +1,128 @@
+import { PGlite } from '@electric-sql/pglite';
+
+/** Minimal database interface, compatible with `pg` so production can swap PGlite for a real Postgres. */
+export interface Db {
+  query<T = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{ rows: T[] }>;
+  exec(sql: string): Promise<unknown>;
+  transaction<T>(fn: (tx: Pick<Db, 'query'>) => Promise<T>): Promise<T>;
+  close(): Promise<void>;
+}
+
+/** dataDir undefined → in-memory database (tests). */
+export async function openPglite(dataDir?: string): Promise<Db> {
+  const pg = dataDir ? new PGlite(dataDir) : new PGlite();
+  await pg.waitReady;
+  return {
+    query: (sql, params) => pg.query(sql, params) as never,
+    exec: (sql) => pg.exec(sql),
+    transaction: (fn) => pg.transaction((tx) => fn({ query: (sql, params) => tx.query(sql, params) as never })),
+    close: () => pg.close(),
+  };
+}
+
+const MIGRATIONS: string[] = [
+  /* 001 */ `
+  CREATE TABLE usuarios (
+    id serial PRIMARY KEY,
+    email text NOT NULL UNIQUE,
+    nombre text NOT NULL,
+    rol text NOT NULL CHECK (rol IN ('alumno','ayudante','docente','admin')),
+    password_hash text,
+    password_temporal boolean NOT NULL DEFAULT true,
+    password_expira timestamptz,
+    activo boolean NOT NULL DEFAULT true,
+    creado timestamptz NOT NULL DEFAULT now()
+  );
+  CREATE TABLE sesiones (
+    token text PRIMARY KEY,
+    usuario_id int NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    expira timestamptz NOT NULL
+  );
+  CREATE TABLE contenido_versiones (
+    id serial PRIMARY KEY,
+    guia jsonb NOT NULL,
+    creado timestamptz NOT NULL DEFAULT now(),
+    creado_por int REFERENCES usuarios(id)
+  );
+  CREATE TABLE herramientas_habilitadas (
+    herramienta text PRIMARY KEY,
+    habilitada timestamptz NOT NULL DEFAULT now(),
+    habilitada_por int REFERENCES usuarios(id)
+  );
+  CREATE TABLE progreso (
+    usuario_id int NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    ejercicio text NOT NULL,
+    estado text NOT NULL CHECK (estado IN ('en_progreso','tests_fallidos','tests_ok')),
+    revision text CHECK (revision IN ('to_review','reviewed_ok','commented','rework')),
+    entregas int NOT NULL DEFAULT 0,
+    actualizado timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (usuario_id, ejercicio)
+  );
+  CREATE TABLE borradores (
+    usuario_id int NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    ejercicio text NOT NULL,
+    codigo text NOT NULL,
+    actualizado timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (usuario_id, ejercicio)
+  );
+  CREATE TABLE entregas (
+    id serial PRIMARY KEY,
+    usuario_id int NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    ejercicio text NOT NULL,
+    codigo text NOT NULL,
+    aprobada boolean NOT NULL,
+    resultado jsonb NOT NULL,
+    creado timestamptz NOT NULL DEFAULT now()
+  );
+  CREATE INDEX entregas_usuario_ejercicio ON entregas (usuario_id, ejercicio, id DESC);
+  CREATE TABLE pedidos_revision (
+    id serial PRIMARY KEY,
+    usuario_id int NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    ejercicio text NOT NULL,
+    unidad text NOT NULL,
+    creado timestamptz NOT NULL DEFAULT now()
+  );
+  CREATE TABLE historial_revision (
+    id serial PRIMARY KEY,
+    usuario_id int NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    ejercicio text NOT NULL,
+    revision text,
+    por int NOT NULL REFERENCES usuarios(id),
+    creado timestamptz NOT NULL DEFAULT now()
+  );
+  CREATE TABLE comentarios (
+    id serial PRIMARY KEY,
+    alumno_id int NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    ejercicio text NOT NULL,
+    autor_id int NOT NULL REFERENCES usuarios(id),
+    entrega_id int REFERENCES entregas(id) ON DELETE SET NULL,
+    tipo text NOT NULL CHECK (tipo IN ('linea','bloque','ejercicio')),
+    linea_desde int,
+    linea_hasta int,
+    texto text NOT NULL,
+    creado timestamptz NOT NULL DEFAULT now()
+  );
+  CREATE INDEX comentarios_alumno_ejercicio ON comentarios (alumno_id, ejercicio);
+  `,
+  /* 002: un usuario puede tener varios perfiles; se recuerda el último elegido */ `
+  CREATE TABLE perfiles (
+    usuario_id int NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    rol text NOT NULL CHECK (rol IN ('alumno','ayudante','docente','admin')),
+    creado timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (usuario_id, rol)
+  );
+  INSERT INTO perfiles (usuario_id, rol) SELECT id, rol FROM usuarios;
+  ALTER TABLE usuarios RENAME COLUMN rol TO perfil_actual;
+  ALTER TABLE usuarios ALTER COLUMN perfil_actual DROP NOT NULL;
+  `,
+];
+
+export async function migrate(db: Db): Promise<void> {
+  await db.exec(`CREATE TABLE IF NOT EXISTS migraciones (n int PRIMARY KEY, aplicada timestamptz NOT NULL DEFAULT now())`);
+  const { rows } = await db.query<{ n: number }>('SELECT n FROM migraciones');
+  const done = new Set(rows.map((r) => r.n));
+  for (let i = 0; i < MIGRATIONS.length; i++) {
+    if (done.has(i + 1)) continue;
+    await db.exec(`BEGIN; ${MIGRATIONS[i]}; INSERT INTO migraciones (n) VALUES (${i + 1}); COMMIT;`);
+  }
+}

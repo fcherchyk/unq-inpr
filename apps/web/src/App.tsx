@@ -1,0 +1,42 @@
+import { Navigate, Route, Routes } from 'react-router-dom';
+import type { ReactNode } from 'react';
+import type { Rol } from './api.ts';
+import { useAuth } from './auth.tsx';
+import { Layout } from './components/Layout.tsx';
+import { Admin } from './pages/Admin.tsx';
+import { Bandeja } from './pages/Bandeja.tsx';
+import { CambiarPassword } from './pages/CambiarPassword.tsx';
+import { Ejercicio } from './pages/Ejercicio.tsx';
+import { Guia } from './pages/Guia.tsx';
+import { Login } from './pages/Login.tsx';
+import { Perfil } from './pages/Perfil.tsx';
+import { Progreso } from './pages/Progreso.tsx';
+import { Revision } from './pages/Revision.tsx';
+
+function Requiere({ roles, children }: { roles?: Rol[]; children: ReactNode }) {
+  const { usuario, cargando } = useAuth();
+  if (cargando) return <p className="muted pad">Cargando…</p>;
+  if (!usuario) return <Navigate to="/login" replace />;
+  if (usuario.password_temporal) return <Navigate to="/cambiar-password" replace />;
+  if (roles && !roles.includes(usuario.rol)) return <p className="error pad">No tenés permiso para ver esta página.</p>;
+  return <>{children}</>;
+}
+
+export function App() {
+  return (
+    <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route path="/cambiar-password" element={<CambiarPassword />} />
+      <Route element={<Requiere><Layout /></Requiere>}>
+        <Route index element={<Guia />} />
+        <Route path="ejercicio/:slug" element={<Ejercicio />} />
+        <Route path="perfil" element={<Perfil />} />
+        <Route path="staff/bandeja" element={<Requiere roles={['ayudante', 'docente', 'admin']}><Bandeja /></Requiere>} />
+        <Route path="staff/alumno/:alumno/ejercicio/:slug" element={<Requiere roles={['ayudante', 'docente', 'admin']}><Revision /></Requiere>} />
+        <Route path="docente/progreso" element={<Requiere roles={['docente', 'admin']}><Progreso /></Requiere>} />
+        <Route path="admin" element={<Requiere roles={['admin']}><Admin /></Requiere>} />
+      </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}

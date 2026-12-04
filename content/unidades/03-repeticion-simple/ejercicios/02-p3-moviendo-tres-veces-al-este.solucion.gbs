@@ -1,0 +1,9 @@
+procedure Mover3VecesAlEste()
+  /*
+    PROPÓSITO: Mover el cabezal 3 celdas al Este.
+    PRECONDICIONES:
+      * Hay al menos 3 celdas al Este de la celda actual.
+  */
+{
+  repeat (3) { Mover(Este) }
+}

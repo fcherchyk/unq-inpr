@@ -1,0 +1,82 @@
+slug: p2-guarda-de-azulejos
+titulo: Guarda de azulejos
+seccion: Procedimientos y estrategia de solución
+fuente: Guía P2
+enunciado: |-
+  Construir un procedimiento PonerGuardaDe5Azulejos(), que arme una “guarda” horizontal de 5 azulejos (como las que decoran las paredes). Cada azulejo está conformado por 1 bolita verde, 5 negras y 9 rojas. A continuación se muestra el resultado de ejecutar este procedimiento teniendo el cabezal en la esquina suroeste del tablero. La posición final del cabezal no es relevante.
+
+  ![](media/P2/image5.png)
+
+  Recordar seguir una metodología adecuada para la construcción del código: COMENZAR por escribir el contrato completo del procedimiento, luego pensar las subtareas necesarias y darles un nombre adecuado, escribir el contrato de las subtareas, LUEGO el código del procedimiento pedido en términos de las subtareas, y FINALMENTE, realizar el código de las subtareas siguiendo la misma metodología (que denominamos metodología de construcción de programas top-down).
+contratos: completo
+ejecutar: PonerGuardaDe5Azulejos()
+estructura:
+  - define_procedimiento: PonerGuardaDe5Azulejos
+tablero:
+  ancho: 5
+  alto: 2
+  cabezal:
+    - 0
+    - 0
+tests:
+  - nombre: Desde la esquina suroeste
+    inicial:
+      ancho: 5
+      alto: 2
+    esperado:
+      celdas:
+        0,0:
+          verde: 1
+          negro: 5
+          rojo: 9
+        1,0:
+          verde: 1
+          negro: 5
+          rojo: 9
+        2,0:
+          verde: 1
+          negro: 5
+          rojo: 9
+        3,0:
+          verde: 1
+          negro: 5
+          rojo: 9
+        4,0:
+          verde: 1
+          negro: 5
+          rojo: 9
+      cabezal: ignorar
+  - nombre: Tablero 8x3 desde (2,1)
+    inicial:
+      ancho: 8
+      alto: 3
+      cabezal:
+        - 2
+        - 1
+    esperado:
+      celdas:
+        2,1:
+          verde: 1
+          negro: 5
+          rojo: 9
+        3,1:
+          verde: 1
+          negro: 5
+          rojo: 9
+        4,1:
+          verde: 1
+          negro: 5
+          rojo: 9
+        5,1:
+          verde: 1
+          negro: 5
+          rojo: 9
+        6,1:
+          verde: 1
+          negro: 5
+          rojo: 9
+      cabezal: ignorar
+hints:
+  - "Una subtarea natural: PonerAzulejo(), que pone 1 verde, 5 negras y 9 rojas en la celda actual."
+  - "Con PonerAzulejo() la guarda es: azulejo, Mover(Este), azulejo, ... cinco veces."
+  - "Si PonerAzulejo() queda muy largo, dividilo: PonerCincoNegras(), PonerNueveRojas()."

@@ -1,0 +1,5 @@
+slug: procedimientos
+nombre: Procedimientos
+descripcion: >-
+  Definir nuevos comandos con nombre, contrato y cuerpo, e invocarlos. División en subtareas, top-down y bottom-up.
+habilita: [procedimientos]

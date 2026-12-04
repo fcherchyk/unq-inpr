@@ -1,0 +1,9 @@
+slug: p11-todos-igualitos
+titulo: Todos igualitos
+seccion: Construyendo listas
+fuente: Guía P11
+borrador: true
+enunciado: |-
+  BIBLIOTECA Escribir la función listaCon_Repetido_Veces que dado un elemento de cualquier tipo y un número, describe una lista que tiene tantos elementos como el número dado, en donde cada elemento es el dado.
+
+  Ejemplo: listaCon_Repetido_Veces(Rojo, 4) describe la lista [Rojo, Rojo, Rojo, Rojo].

@@ -1,0 +1,8 @@
+procedure Poner6DeColorVerde()
+  /*
+    PROPÓSITO: Poner 6 bolitas verdes en la celda actual.
+    PRECONDICIONES: Ninguna.
+  */
+{
+  repeat (6) { Poner(Verde) }
+}

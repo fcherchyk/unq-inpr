@@ -1,0 +1,43 @@
+slug: tipos-personalizados
+numero: 10
+titulo: Tipos de datos personalizados
+guia: P10
+resumen: >-
+  Variantes y registros. Todavía no tiene video en el canal y el intérprete de la plataforma aún no soporta tipos personalizados: los ejercicios están cargados como borrador.
+herramientas: []
+actividades_papel:
+  - titulo: Partidos políticos
+    enunciado: |-
+      Se quiere modelar una serie de partidos politicos de un país, y poder realizar consultas sobre los mismos. Se cuenta entonces con la siguiente tabla de información:
+
+      Partido
+
+      Democracia por la Verdad
+
+      Unidos por la República
+
+      Liberales por la Libertad
+
+      Izquierda de los Obreros
+
+      Se quiere entonces crear un tipo de datos variante PartidoPolítico que modele a los partidos mencionados. Además se les brinda la siguiente función como primitiva:
+
+      ```gobstones
+      function cantidadDeVotosDe_(unPartido)
+      /*
+          PROPÓSITO: Describe la cantidad de votos que recibió el partido dado.
+          PARÁMETROS
+              * unPartido: PartidoPolítico - El partido político a describir
+                                             su cantidad de votos.
+          TIPO: Número
+          PRECONDICIÓN: Ninguna
+      */
+      ```
+
+      Luego escriba las siguientes funciones:
+
+      a. tieneMásVotantes_Que_ que dados dos partidos indique si el primero tiene más votos que el segundo.
+
+      b. elQueTieneMásVotos que describe el partido con más votantes.
+
+      c. habráBallotage que indica si en estas elecciones habrá ballotage. Esto se da cuando el partido con más votos no acumula más del 50% de los votos totales y no hay una diferencia de más del 10% sobre entre el primero y el segundo candidato.

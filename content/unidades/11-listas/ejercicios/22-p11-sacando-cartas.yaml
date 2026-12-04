@@ -1,0 +1,6 @@
+slug: p11-sacando-cartas
+titulo: Sacando cartas
+seccion: Filtrando listas
+fuente: Guía P11
+borrador: true
+enunciado: Escribir la función soloLasFigurasDe_, que dada una lista de cartas, describe una lista solo con aquellas cartas que son figuras.

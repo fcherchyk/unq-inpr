@@ -1,0 +1,53 @@
+{
+  "unidad": "P7",
+  "titulo": "Funciones Simples",
+  "secciones": [
+    {
+      "titulo": "FUNCIONES SIMPLES",
+      "ejercicios": [
+        {
+          "titulo": "Definiendo mis primeras funciones",
+          "imagenes": [],
+          "enunciado": "Definir funciones totales que describen cada uno de las siguientes casos:\n\nAtención: Es conveniente utilizar funciones para expresar subtareas, de forma que las expresiones utilizadas resulten fáciles de entender. Recordar además escribir los contratos.\n\na. La cantidad total de bolitas de la celda actual.\n\nb. Si hay más de 5 bolitas en total en la celda actual.\n\nc. Si hay exactamente 5 bolitas en la celda actual.\n\nd. Si hay al menos 5 bolitas en la celda actual.\n\ne. Si hay bolitas de todos los colores en la celda actual.\n\nf. Si la celda actual está vacía.\n\ng. Si a la celda actual le faltan bolitas de alguno de los colores y no está vacía.",
+          "en_papel": false
+        },
+        {
+          "titulo": "Algunas funciones útiles",
+          "imagenes": [],
+          "enunciado": "BIBLIOTECA Escribir las siguientes funciones, para agregarlas a la biblioteca.\n\na. esCeldaVacía(), que indica si la celda actual se encuentra vacía.\n\nb. hayAlMenosUnaDeCada(), que indica si en la celda actual hay al menos una bolita de cada color.\n\nc. esCeldaConBolitas(), que indica si la celda actual tiene al menos una bolita, de cualquier color.",
+          "en_papel": false
+        },
+        {
+          "titulo": "<título ingenioso>",
+          "imagenes": [],
+          "enunciado": "Escribir las siguientes funciones.\n\n1. es_Par(número), que indica si el número dado es par.\n\n2. es_Impar(número), que indica si el número dado es par.\n\n3. es_MultiploDe_(numero, multiplo), que indica si el numero es multiplo.",
+          "en_papel": false
+        },
+        {
+          "titulo": "¡A la batalla!, parte 2",
+          "imagenes": [],
+          "enunciado": "Escribir las siguientes funciones para el juego ¡A la batalla! de la práctica 5, donde en las celdas del tablero se representan soldados (los aliados con una bolita de color Negro y los enemigos con una bolita de color Rojo por cada soldado).\n\na. cantidadDeSoldadosDe_(colorDelEjército), que describe la cantidad de soldados de la celda actual del ejército dado.\n\nb. Vuelva a escribir EnviarAliadosParaDuplicarEnemigos(), y PelearLaBatalla(), que realizó en la práctica 5, ahora haciendo uso de la función hecha en el punto a, y luego conteste:  ¿Realizó procedimientos auxiliares para resolver el problema? ¿Cuál de los códigos (entre este y el de la práctica anterior) comunica mejor la solución al problema? ¿Por qué?\n\nc. esCeldaIndefensa() que indica si no hay soldados aliados en la celda actual.\n\nd. estadoDeEmergencia() que indica si existen más de 100 soldados enemigos, y además la celda está indefensa.\n\ne. hayAlMenos_AliadosPorCada_Atacantes(cantidadDefensa, cantidadAtaque) que indica si hay por lo menos cantidadDefensa soldados aliados por cada cantidadAtaque soldados enemigos en la celda actual. Por ejemplos si en la celda actual hubiera 10 soldados aliados y 5 enemigos, la función invocada como hayAlMenos_AliadosPorCada_Atacantes(2, 1), describiría Verdadero, pues hay al menos dos aliados por cada atacante. Si se invocara con esos mismos argumentos en una celda donde hay 7 aliados y 5 enemigos, describiría Falso. Se puede asumir que hay al menos un soldado enemigo en la celda actual y que cantidadAtaque también es mayor a 0.\n\n```gobstones\naliadosNecesariosParaDefensaEficazContra_(\n```\n\ncantidadDeSoldadosEnemigosAdicionales) que describe el número de soldados aliados que faltan para defender la celda actual si a ella se suman la cantidad de soldados enemigos dada. Tener en cuenta que en la celda actual puede ser que haya soldados, pero que es precondición de esta función que no más aliados de los necesarios. Recordemos que 2 soldados enemigos pelean contra 3 soldados aliados y todos mueren.",
+          "en_papel": false
+        },
+        {
+          "titulo": "¡Mira mami! ¡sin bolitas!",
+          "imagenes": [],
+          "enunciado": "A continuación se dan una serie de funciones que se consideran primitivas, es decir, que puede asumir realizadas y no debe implementarlas de ninguna forma.\n\n```gobstones\nhayUnPlanetaA_Hacia_(distancia, dirección)\n/*\n    PROPÓSITO: Indica si hay un planeta a **distancia** celdas hacia\n        la dirección**dirección**.\n    PARÁMETROS:\n        * distancia: Número - La cantidad de celdas a la cual se\n                     indica si hay un planeta.\n        * dirección: Dirección - La dirección hacia la cual se indica\n                     si hay un planeta.\n    PRECONDICIONES:\n        * Hay al menos **distancia** celdas en dirección **dirección**.\n        * El cabezal está sobre la nave.\n    TIPO: Booleano\n*/\ncombustibleRestante()\n/*\n    PROPÓSITO: Describe la cantidad de combustible que le queda a la nave.\n    PRECONDICIONES:\n        * El cabezal está sobre la nave.\n    TIPO: Número\n*/\n```\n\nUtilizando dichas funciones, se pide que se definan las siguientes, sin hacer suposiciones sobre la representación.\n\na. sePuedeAterrizarA_Hacia_(distanciaAPlaneta, direcciónAPlaneta), que asumiendo que el cabezal se encuentra sobre la nave y hay al menos distanciaAPlaneta celdas en dirección direcciónAPlaneta, indica si hay un planeta a distanciaAPlaneta en la dirección direcciónAPlaneta y si el combustible es suficiente para llegar al mismo.\n\nLa nave consume una única unidad de combustibe por cada celda que deba moverse.\n\nb. Sabiendo que el cabezal se encuentra sobre la nave y a exactamente 3 celdas de distancia de todos los bordes, se pide que escriba la función hayUnPlanetaRecto(), que indica si existe un planeta en cualquiera de las direcciones, a cualquier distancia desde la nave.",
+          "en_papel": true
+        },
+        {
+          "titulo": "El bosque, parte 4",
+          "imagenes": [],
+          "enunciado": "Continuaremos utilizando el mismo dominio del bosque que venimos utilizando en las prácticas anteriores. Esta vez se pide escribir los siguientes procedimientos que modelan el bosque. Considerar la reutilización de los procedimientos hechos en las partes anteriores y la definición de nuevas funciones necesarias para no tener que depender de la representación dada.\n\na. Escribir las funciones árbol(), semilla(), bomba(), nutriente() que describen las representaciones de los elementos del ejercicios “El bosque”, de las prácticas anteriores.\n\nb. GerminarSemilla(), que transforma una semilla en un árbol en la celda actual. La germinación consume tres unidades de nutrientes. Si en la celda no hay semilla, o no hay suficientes nutrientes, no se hace nada.\n\nc. AlimentarÁrboles(), que hace que los árboles de la celda actual se alimenten, consumiendo un nutriente cada uno. El único cambio que hay que hacer es la eliminación de los nutrientes. Si hay menos nutrientes de lo que se necesita, se consumen todos los que hay.\n\nd. ExplotarBomba(), que explota una bomba en la celda actual, eliminando árboles. Al explotar, una bomba derriba 5 árboles en la celda actual y 3 en la celda lindante al Norte. Si la celda actual está en el borde Norte, entonces solo se eliminan los árboles de la celda actual. Atención: cuando haya menos árboles de los que la bomba puede eliminar, entonces elimina los que haya. La bomba se consume en el proceso, o sea, hay que eliminarla.\n\ne. Polinizar(), los árboles en la celda actual polinizan la celda lindante en la dirección Este, generando tantas semillas en esa celda como árboles haya en la celda actual, menos 3. Por ejemplo, si en la celda actual hay 5 árboles, se generan 2 semillas en la celda lindante al Este. Si en la celda actual hay menos de 4 árboles, o no tiene lindante al Este, entonces no se hace nada.\n\nf. Debería haberle surgido la necesidad de contar con algunas funciones de representación adicionales, como cantidadDeÁrboles o cantidadDeNutrientes (entre otras). Si el código de sus soluciones habla de bolitas en lugar del problema, recomendamos que revise nuevamente para intentar generar funciones que le permitan abstraerse de la representación.",
+          "en_papel": false
+        },
+        {
+          "titulo": "¿Vamos al banco? - Parte 2",
+          "imagenes": [],
+          "enunciado": "Continuaremos utilizando el mismo dominio del banco de la práctica anterior. Esta vez, vamos a realizar funciones que nos permitan abstraernos de la representación subyacente, así como simplificar cálculos en nuestras operaciones.\n\nSe pide entonces que realice las siguientes funciones:\n\na. pesos() que describe el color con el que se representan los pesos en el tablero, Negro.\n\nb. dólares() que describe el color con el que se representan los dólares en el tablero, Verde.\n\nc. euros() que describe el color con el que se representan los euros en el tablero, Azul.\n\nd. yuanes() que describe el color con el que se representan los yuanes en el tablero, Rojo.\n\ne. ahorrosEn_(moneda) que dada una moneda, indica la cantidad de unidades de esa moneda en la cuenta actual.\n\nf. cuantosDolaresSePuedeComprarCon_Pesos(cantidadDePesos) que indica la cantidad de dólares que se pueden comprar con una cantidad de pesos dada.\n\ng. cuantosEurosSePuedeComprarCon_Pesos(cantidadDePesos) que indica la cantidad de euros que se pueden comprar con una cantidad de pesos dada.\n\nh. cuantosYuanesSePuedeComprarCon_Pesos(cantidadDePesos) que indica la cantidad de yuanes que se pueden comprar con una cantidad de pesos dada.\n\ni. cuantosPesosSiVendo_Dólares(cantidadDeMonedaExtranjera) que indica la cantidad de pesos a obtener si se venden (depositan) la cantidad de dólares dada.\n\nj. cuantosPesosSiVendo_Euros(cantidadDeMonedaExtranjera) que indica la cantidad de pesos a obtener si se venden (depositan) la cantidad de euros dada.\n\nk. cuantosPesosSiVendo_Yuanes(cantidadDeMonedaExtranjera) que indica la cantidad de pesos a obtener si se venden (depositan) la cantidad de yuanes dada.\n\nl. Vuelva a realizar los procedimientos de la práctica anterior, ahora utilizando las funciones realizadas en los puntos anteriores.\n\nReflexionamos: ¿Cuánto esfuerzo conlleva cambiar la representación de Euros y Pesos, para que ahora los primeros sean representados con bolitas negras y las segundas con azules.? ¿Cuántos lugares hubo que tocar? Sí la respuesta es más de 2, puede que no haya resuelto bien los ejercicios.",
+          "en_papel": false
+        }
+      ]
+    }
+  ]
+}

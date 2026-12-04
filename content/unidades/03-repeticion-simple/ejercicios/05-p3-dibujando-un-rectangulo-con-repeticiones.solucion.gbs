@@ -1,0 +1,38 @@
+procedure DibujarRectánguloRojoYNegroDe5x3()
+  /*
+    PROPÓSITO: Poner un rectángulo sólido de 5x3 con una negra y una roja por celda, hacia el Este y el Norte.
+    PRECONDICIONES:
+      * Hay al menos 4 celdas al Este y 2 al Norte de la celda actual.
+  */
+{
+  repeat (2) {
+    DibujarLíneaRojaYNegraDeTamaño5HaciaElEste()
+    Mover(Norte)
+  }
+  DibujarLíneaRojaYNegraDeTamaño5HaciaElEste()
+}
+
+procedure DibujarLíneaRojaYNegraDeTamaño5HaciaElEste()
+  /*
+    PROPÓSITO: Poner una negra y una roja en 5 celdas hacia el Este, dejando el cabezal en la celda inicial.
+    PRECONDICIONES:
+      * Hay al menos 4 celdas al Este de la celda actual.
+  */
+{
+  repeat (4) {
+    PonerUnaNegraYUnaRoja()
+    Mover(Este)
+  }
+  PonerUnaNegraYUnaRoja()
+  repeat (4) { Mover(Oeste) }
+}
+
+procedure PonerUnaNegraYUnaRoja()
+  /*
+    PROPÓSITO: Poner una negra y una roja en la celda actual.
+    PRECONDICIONES: Ninguna.
+  */
+{
+  Poner(Negro)
+  Poner(Rojo)
+}

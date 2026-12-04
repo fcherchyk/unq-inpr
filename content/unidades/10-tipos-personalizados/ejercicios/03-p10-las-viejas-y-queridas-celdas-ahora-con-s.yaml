@@ -1,0 +1,28 @@
+slug: p10-las-viejas-y-queridas-celdas-ahora-con-s
+titulo: Las viejas y queridas celdas, ahora con sabor a datos
+seccion: Registros
+fuente: Guía P10
+borrador: true
+enunciado: |-
+  Dado el siguiente tipo de registro:
+
+  ```gobstones
+  type Celda is record { 
+      /*
+          PROPÓSITO: Modelar una celda del tablero.
+          INV.REP.: Los números son todos >=0.
+      */
+      field cantidadDeAzules  // Número
+      field cantidadDeNegras  // Número
+      field cantidadDeRojas   // Número
+      field cantidadDeVerdes  // Número
+  }
+  ```
+
+  Se pide que realice las siguientes funciones y procedimientos:
+
+  a. celdaActual que lee la información de la celda en donde está el cabezal y retorna un dato de tipo Celda.
+
+  b. EscribirEnCelda_ que dado el dato de una celda, escribe la información de este en el tablero en la celda actual.
+
+  c. tienenMismaCantidadDeRojas_Y_ que dados dos datos del tipo celda, indica si efectivamente ambos tienen la misma cantidad de bolitas rojas.

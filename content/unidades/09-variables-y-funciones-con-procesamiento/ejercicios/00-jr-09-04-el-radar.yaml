@@ -1,0 +1,639 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-9-4-el-radar
+titulo: El radar
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 9.4
+modo: bloques
+enunciado: |
+  ¿Alguna vez te preguntaste cómo funciona un radar, como los que usan en las torres de los aeropuertos? 
+  Lo que hace es enviar una onda en una dirección, y si la misma vuelve rebotada es porque hay algo en ese 
+  lugar, con lo cual lo muestra como un punto en la pantalla; y repite esto en cada una de las direcciones. 
+  La idea en esta actividad es construir un programa que simule ser un radar, buscando en cada uno de los 
+  cuadrantes del tablero para ver si hay bolitas de un color dado. 
+  Si encuentra bolitas de ese color en el cuadrante NorEste, agrega una bolita negra; si las encuentra en 
+  el cuadrante NorOeste, agrega una azul; si las encuentra en el cuadrante SurEste, agrega una verde; y si 
+  las encuentra en el cuadrante SurOeste, agrega una roja; o sea, puede agregar entre cero y cuatro bolitas, 
+  según en qué cuadrantes encuentre lo que busca. 
+  Te mostramos algunos tableros finales; en el primero, se encontraron bolitas rojas en los cuadrantes noroeste 
+  y noreste y por eso hay una azul y una negra en la celda actual; en el segundo hay bolitas rojas en todos 
+  los cuadrantes menos en el noroeste; en el tercero no hay en ningún cuadrante; y en el último hay en todos.
+
+  ![Algunos tableros finales con explicaciones](/media/jr/jr-9-4-el-radar/imagen-1.png)
+
+  También te mostramos un tablero final con vestimenta:
+
+  ![Un tablero final con vestimenta](/media/jr/jr-9-4-el-radar/imagen-2.png)
+
+  Para llevar adelante la tarea, te proponemos que construyas:
+
+    * Un procedimiento `Buscar_EnCuadrante__`, que tome un color `colorABuscar` y 
+      dos direcciones, `direcciónPrincipal` y `direcciónSecundaria`, y busque una 
+      celda conteniendo bolitas del color dado en el cuadrante indicado por las direcciones. 
+      Si existe una celda como la buscada, el procedimiento deja el cabezal sobre ella; 
+      si no existe, lo deja en la última celda del cuadrante. 
+    * Una función `hay_EnCuadrante__`, que tome un color y dos direcciones, y utilice 
+      `Buscar_EnCuadrante__` para determinar si hay o no bolitas del color indicado en ese cuadrante. 
+      Fijate que esta va a ser una función con procesamiento, por lo que la búsqueda es imaginaria, 
+      tal cual lo que hace el radar. 
+      Después de usar el procedimiento, ¿qué condición te va a decir si encontró lo que buscaba o no? 
+      Acordate que si hay una celda como la buscada, el procedimiento te deja sobre ella…
+    
+  Para construir el procedimiento vas a tener que usar un recorrido de búsqueda. 
+  Tenés que tener cuidado, porque la condición de finalización tiene que tener dos partes: una para ver 
+  si encontraste lo buscado, usando `hayBolitas(color)`, y otra para ver si todavía hay celdas para seguir 
+  buscando, usando una función como `esLaÚltimaCelda`, pero con parámetros. 
+  Los parámetros de dirección indican en qué dirección se debe buscar; por ejemplo, si los parámetros fueran 
+  `Este` y `Norte`, sería una búsqueda como las que ya hiciste; si en cambio fueran `Sur` y `Oeste`, la búsqueda 
+  sería en otras direcciones; mirá las imágenes para guiarte.
+
+  ![Cómo buscar en cuadrantes usando las direcciones](/media/jr/jr-9-4-el-radar/imagen-3.png)
+
+  Un último detalle es que para el recorrido tenés que hacer un procedimiento como `IrACeldaSiguiente`. 
+  En los recorridos por celdas de todo el tablero, ese procedimiento usa `IrAlBorde` para volver al principio 
+  de la siguiente fila a buscar. 
+  Pero como un cuadrante no ocupa todo el tablero, vas a tener que usar `Mover__Veces` en lugar de `IrAlBorde`, 
+  y para eso tenés que recordar cuál es el ancho del tablero. 
+  Te damos algunas partes ya empezadas para que te guíes. 
+
+  ¿Te acordás que ya habíamos hecho una función para medir la distancia al borde? ¡Reutilizala!
+
+  Este ejemplo puede parecerte complicado, pero eso es porque utiliza todas las herramientas que vimos hasta ahora. 
+  Sin embargo, si prestás atención, cada una de las herramientas se usa para lo mismo que habíamos hecho en 
+  otras actividades. ¡Y estas ideas sirven, por ejemplo, para construir un juego de Pacman!
+contratos: ninguno
+limite_pasos: 500000
+api: procedure Mover__Veces(dirección, cantidad) { repeat(cantidad) { Mover(dirección) } }
+tablero: &a1
+  ancho: 8
+  alto: 8
+  cabezal:
+    - 4
+    - 4
+  celdas:
+    1,1:
+      rojo: 3
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - Procedimientos primitivos
+    - Mis procedimientos
+    - RepeticionSimple
+    - RepeticionCondicional
+    - AlternativaCompleta
+    - AlternativaSimple
+    - Asignación
+    - EXPRESIONES
+    - Color
+    - Direccion
+    - Numero
+    - nroBolitas
+    - hayBolitas
+    - puedeMover
+    - FuncionesPrimitivas
+    - Mis funciones
+    - OperadorNumerico
+    - OperadorDeComparacion
+    - OperadorDeNegacion
+    - OperadorLogico
+    - siguiente
+    - previo
+    - opuesto
+    - DEFINICIONES
+    - procedures_defnoreturn
+    - DefinicionDeFuncionSimpleConParametrosDeclarativa
+    - DefinicionDeFuncionDeclarativa
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><variables><variable type="" id="^k{oy6$:Y48i/^oT~2mh">color</variable><variable type="" id="!i(-r|B73c`bP*L;x921">dir1</variable><variable type="" id="N87imZ?auA;hTI=be|2N">dir2</variable><variable type="" id="aCG?rE+3l5.2+sEkpn2s">ancho</variable><variable type="" id="Pa8D.TUT2GvS?v,n3J(e">col</variable><variable type="" id="{]c-s1kQV{)j58i/G/8]">dirección 1</variable><variable type="" id="E~o1lAJM/vO4w/OFKcT8">dirección 2</variable><variable type="" id="q8wha|vUFaCR(yh/GanL">dirección principal</variable><variable type="" id="AMo]aH?1F#*c#$1i~R)z">dirección secundaria</variable><variable type="" id="=H)jywLt/F?%w[_qMvKH">dirección horizontal</variable><variable type="" id="G*qGcOJ37PNGq[lF+q23">dirección vertical</variable><variable type="" id="%.QeS4R}wZ,JRMNHErAh">dirección a medir</variable><variable type="" id="hf~5eV[]fBLfSPRGF;N8">color a buscar</variable><variable type="" id=";,OpJuZ^`H51RDLJ`%Ag">objeto</variable><variable type="" id="+v0U~#|~IiOOLSXRwZnh">objeto a buscar</variable></variables><block type="Program" id="C5FvxdOc:le.SWY8S/-_" deletable="false" x="107" y="30"><mutation timestamp="1589146243450"></mutation></block><block type="procedures_defnoreturn" id="IX9{UfVaVt$T_-jy2n;j" x="107" y="111"><mutation isatomic="false"></mutation><field name="NAME">Simular un radar</field><statement name="STACK"><block type="AlternativaSimple" id="fiaB#[#nSHxk51jE`N|!"><value name="condicion"><block type="procedures_callreturndeclarative" id="=ZeN(tq73%$`YT)O+dCM" inline="true"><mutation name="hay en cuadrante"><arg name="objeto"></arg><arg name="dirección 1"></arg><arg name="dirección 2"></arg></mutation><value name="ARG0"><block type="procedures_callreturndeclarativesimplewithparams" id="5.S;,oM5b*mKwI40bt}I"><mutation name="avión"></mutation></block></value><value name="ARG1"><block type="DireccionSelector" id=",Ur75jx`*qu||/r`n+wI"><field name="DireccionDropdown">Norte</field></block></value><value name="ARG2"><block type="DireccionSelector" id="/a_~IZ)Y.W:VC.R]oChU"><field name="DireccionDropdown">Oeste</field></block></value></block></value><statement name="block"><shadow type="ComandoCompletar" id="K=GjyE!FO5k?:pxB/%jx"></shadow></statement><next><block type="AlternativaSimple" id="|bH,nO.PLgAQ]Z9_2|#K"><value name="condicion"><block type="procedures_callreturndeclarative" id="3^|P:j)5V4/)D|:5.Un_" inline="true"><mutation name="hay en cuadrante"><arg name="objeto"></arg><arg name="dirección 1"></arg><arg name="dirección 2"></arg></mutation><value name="ARG0"><block type="procedures_callreturndeclarativesimplewithparams" id="(+/a%1_K`C7`a|bsK~.N"><mutation name="avión"></mutation></block></value><value name="ARG1"><shadow type="ExpresionCompletar" id="qC~-]WG%-~bO4fla4cGy"></shadow></value><value name="ARG2"><shadow type="ExpresionCompletar" id="8EH(~y%CpZHft*fq96Jx"></shadow></value></block></value><statement name="block"><block type="Poner" id="lSe6g2MaAiRqvGB{1i$R"><value name="COLOR"><block type="ColorSelector" id="zkhKhWC{G76p,;m)I7#r"><field name="ColorDropdown">Negro</field></block></value></block></statement><next><block type="AlternativaSimple" id="/Ywd*O_SAigP8DOY~ykW"><value name="condicion"><shadow type="ExpresionCompletar" id="Dg`u:0,^dmO,To%me8#`"></shadow></value><statement name="block"><block type="Poner" id="A=.ORxtxVVQB~v4.j5w)"><value name="COLOR"><block type="ColorSelector" id="g;xB?;!FTjoL+dU7a}.S"><field name="ColorDropdown">Verde</field></block></value></block></statement><next><block type="AlternativaSimple" id="C2+JKWJaze;o`_D~0}:K"><value name="condicion"><shadow type="ExpresionCompletar" id="~WX(J%DPvO|k_Fvq;x(u"></shadow></value><statement name="block"><shadow type="ComandoCompletar" id="v?Lv[U9wa5eilX(F.-f|"></shadow></statement></block></next></block></next></block></next></block></statement></block><block type="DefinicionDeFuncionDeclarativa" id="|aRYT/X;(TIo4%hq5EPZ" x="990" y="267"><mutation><arg name="dirección a medir"></arg></mutation><field name="NAME">distancia al borde</field><field name="ARG0">dirección a medir</field><statement name="STACK"><shadow type="ComandoCompletar" id="{D#q#flNyc,TGb.:{Nms"></shadow></statement><value name="RETURN"><shadow type="ExpresionCompletar" id="u6EK^Sppd]TG+xpC6jFs"></shadow></value></block><block type="DefinicionDeFuncionDeclarativa" id="7}LGsW|KXg3]#7%2;e$e" x="108" y="543"><mutation><arg name="objeto"></arg><arg name="dirección 1"></arg><arg name="dirección 2"></arg></mutation><field name="NAME">hay en cuadrante</field><field name="ARG0">objeto</field><field name="ARG1">dirección 1</field><field name="ARG2">dirección 2</field><statement name="STACK"><block type="procedures_callnoreturn" id="0EsK.n#Yvv3~-g=RsIEH"><mutation name="Buscar en cuadrante"><arg name="objeto a buscar"></arg><arg name="dirección horizontal"></arg><arg name="dirección vertical"></arg></mutation><value name="ARG0"><shadow type="ExpresionCompletar" id="^5sX[*`E8O+az%29)m$k"></shadow></value><value name="ARG1"><shadow type="ExpresionCompletar" id="e~kBh87`C*6}]D(EACEV"></shadow></value><value name="ARG2"><shadow type="ExpresionCompletar" id="%xt(//F5s/,*E[ttsltP"></shadow></value></block></statement><value name="RETURN"><shadow type="ExpresionCompletar" id="^K+y384Ja)4,:XFOf0]!"></shadow></value></block><block type="DefinicionDeFuncionSimpleConParametrosDeclarativa" id="YkFmeJ109omx-PjDwLL)" x="443" y="541"><mutation statements="false"></mutation><field name="NAME">avión</field><value name="RETURN"><block type="ColorSelector" id="Us^di]NtqlMq^f,eRY}w"><field name="ColorDropdown">Rojo</field></block></value></block><block type="procedures_defnoreturn" id="tbqrKXyq4(*Px#EL,40g" x="987" y="576"><mutation isatomic="false"><arg name="dirección principal"></arg><arg name="dirección secundaria"></arg><arg name="ancho"></arg></mutation><field name="NAME">Ir a la siguiente celda en cuadrante de ancho</field><field name="ARG0">dirección principal</field><field name="ARG1">dirección secundaria</field><field name="ARG2">ancho</field><statement name="STACK"><block type="AlternativaCompleta" id="bHc+-#a4)fhGWhEQ6|BO"><mutation else="1"></mutation><value name="condicion"><shadow type="ExpresionCompletar" id="l_}ATS%IF1!g6D;3gP2}"></shadow></value><statement name="block1"><shadow type="ComandoCompletar" id="CqctvYP%FQZmcBQh/ceS"></shadow></statement><statement name="block2"><block type="Mover__Veces" id="iniR5(+O5Iv^nIHJZ6w0"><value name="arg1"><shadow type="ExpresionCompletar" id="#nydo0aeqq4di~%7-oJB"></shadow><block type="opuesto" id="1;4ZXAsZALn1f8,%_$9a"><value name="VALUE"><shadow type="ExpresionCompletar" id="y,nU#UfqBT69*[IN(XXg"></shadow></value></block></value><value name="arg2"><block type="variables_get" id="Tx29rLS+9yTc:u$a}C:V"><mutation var="ancho" parent="tbqrKXyq4(*Px#EL,40g"></mutation></block></value><next><block type="Mover" id="xB.Xs)$}2KV;Rb}1I8}J"><value name="DIRECCION"><shadow type="ExpresionCompletar" id="6B+0vXCS_jRZOL^??Vfe"></shadow></value></block></next></block></statement></block></statement></block><block type="procedures_defnoreturn" id="FbIQvc|+lI-p-zA=aHFc" x="112" y="831"><mutation isatomic="false"><arg name="objeto a buscar"></arg><arg name="dirección horizontal"></arg><arg name="dirección vertical"></arg></mutation><field name="NAME">Buscar en cuadrante</field><field name="ARG0">objeto a buscar</field><field name="ARG1">dirección horizontal</field><field name="ARG2">dirección vertical</field><statement name="STACK"><block type="Asignacion" id="Fd)Nk,|?,3yby28eYjH*"><field name="varName">ancho del cuadrante</field><value name="varValue"><shadow type="ExpresionCompletar" id="+;Dx.e(7c}EHxrM?u)p5"></shadow></value><next><shadow type="ComandoCompletar" id="MS]+,KA:~Ip|t8SFS3Z|"></shadow></next></block></statement></block><block type="DefinicionDeFuncionSimpleConParametrosDeclarativa" id="`ZpH]j8hzqfERstQ|)~3" x="984" y="919"><mutation statements="false"><arg name="dirección 1"></arg><arg name="dirección 2"></arg></mutation><field name="NAME">es la última celda</field><field name="ARG0">dirección 1</field><field name="ARG1">dirección 2</field><value name="RETURN"><shadow type="ExpresionCompletar" id="szIr3P8N;e,Wk|H..54C"></shadow></value></block></xml>
+vestimenta:
+  nombre: Radar
+  activa: true
+  reglas:
+    - imagen: jr/vestimentas/d04da1dd1ce8c381.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 0
+      cabezal: true
+    - imagen: jr/vestimentas/29c4b1f5415dc9cf.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 0
+        rojo: 0
+      cabezal: true
+    - imagen: jr/vestimentas/3da1b3a035f8ad76.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 1
+        rojo: 0
+      cabezal: true
+    - imagen: jr/vestimentas/ba713fe06fcd692f.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 1
+        rojo: 1
+      cabezal: true
+    - imagen: jr/vestimentas/d3ade677587ca52d.png
+      cuando:
+        negro: 1
+        azul: 1
+        verde: 1
+        rojo: 1
+      cabezal: true
+    - imagen: jr/vestimentas/45f3d6d345587b3c.png
+      cuando:
+        negro: 1
+        azul: 1
+        verde: 1
+        rojo: 0
+      cabezal: true
+    - imagen: jr/vestimentas/d6d39042c216d437.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 0
+        rojo: 1
+      cabezal: true
+    - imagen: jr/vestimentas/4b69741afd190a87.png
+      cuando:
+        negro: 1
+        azul: 1
+        verde: 0
+        rojo: 1
+      cabezal: true
+    - imagen: jr/vestimentas/12120dc0b7e00ae8.png
+      cuando:
+        negro: 1
+        azul: 1
+        verde: 0
+        rojo: 0
+      cabezal: true
+    - imagen: jr/vestimentas/008ece2573fcf2c7.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 1
+        rojo: 0
+      cabezal: true
+    - imagen: jr/vestimentas/cd311da7a1b4e1d5.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 1
+        rojo: 1
+      cabezal: true
+    - imagen: jr/vestimentas/1ac9c58b49f6ad5e.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 1
+        rojo: 1
+      cabezal: true
+    - imagen: jr/vestimentas/68c8cea26b1beecf.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 1
+        rojo: 0
+      cabezal: true
+    - imagen: jr/vestimentas/e86eec50dfb421ff.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 1
+      cabezal: true
+    - imagen: jr/vestimentas/1a4f2b695eab8413.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 0
+        rojo: 1
+      cabezal: true
+    - imagen: jr/vestimentas/44077dfd71a6cb3f.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 0
+        rojo: 0
+      cabezal: true
+    - imagen: jr/vestimentas/ff9ba4e657bf167a.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 1
+      cabezal: false
+    - imagen: jr/vestimentas/e3ae7647778b1673.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 2
+      cabezal: false
+    - imagen: jr/vestimentas/e66e7d8ed987b637.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 3
+      cabezal: false
+    - imagen: jr/vestimentas/4029734518d2c92e.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: +
+      cabezal: false
+    - imagen: jr/vestimentas/85401409040ae133.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 0
+      cabezal: false
+tests:
+  - nombre: Tablero 1
+    inicial: *a1
+    esperado:
+      celdas:
+        1,1:
+          rojo: 3
+        4,4:
+          rojo: 1
+      cabezal: ignorar
+  - nombre: Tablero 2
+    inicial:
+      ancho: 8
+      alto: 8
+      cabezal:
+        - 4
+        - 4
+      celdas:
+        1,7:
+          rojo: 2
+        5,6:
+          rojo: 3
+    esperado:
+      celdas:
+        4,4:
+          azul: 1
+          negro: 1
+        5,6:
+          rojo: 3
+        1,7:
+          rojo: 2
+      cabezal: ignorar
+  - nombre: Tablero 3
+    inicial:
+      ancho: 7
+      alto: 7
+      cabezal:
+        - 3
+        - 3
+      celdas:
+        2,5:
+          rojo: 2
+        4,2:
+          rojo: 1
+        5,6:
+          rojo: 3
+    esperado:
+      celdas:
+        4,2:
+          rojo: 1
+        3,3:
+          azul: 1
+          negro: 1
+          verde: 1
+        2,5:
+          rojo: 2
+        5,6:
+          rojo: 3
+      cabezal: ignorar
+  - nombre: Tablero 4
+    inicial:
+      ancho: 9
+      alto: 9
+      cabezal:
+        - 5
+        - 5
+      celdas:
+        3,3:
+          rojo: 1
+        4,7:
+          rojo: 2
+        8,0:
+          rojo: 2
+        6,8:
+          rojo: 3
+    esperado:
+      celdas:
+        8,0:
+          rojo: 2
+        3,3:
+          rojo: 1
+        5,5:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+        4,7:
+          rojo: 2
+        6,8:
+          rojo: 3
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 5
+    inicial:
+      ancho: 5
+      alto: 5
+      cabezal:
+        - 2
+        - 2
+      celdas:
+        1,4:
+          rojo: 1
+        1,0:
+          rojo: 2
+        4,3:
+          rojo: 4
+    esperado:
+      celdas:
+        1,0:
+          rojo: 2
+        2,2:
+          azul: 1
+          negro: 1
+          rojo: 1
+        4,3:
+          rojo: 4
+        1,4:
+          rojo: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 6
+    inicial:
+      ancho: 8
+      alto: 8
+      cabezal:
+        - 4
+        - 4
+      celdas:
+        3,6:
+          rojo: 3
+    esperado:
+      celdas:
+        4,4:
+          azul: 1
+        3,6:
+          rojo: 3
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 7
+    inicial:
+      ancho: 8
+      alto: 8
+      cabezal:
+        - 4
+        - 4
+      celdas:
+        6,0:
+          rojo: 3
+        5,6:
+          rojo: 3
+    esperado:
+      celdas:
+        6,0:
+          rojo: 3
+        4,4:
+          negro: 1
+          verde: 1
+        5,6:
+          rojo: 3
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 8
+    inicial:
+      ancho: 7
+      alto: 7
+      cabezal:
+        - 3
+        - 3
+      celdas:
+        0,0:
+          rojo: 4
+        2,5:
+          rojo: 3
+        4,2:
+          rojo: 2
+        5,6:
+          rojo: 1
+    esperado:
+      celdas:
+        0,0:
+          rojo: 4
+        4,2:
+          rojo: 2
+        3,3:
+          azul: 1
+          negro: 1
+          rojo: 1
+          verde: 1
+        2,5:
+          rojo: 3
+        5,6:
+          rojo: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 9
+    inicial:
+      ancho: 8
+      alto: 8
+      cabezal:
+        - 4
+        - 4
+      celdas:
+        5,2:
+          rojo: 2
+    esperado:
+      celdas:
+        5,2:
+          rojo: 2
+        4,4:
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 10
+    inicial:
+      ancho: 8
+      alto: 8
+      cabezal:
+        - 4
+        - 4
+      celdas:
+        7,6:
+          rojo: 7
+    esperado:
+      celdas:
+        4,4:
+          negro: 1
+        7,6:
+          rojo: 7
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 11
+    inicial:
+      ancho: 8
+      alto: 8
+      cabezal:
+        - 4
+        - 4
+      celdas:
+        2,1:
+          rojo: 4
+        5,6:
+          rojo: 2
+    esperado:
+      celdas:
+        2,1:
+          rojo: 4
+        4,4:
+          negro: 1
+          rojo: 1
+        5,6:
+          rojo: 2
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 12
+    inicial:
+      ancho: 8
+      alto: 8
+      cabezal:
+        - 4
+        - 4
+      celdas:
+        2,1:
+          rojo: 3
+        6,0:
+          rojo: 1
+    esperado:
+      celdas:
+        6,0:
+          rojo: 1
+        2,1:
+          rojo: 3
+        4,4:
+          rojo: 1
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 13
+    inicial:
+      ancho: 8
+      alto: 8
+      cabezal:
+        - 4
+        - 4
+      celdas:
+        2,1:
+          rojo: 2
+        1,7:
+          rojo: 3
+    esperado:
+      celdas:
+        2,1:
+          rojo: 2
+        4,4:
+          azul: 1
+          rojo: 1
+        1,7:
+          rojo: 3
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 14
+    inicial:
+      ancho: 8
+      alto: 8
+      cabezal:
+        - 4
+        - 4
+      celdas:
+        1,7:
+          rojo: 4
+        6,0:
+          rojo: 2
+    esperado:
+      celdas:
+        6,0:
+          rojo: 2
+        4,4:
+          azul: 1
+          verde: 1
+        1,7:
+          rojo: 4
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 15
+    inicial:
+      ancho: 7
+      alto: 7
+      cabezal:
+        - 3
+        - 3
+      celdas:
+        2,5:
+          rojo: 3
+        4,2:
+          rojo: 4
+        1,1:
+          rojo: 2
+    esperado:
+      celdas:
+        1,1:
+          rojo: 2
+        4,2:
+          rojo: 4
+        3,3:
+          azul: 1
+          rojo: 1
+          verde: 1
+        2,5:
+          rojo: 3
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 16
+    inicial:
+      ancho: 5
+      alto: 5
+      cabezal:
+        - 2
+        - 2
+      celdas:
+        4,0:
+          rojo: 2
+        1,0:
+          rojo: 3
+        4,3:
+          rojo: 4
+    esperado:
+      celdas:
+        1,0:
+          rojo: 3
+        4,0:
+          rojo: 2
+        2,2:
+          negro: 1
+          rojo: 1
+          verde: 1
+        4,3:
+          rojo: 4
+      cabezal: ignorar
+    oculto: true
+borrador: false

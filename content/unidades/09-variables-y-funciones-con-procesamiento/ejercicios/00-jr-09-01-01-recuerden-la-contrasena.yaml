@@ -1,0 +1,366 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-9-1-1-recuerden-la-contrasena
+titulo: Recuerden la contraseña
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 9.1.1
+modo: bloques
+enunciado: |
+  En esta actividad hay que construir un programa que permita que la docente publique 
+  la contraseña de la red, para que todos puedan usarla.
+  La contraseña está anotada en un cuaderno en el fondo del salón, y la docente tiene 
+  que leerla, ir hasta el pizarrón y anotarla, pero no puede sacar el cuaderno de su lugar.
+  ¿Cómo va a hacer la docente para _recordar_ la contraseña?
+
+  ![El escenario final](/media/jr/jr-9-1-1-recuerden-la-contrasena/imagen-1.png)
+
+  > **¿Cómo recordar los valores mientras me muevo?**
+  >
+  > Debería haber algún comando primitivo nuevo y alguna forma nueva de hablar de los datos…
+
+  https://raw.githubusercontent.com/gobstones/curso-InPr-UNQ/master/Proyectos/9.Otras%20herramientas%20avanzadas/1.1.Recuerden%20la%20contrase%C3%B1a/assets/resources/description.pdf "Enunciado de 'Recuerden la contraseña' en PDF"
+contratos: ninguno
+limite_pasos: 500000
+api: |-
+  procedure MoverALaDocenteAl_(dir) {
+    if (not aux_hayDocente())      { BOOM("No puedo darle órdenes a la docente si no está en la celda actual") }
+    if (dir==Norte)                { BOOM("La docente no puede volar")                                         }
+    if (dir==Sur)                  { BOOM("La docente no puede atravesar el piso")                             }
+    if (not puedeMover(dir) && (dir==Este || dir==Oeste)) { BOOM("No puedo pasar por la pared")                }
+    Sacar(aux_colorDeLaDocente())
+    Mover(dir)
+    Poner(aux_colorDeLaDocente())
+  }
+
+  procedure AbrirElCuaderno() {
+    if (not aux_hayDocente())      { BOOM("No puedo darle órdenes a la docente si no está en la celda actual") }
+    if (not aux_hayEscritorio())   { BOOM("La docente no está cerca del cuaderno")                             }
+    if (aux_cuadernoAbierto())     { BOOM("El cuaderno ya está abierto")                                       }
+    Poner(aux_colorDelEscritorio())
+  }
+
+  procedure EscribirLaContraseña_(passwd) {
+    if (not aux_hayDocente())      { BOOM("No puedo darle órdenes a la docente si no está en la celda actual") }
+    if (not aux_hayPizarrón())     { BOOM("La docente no llegó al pizarrón")                                   }
+    if (not aux_pizarrónVacío())   { BOOM("El pizarrón ya está escrito")                                       }
+    if (passwd/=aux_contraseña())  { BOOM("No es la contraseña correcta")                                      }
+    repeat (passwd) { Poner(aux_colorDeContraseña()) }  
+  }
+
+  function laContraseñaEscritaEnElCuaderno() {
+    if (not aux_hayDocente())      { BOOM("No puedo darle órdenes a la docente si no está en la celda actual") }
+    if (not aux_hayEscritorio())   { BOOM("La docente no alcanza a leer la contraseña desde lejos")            }
+    if (not aux_cuadernoAbierto()) { BOOM("El cuaderno no está abierto")                                       }
+    return (nroBolitas(aux_colorDeContraseña()))
+  }
+
+  function aux_colorDeContraseña()  { return (Rojo)  }
+  function aux_colorDeLaDocente()   { return (Negro) }
+  function aux_colorDelEscritorio() { return (Azul)  }
+  function aux_colorDelPizarrón()   { return (Verde) }
+
+  function aux_hayDocente()       { return (hayBolitas(aux_colorDeLaDocente()))   }
+  function aux_hayPizarrón()      { return (hayBolitas(aux_colorDelPizarrón()))   }
+  function aux_hayEscritorio()    { return (hayBolitas(aux_colorDelEscritorio())) }
+  function aux_hayContraseña()    { return (hayBolitas(aux_colorDeContraseña()))  }
+
+  function aux_pizarrónVacío()    { return (aux_hayPizarrón() && not aux_hayContraseña()) }
+  function aux_cuadernoAbierto()  { return (nroBolitas(aux_colorDelEscritorio())==2)      }
+
+  function aux_contraseña() { 
+    IrAlBorde(Este)
+    return (nroBolitas(aux_colorDeContraseña()))
+  }
+tablero: &a1
+  ancho: 6
+  alto: 1
+  cabezal:
+    - 4
+    - 0
+  celdas:
+    0,0:
+      verde: 1
+    4,0:
+      negro: 1
+    5,0:
+      azul: 1
+      rojo: 1
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - Procedimientos primitivos
+    - Mis procedimientos
+    - RepeticionSimple
+    - RepeticionCondicional
+    - AlternativaCompleta
+    - AlternativaSimple
+    - Asignación
+    - EXPRESIONES
+    - Color
+    - Direccion
+    - Numero
+    - nroBolitas
+    - hayBolitas
+    - puedeMover
+    - FuncionesPrimitivas
+    - Mis funciones
+    - OperadorNumerico
+    - OperadorDeComparacion
+    - OperadorDeNegacion
+    - OperadorLogico
+    - siguiente
+    - previo
+    - opuesto
+    - DEFINICIONES
+    - procedures_defnoreturn
+    - DefinicionDeFuncionSimpleConParametrosDeclarativa
+  deshabilitados:
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - AlternativaSimple
+    - AlternativaCompleta
+    - Color
+    - nroBolitas
+    - hayBolitas
+    - puedeMover
+    - OperadorNumerico
+    - OperadorDeComparacion
+    - OperadorDeNegacion
+    - OperadorLogico
+    - siguiente
+    - previo
+    - opuesto
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><variables></variables><block type="Program" id="kf!F$o(k*Bs*L~|Bx/W5" deletable="false" x="76" y="34"><mutation timestamp="1537104518394"></mutation></block></xml>
+vestimenta:
+  nombre: El salón
+  activa: true
+  reglas:
+    - imagen: jr/vestimentas/f993b057f83097d3.png
+      cuando:
+        azul: 0
+        negro: 0
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/644e357f085d17bd.png
+      cuando:
+        azul: 0
+        negro: 1
+        rojo: 0
+        verde: 0
+    - imagen: jr/vestimentas/248c8a98db3ccee6.png
+      cuando:
+        azul: 1
+        negro: 0
+        rojo: "*"
+        verde: 0
+    - imagen: jr/vestimentas/278ad7e91fdc177b.png
+      cuando:
+        azul: 1
+        negro: 1
+        rojo: "*"
+        verde: 0
+    - imagen: jr/vestimentas/9c69e629ba13c81f.png
+      cuando:
+        azul: 2
+        negro: 1
+        rojo: "*"
+        verde: 0
+    - imagen: jr/vestimentas/adeef68a03eaafca.png
+      cuando:
+        azul: 2
+        negro: 0
+        rojo: "*"
+        verde: 0
+    - imagen: jr/vestimentas/d1319f025179edcc.png
+      cuando:
+        azul: 0
+        negro: 0
+        rojo: 0
+        verde: 1
+    - imagen: jr/vestimentas/79ab67299807cfe5.png
+      cuando:
+        azul: 0
+        negro: 1
+        rojo: 0
+        verde: 1
+    - imagen: jr/vestimentas/0051db866a65fbee.png
+      cuando:
+        azul: 0
+        negro: 1
+        rojo: 1
+        verde: 1
+    - imagen: jr/vestimentas/6e66a8a86a7768f4.png
+      cuando:
+        azul: 0
+        negro: 1
+        rojo: 2
+        verde: 1
+    - imagen: jr/vestimentas/c77bdff96245a647.png
+      cuando:
+        azul: 0
+        negro: 1
+        rojo: 3
+        verde: 1
+    - imagen: jr/vestimentas/e4883493ee1df730.png
+      cuando:
+        azul: 0
+        negro: 1
+        rojo: 4
+        verde: 1
+    - imagen: jr/vestimentas/40ff82659838f555.png
+      cuando:
+        azul: 0
+        negro: 1
+        rojo: 5
+        verde: 1
+    - imagen: jr/vestimentas/7b03df073b06280b.png
+      cuando:
+        azul: 0
+        negro: 0
+        rojo: 1
+        verde: 1
+    - imagen: jr/vestimentas/8597bb47d4550a78.png
+      cuando:
+        azul: 0
+        negro: 0
+        rojo: 2
+        verde: 1
+    - imagen: jr/vestimentas/19eb7c93b632b784.png
+      cuando:
+        azul: 0
+        negro: 0
+        rojo: 3
+        verde: 1
+    - imagen: jr/vestimentas/29caa712e32f4008.png
+      cuando:
+        azul: 0
+        negro: 0
+        rojo: 4
+        verde: 1
+    - imagen: jr/vestimentas/6881efb006c37865.png
+      cuando:
+        azul: 0
+        negro: 0
+        rojo: 5
+        verde: 1
+tests:
+  - nombre: Tablero 1
+    inicial: *a1
+    esperado:
+      celdas:
+        0,0:
+          negro: 1
+          rojo: 1
+          verde: 1
+        5,0:
+          azul: 2
+          rojo: 1
+      cabezal: ignorar
+  - nombre: Tablero 2
+    inicial:
+      ancho: 6
+      alto: 1
+      cabezal:
+        - 4
+        - 0
+      celdas:
+        0,0:
+          verde: 1
+        4,0:
+          negro: 1
+        5,0:
+          azul: 1
+          rojo: 2
+    esperado:
+      celdas:
+        0,0:
+          negro: 1
+          rojo: 2
+          verde: 1
+        5,0:
+          azul: 2
+          rojo: 2
+      cabezal: ignorar
+  - nombre: Tablero 3
+    inicial:
+      ancho: 6
+      alto: 1
+      cabezal:
+        - 4
+        - 0
+      celdas:
+        0,0:
+          verde: 1
+        4,0:
+          negro: 1
+        5,0:
+          azul: 1
+          rojo: 3
+    esperado:
+      celdas:
+        0,0:
+          negro: 1
+          rojo: 3
+          verde: 1
+        5,0:
+          azul: 2
+          rojo: 3
+      cabezal: ignorar
+  - nombre: Tablero 4
+    inicial:
+      ancho: 6
+      alto: 1
+      cabezal:
+        - 4
+        - 0
+      celdas:
+        0,0:
+          verde: 1
+        4,0:
+          negro: 1
+        5,0:
+          azul: 1
+          rojo: 4
+    esperado:
+      celdas:
+        0,0:
+          negro: 1
+          rojo: 4
+          verde: 1
+        5,0:
+          azul: 2
+          rojo: 4
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 5
+    inicial:
+      ancho: 6
+      alto: 1
+      cabezal:
+        - 4
+        - 0
+      celdas:
+        0,0:
+          verde: 1
+        4,0:
+          negro: 1
+        5,0:
+          azul: 1
+          rojo: 5
+    esperado:
+      celdas:
+        0,0:
+          negro: 1
+          rojo: 5
+          verde: 1
+        5,0:
+          azul: 2
+          rojo: 5
+      cabezal: ignorar
+    oculto: true
+borrador: false

@@ -1,0 +1,286 @@
+{
+  "unidad": "P11",
+  "titulo": "Listas",
+  "secciones": [
+    {
+      "titulo": "INTRODUCCIÓN A LISTAS",
+      "ejercicios": [
+        {
+          "titulo": "Singular",
+          "imagenes": [],
+          "enunciado": "Escribir la función singularCon_ que dado un elemento describe la lista que tiene únicamente el elemento dado.",
+          "en_papel": false
+        },
+        {
+          "titulo": "El segundo",
+          "imagenes": [],
+          "enunciado": "Escribir la función segundoDe_ que dada una lista, describe el segundo elemento de la lista. Puede asumir que la lista tiene al menos dos elementos.",
+          "en_papel": false
+        },
+        {
+          "titulo": "Es singular",
+          "imagenes": [],
+          "enunciado": "BIBLIOTECA Escribir la función esSingular_ que dada una lista indica si la misma es singular, es decir, si tiene únicamente un elemento. Notar que la función debe ser total.\n\nAYUDA: considerar utilizar esVacía en combinación con otras operaciones primitivas para arribar a una solución.",
+          "en_papel": false
+        },
+        {
+          "titulo": "Las cartas en la mano",
+          "imagenes": [],
+          "enunciado": "Cuando jugamos a las cartas, las cartas que un jugador sostiene en la mano pueden ser pensadas como una lista, en donde el orden es aquel en el que el jugador va a lanzar las cartas a la mesa. Llamamos “mano” a esta lista de cartas. También podemos pensar en un mazo como una lista de cartas, ordenadas de forma tal que la primera carta de la lista es el tope del mazo. Vamos a llamar “mazo” a esta lista. El tipo de los elementos de estas listas es Carta, que ya vimos y usamos en la práctica anterior. Con esto en mente se pide que escriba algunas funciones para un juego de cartas genérico.\n\na. primerCartaDeLaMano_, que dada una “mano” describa la primera carta a jugar.\n\nb. segundaCartaDeLaMano_, que dada una “mano”, describa la segunda carta a jugar.\n\nc. tercerCartaDeLaMano_, que dada una “mano”, describa la tercera carta a jugar.\n\nd. laMano_LuegoDeRobarUnaCartaDe_, que dada una “mano” y un “mazo” describe la mano resultante luego de robar la primera carta del mazo y agregarla a la mano del jugador.\n\ne. laMano_LuegoDeJugarUnaCarta, que dada una “mano”, describe la mano resultante luego de jugar la primera carta de la mano.\n\nf. laMano_LuegoDeJugarLaSegundaCarta, que dada una “mano”, describe la mano resultante luego de jugar exclusivamente la segunda de las cartas.",
+          "en_papel": false
+        },
+        {
+          "titulo": "La tira de cartas",
+          "imagenes": [],
+          "enunciado": "Para un juego particular se necesita armar “tiras” de cartas. Una tira de cartas es una secuencia de cartas en orden creciente, es decir, una lista con un orden particular. Para agregar una carta a una tira (al comienzo de la misma), esta debe ser de diferente palo y de número menor a la primera carta de la tira. Se pide entonces que escriba las siguientes funciones:\n\na. primerasTresCartasDeLaTira_, que dada una “tira”, describe una lista con las primeras 3 cartas de la misma.\n\nb. laMano_TieneJugadaParaAgregarALaTira_, que dada una mano y una tira, indique si la primera carta que puede jugar el jugador puede ser agregada en la tira o no.\n\nc. laTira_DespuésDeJugar_, que dada una tira de cartas y una carta que cumple las condiciones para ser agregada en la misma, describa la tira que resulta de jugar esa carta en esa tira.",
+          "en_papel": false
+        },
+        {
+          "titulo": "Pistas de carreras",
+          "imagenes": [],
+          "enunciado": "Queremos modelar unas pistas de carreras de un juego, para lo cual vamos a utilizar una lista de direcciones. La pista podemos pensarla entonces como dividida en tramos, donde cada tramo va a es la conjunción de dos elementos de la lista. Por ejemplo, la pista [Norte, Norte, Este, Este] es una pista con tres tramos, el primero es una recta, Norte-Norte, el segundo es una curva a la derecha, Norte-Este, y el tercero otra recta al Este, Este-Este.\n\nVamos a decir que el “siguiente tramo”  es el primero de los tramos de una pista. Pedimos entonces que escriba las siguientes funciones:\n\na. sigueRectaEn_, que dada una pista que tiene un siguiente tramo, indique si el siguiente tramo es una recta.\n\nb. sigueCurvaADerechaEn_, que dada una pista que tiene un siguiente tramo, indica si el siguiente tramo es una curva a la derecha.\n\nc. sigueCurvaAIzquierdaEn_, que dada una pista que tiene un siguiente tramo, indica si el siguiente tramo es una curva a la izquierda.\n\nd. hayUnSiguienteTramoEn_, que dada una pista indique si la misma tiene un siguiente tramo. La función debe ser total.\n\ne. sigueUnaCurvaEn_, que dada una pista indique si el siguiente tramo es una curva. La función debe ser total.\n\nf. siguienteTramoEn_EsVálido, que dada una pista que tiene un siguiente tramo, indique si el mismo es válido. Un tramo válido es una recta o una curva.",
+          "en_papel": false
+        }
+      ]
+    },
+    {
+      "titulo": "CONSTRUYENDO LISTAS",
+      "ejercicios": [
+        {
+          "titulo": "Todos igualitos",
+          "imagenes": [],
+          "enunciado": "BIBLIOTECA Escribir la función listaCon_Repetido_Veces que dado un elemento de cualquier tipo y un número, describe una lista que tiene tantos elementos como el número dado, en donde cada elemento es el dado.\n\nEjemplo: listaCon_Repetido_Veces(Rojo, 4) describe la lista [Rojo, Rojo, Rojo, Rojo].",
+          "en_papel": false
+        },
+        {
+          "titulo": "Todos seguiditos",
+          "imagenes": [],
+          "enunciado": "BIBLIOTECA Escribir la función listaDesde_Hasta_ que dados dos enumerativos (por ejemplo, números), en donde el primero es más chico que el segundo, describe la lista que va del primero de los elementos, al segundo de los elementos, pasando por cada elemento intermedio.\n\nEjemplo: listaDesde_Hasta_(3, 7) describe la lista [3,4,5,6,7], y listaDesde_Hasta_(Azul, Rojo) describe la lista [Azul, Negro, Rojo].",
+          "en_papel": false
+        },
+        {
+          "titulo": "Vacía o con cosas",
+          "imagenes": [],
+          "enunciado": "BIBLIOTECA Escribir la función singular_Si_ que dado un elemento de cualquier tipo, y un booleano que actúa de condición, describe una lista del tipo del elemento dado con las siguientes características. Si el booleano dado es verdadero, entonces la lista será una lista con un único elemento, el dado. Si en cambio es falso, será una lista vacía.",
+          "en_papel": false
+        }
+      ]
+    },
+    {
+      "titulo": "RECORRIENDO LISTAS Y ACUMULANDO",
+      "ejercicios": [
+        {
+          "titulo": "¿Cuántos son?",
+          "imagenes": [],
+          "enunciado": "BIBLIOTECA Escribir la función longitudDe_, que dada una lista cualquiera, describa la cantidad de elementos de la misma. Ejemplo: longitudDe_([Azul,Azul,Verde,Rojo]) describe 4.",
+          "en_papel": false
+        },
+        {
+          "titulo": "¿Y cuánto suman?",
+          "imagenes": [],
+          "enunciado": "BIBLIOTECA Escribir la función sumatoriaDe_, que dada una lista de números, describa la suma de todos los elementos de la misma. Ejemplo: sumatoriaDe_([1,10,15,7,9]) describe el número 42, porque 1+10+15+7+9 es igual a 42.",
+          "en_papel": false
+        },
+        {
+          "titulo": "¿Y cuánto multiplican?",
+          "imagenes": [],
+          "enunciado": "BIBLIOTECA Escribir la función productoriaDe_, que dada una lista de números, describa el producto de todos los elementos de la misma. Ejemplo: productoriaDe_([1,5,7,9]) describe el número 315, porque 1*5*7*9 es igual a 315.",
+          "en_papel": false
+        },
+        {
+          "titulo": "Puntaje de cartas",
+          "imagenes": [],
+          "enunciado": "Escribir la función puntosEn_, que dada una mano (lista de Carta) describe la cantidad de puntos que el jugador tiene en su mano, donde:\n\n1. Cada carta otorga tantos puntos como el número de la carta\n\n2. Las cartas que son figuras otorgan todas 20 puntos.",
+          "en_papel": false
+        }
+      ]
+    },
+    {
+      "titulo": "RECORRIENDO LISTAS Y CONSTRUYENDO OTRAS",
+      "ejercicios": [
+        {
+          "titulo": "Aumentados",
+          "imagenes": [],
+          "enunciado": "Escribir la función elementosDe_aumentadosEn_, que dada una lista de números, y un número que representa una cantidad a aumentar, describe la lista en donde cada elemento fue aumentado en la cantidad dada. Ejemplo: elementosDe_aumentadosEn_([1,5,7,9], 3) describe la lista [4,8,10,12].",
+          "en_papel": false
+        },
+        {
+          "titulo": "Opuestos",
+          "imagenes": [],
+          "enunciado": "BIBLIOTECA Escribir la función opuestasDe_, que dada una lista de direcciones describe la lista donde cada elemento es la dirección opuesta a la misma. Ejemplo: opuestasDe_([Norte, Este, Este]) describe la lista [Sur, Oeste, Oeste].",
+          "en_papel": false
+        },
+        {
+          "titulo": "Siguientes",
+          "imagenes": [],
+          "enunciado": "BIBLIOTECA Escribir la función siguientesDe_, que dada una lista de elementos de algún tipo enumerativo primitivo (Color, Dirección, Número, Booleano) describe la lista donde cada elemento es el siguiente del dado.Ejemplo: siguientesDe_([Norte, Este, Este]) describe la lista [Este, Sur, Sur] y siguientesDe_([Rojo, Azul, Verde, Azul]) describe la lista [Verde, Negro, Azul, Negro]",
+          "en_papel": false
+        },
+        {
+          "titulo": "El toque de Midas",
+          "imagenes": [],
+          "enunciado": "Escribir la función transformadasTodasEnOro_, que dada una lista de cartas describe la lista donde cada elemento es la misma carta, pero de Oros. Por ejemplo, s la lista tiene el 7 de Bastos y el 3 de Espadas, se debe devolver la lista con el 7 de Oros y el 3 de Oros.",
+          "en_papel": false
+        },
+        {
+          "titulo": "Reverso",
+          "imagenes": [],
+          "enunciado": "BIBLIOTECA Escribir la función reversoDe_, que dada una lista describe su reverso.\n\nEjemplo: reversoDe_([Rojo, Azul, Negro, Verde]) describe la lista [Verde, Negro, Azul, Rojo].",
+          "en_papel": false
+        }
+      ]
+    },
+    {
+      "titulo": "FILTRANDO LISTAS",
+      "ejercicios": [
+        {
+          "titulo": "Solo los pares",
+          "imagenes": [],
+          "enunciado": "Escribir la función paresDe_, que dada una lista de números describe una lista solo con los pares de dicha lista.\n\nEjemplo: paresDe_([1, 4, 2, 3, 7, 8, 9]) describe la lista [4, 2, 8].",
+          "en_papel": false
+        },
+        {
+          "titulo": "Solo los impares",
+          "imagenes": [],
+          "enunciado": "Escribir la función imparesDe_, que dada una lista de números describe una lista solo con los impares de dicha lista.\n\nEjemplo: imparesDe_([1, 4, 2, 3, 7, 8, 9]) describe la lista [1, 3, 7, 9].",
+          "en_papel": false
+        },
+        {
+          "titulo": "Sacando elementos",
+          "imagenes": [],
+          "enunciado": "BIBLIOTECA Escribir la función elementosDe_SinAparicionesDe_, que dada una lista de elementos de cualquier tipo y un elemento, describe una lista solo con los elementos de la lista original que no son el elemento dado, es decir, la lista donde se quitaron todas las apariciones del elemento dado.\n\nEjemplo: elementoDe_SinAparicionesDe_([1, 4, 1, 3, 1, 8, 9], 1) describe la lista [4, 3, 8, 9].",
+          "en_papel": false
+        },
+        {
+          "titulo": "Sacando cartas",
+          "imagenes": [],
+          "enunciado": "Escribir la función soloLasFigurasDe_, que dada una lista de cartas, describe una lista solo con aquellas cartas que son figuras.",
+          "en_papel": false
+        }
+      ]
+    },
+    {
+      "titulo": "BUSCANDO EN LISTAS",
+      "ejercicios": [
+        {
+          "titulo": "¿Está o no está?",
+          "imagenes": [],
+          "enunciado": "BIBLIOTECA Escribir la función contiene_A_, que dada una lista de elementos de cualquier tipo, y un elemento, indica si el elemento dado está en la lista.\n\nEjemplo: contiene_A_([1, 4, 2, 3, 7, 8, 9], 3) describe verdadero, ya que 3 está en la lista, mientras que contiene_A_([1, 4, 2, 3, 7, 8, 9], 6) describe falso, ya que 6 no está en la lista.",
+          "en_papel": false
+        },
+        {
+          "titulo": "Dónde está",
+          "imagenes": [],
+          "enunciado": "BIBLIOTECA Escribir la función índiceEn_De_, que dada una lista de elementos de cualquier tipo, y un elemento, describe la primera ubicación de la lista en la que se encuentra dicho elemento. Puede asumir que el elemento está en la lista.\n\nEjemplo: índiceEn_De_([1, 4, 2, 3, 7, 3, 9], 3) describe 4, ya que 3 está en la cuarta posición de la lista, mientras que índiceEn_De_([1, 4, 2, 3, 7, 3, 9], 4) describe 2, ya que 4 está en la segunda posición de la lista.",
+          "en_papel": false
+        },
+        {
+          "titulo": "Cuántas veces está",
+          "imagenes": [],
+          "enunciado": "BIBLIOTECA Escribir la función cantidadDeAparicionesEn_De_, que dada una lista de elementos de cualquier tipo, y un elemento, describe la cantidad de veces que dicho elemento aparece en la lista.\n\nEjemplo: cantidadDeAparicionesEn_De_([1, 4, 2, 3, 7, 3, 9], 3) describe 4, ya que 3 está en la cuarta posición de la lista, mientras que íindiceEn_De_([1, 4, 2, 3, 7, 3, 9], 4) describe 2, ya que 4 está en la segunda posición de la lista.",
+          "en_papel": false
+        },
+        {
+          "titulo": "Ni grande, ni chico",
+          "imagenes": [],
+          "enunciado": "Escribir la función hayAlgunoDe_Entre_Y_, que dada una lista de números y dos números que describen la cota mínima y máxima respectivamente, indica si algún elemento de la lista dada está entre la cota dada, inclusive.\n\nEjemplo: hayAlgunoDe_Entre_Y_([1, 4, 8], 3, 5) describe verdadero, ya que 4 está entre 3 y 5.",
+          "en_papel": false
+        },
+        {
+          "titulo": "Se carteó",
+          "imagenes": [],
+          "enunciado": "Escribir la función hayAlgúnAsEn_, que dada una lista de cartas, indica si en dicha lista hay alguna que sea un as (un 1).",
+          "en_papel": false
+        }
+      ]
+    },
+    {
+      "titulo": "MÍNIMOS Y MÁXIMOS",
+      "ejercicios": [
+        {
+          "titulo": "El más chico de la lista",
+          "imagenes": [],
+          "enunciado": "BIBLIOTECA Escribir la función minimoElementoEn_, que dada una lista de números describe el número más chico en la lista.\n\nEjemplo: minimoElementoEn_([5, 4, 2, 3, 7, 8, 9]) describe 2.",
+          "en_papel": false
+        },
+        {
+          "titulo": "El más grande de la lista",
+          "imagenes": [],
+          "enunciado": "BIBLIOTECA Escribir la función máximoElementoEn_, que dada una lista de números describe el número más grande en la lista.\n\nEjemplo: máximoElementoEn_([5, 4, 2, 3, 7, 8, 9]) describe 9.",
+          "en_papel": false
+        },
+        {
+          "titulo": "La mejor carta",
+          "imagenes": [],
+          "enunciado": "Escribir la función laMejorCartaEn_ParaTira_, que dada una lista de cartas, describe la mejor posible para sumar a una tira. Recordemos que para sumar a una tira se debe jugar una carta que sea menor a la primera de la tira y de distinto palo. Por otro lado, el concepto de mejor está dado por el palo de la carta jugada, donde Oro es la mejor posible, seguido de Copas, luego Espadas y finalmente Bastos.",
+          "en_papel": false
+        }
+      ]
+    },
+    {
+      "titulo": "OTROS EJERCICIOS COMPLEJOS SOBRE LISTAS",
+      "ejercicios": [
+        {
+          "titulo": "Todos hasta",
+          "imagenes": [],
+          "enunciado": "BIBLIOTECA Escribir las funciones elementosEn_Hasta_ y elementosEn_AntesDe_, que dada una lista de elementos y un índice (posición de la lista), describe la lista de todos los elementos en la original hasta dicho índice (incluyéndolo en la primera y sin incluirlo en la segunda).\n\nEjemplo: elementosEn_Hasta_([5, 4, 2, 3, 7, 8, 9], 4) describe la lista [5, 4, 2, 3], es decir, todos los elementos hasta la posición 4. elementosEn_AntesDe_([5, 4, 2, 3, 7, 8, 9], 4) describe la lista [5, 4, 2], es decir, todos los elementos que están antes de la posición 4.",
+          "en_papel": false
+        },
+        {
+          "titulo": "Todos desde",
+          "imagenes": [],
+          "enunciado": "BIBLIOTECA Escribir las funciones elementosEn_Desde_ y elementosEn_DespuésDe_, que dada una lista de elementos y un índice (posición de la lista), describe la lista de todos los elementos en la original desde dicho índice (incluyéndolo en la primera y sin incluirlo en la segunda).\n\nEjemplo: elementosEn_Desde_([5, 4, 2, 3, 7, 8, 9], 4) describe la lista [3, 7, 8, 9], es decir, todos los elementos desde la posición 4. elementosEn_DespuésDe_([5, 4, 2, 3, 7, 8, 9], 4) describe la lista [7, 8, 9], es decir, todos los elementos que están después de la posición 4.",
+          "en_papel": false
+        },
+        {
+          "titulo": "Sin elemento",
+          "imagenes": [],
+          "enunciado": "BIBLIOTECA Escribir la función elementosEn_SinPrimeraApariciónDe_, que dada una lista de elementos y un elemento que puede o no estar en la lista, describe la lista sin la primera aparición de dicho elemento.\n\nEjemplo: elementosEn_SinPrimeraApariciónDe_([5, 4, 2, 3, 4, 8, 9], 4) describe la lista [5, 2, 3, 4, 8, 9], es decir, todos los elementos menos el primer 4.\n\nAyuda: Puede implementarse mediante la utilización de las funciones previamente realizadas.",
+          "en_papel": false
+        },
+        {
+          "titulo": "Sacando las copias",
+          "imagenes": [],
+          "enunciado": "BIBLIOTECA Escribir la función sinDuplicados_, que dada una lista de elementos, describe la lista sin duplicados.Ejemplo: sinDuplicados_([7, 5, 2, 2, 7, 8, 5]) describe la lista [7, 5, 2, 8], o [2, 7, 8, 5], dependiendo de la estrategia que elija para solucionar el problema.",
+          "en_papel": false
+        },
+        {
+          "titulo": "Clonando",
+          "imagenes": [],
+          "enunciado": "1. Escribir la función laLista_Clonada_Veces, que dada una lista de elementos, y un número, describe la lista que resulta de clonar tantas veces como el número dado, con todos los elementos en el orden original.Ejemplo: laLista_Clonada_Veces([Rojo, Verde, Azul], 3) describe la lista [Rojo, Verde, Azul, Rojo, Verde, Azul, Rojo, Verde, Azul].\n\n2. Escribir la función losElementosDe_Clonados_Veces, que dada una lista de elementos, y un número, describe la lista que resulta de clonar tantas veces como el número dado cada uno de los elementos de la lista en el orden original.Ejemplo: losElementosDe_Clonados_Veces([Rojo, Verde, Azul], 3) describe la lista [Rojo, Rojo, Rojo, Verde, Verde, Verde, Azul, Azul, Azul].",
+          "en_papel": false
+        },
+        {
+          "titulo": "¿Ordenada?",
+          "imagenes": [],
+          "enunciado": "BIBLIOTECA Construir la función estáOrdenada_ que, dada una lista de números indica si está ordenada de menor a mayor. Para que una lista esté ordenada, cada elemento debe ser menor o igual al que le sigue.Ejemplo: estáOrdenada_([1, 7, 9, 15]) describe Verdadero, mientras que estáOrdenada_([2, 15, 9, 7]) describe Falso.\n\nAyuda: ¿La solución propuesta requirió el uso de variables que recuerdan valores diferentes a la lista que todavía falta recorrer? Si fue así, considerar ofrecer una solución que NO utilice variables además de la que se utiliza para recordar la lista a recorrer.",
+          "en_papel": false
+        },
+        {
+          "titulo": "Ordenando",
+          "imagenes": [],
+          "enunciado": "BIBLIOTECA Escribir la función laLista_Ordenada, que dada una lista de números, describe la misma lista con los elementos ordenados.Ejemplo: laLista_Ordenada([2, 15, 9, 7]) describe la lista [2, 7, 9, 15].\n\nAyuda: Se sugiere la siguiente estrategia:\n\na. Busque el elemento más chico en la lista y agrégalo al resultado\n\nb. Borre el elemento más chico de la lista original.\n\nc. Repita a y b hasta que la lista original esté vacía.",
+          "en_papel": false
+        },
+        {
+          "titulo": "Algo de listas de listas",
+          "imagenes": [],
+          "enunciado": "Podemos también trabajar con listas dentro de listas. Los dos primeros nos pueden ayudar en algunas soluciones que impliquen esto, y los siguientes trabajan listas de listas:\n\n1. Escriba la función losPrimeros_De_ que dado un número y una lista de elementos, describe la lista que contiene los primeros N elementos de la lista dada, donde N es el número dado.Ejemplo: losPrimeros_De_(3, [2, 15, 9, 7, 21]) describe la lista [2, 15, 9].\n\n2. Escriba la función lista_SinLosPrimeros_ que dada una lista de elementos y un número, describe la lista original sin los primeros N elementos, donde N es el número dado.Ejemplo: lista_SinLosPrimeros_([2, 15, 9, 7, 21], 3) describe la lista [7, 21].\n\n3. Escriba la función lista_AgrupadaDeA_ que dada una lista de elementos y un número, describe una lista de listas en donde cada lista interna es un grupo de los siguientes N elementos de la lista original, donde N es el número dado. La última lista contiene los elementos restantes, incluso si no forman un grupo de N elementos.Ejemplo: lista_AgrupadaDeA_([2, 15, 9, 7, 21, 3, 10], 3) describe la lista de listas [[2, 15, 9], [7, 21, 3], [10]].\n\n4. Escriba la función lista_Desagrupada que dada una lista de listas de elementos, donde cada lista interna es un grupo, describe la lista que contiene a todos los elementos de cada uno de los grupos, en el orden dado por el grupo, y su posición dentro del grupo.Ejemplo: lista_Desagrpada([[2, 15, 9], [7, 21, 3], [10]]) describe la lista [2, 15, 9, 7, 21, 3, 10].\n\n5. Escriba la función combinarCadaElementoDe_Con_ que dadas dos lista de elementos del mismo tipo, describe la lista de listas que resulta de agrupar el primer elemento de la primera lista con el primer elemento de la segunda lista, el segundo de la primera lista con el segundo de la segunda lista, etc.Ejemplo: combinarCadaElementoDe_Con_([2, 15, 9], [7, 21, 3]) describe la lista de listas [[2, 7], [15, 21], [9, 3]].",
+          "en_papel": false
+        },
+        {
+          "titulo": "Listas como conjuntos",
+          "imagenes": [],
+          "enunciado": "BIBLIOTECA Con listas podemos modelar conjuntos matemáticos. Podemos para ello crear un registro que “envuelva” a la lista en cuestión, y pensar operaciones para ese registro. Usaremos el siguiente tipo de datos:",
+          "en_papel": false
+        },
+        {
+          "titulo": "type Conjunto is record {",
+          "imagenes": [],
+          "enunciado": "```gobstones\n  /*\n    PROPÓSITO: Modela un conjunto, en el sentido matemático.\n    INVARIANTE DE REPRESENTACIÓN:\n      * La lista de elementos no contiene duplicados.\n  */\n  field elementos // Lista de “Elemento”\n}\n```\n\n1. Escriba la función conjuntoCon_ que dada una lista con los elementos que pertenecen al conjunto, describe un conjunto con los elementos dados. Tener en cuenta la invariante de representación de los conjuntos, que no pueden tener dos veces el mismo elemento, incluso si este elemento aparece múltiples veces en la lista dada al momento de creación.\n\n2. Escriba la función uniónDe_Con_ que dados dos conjuntos describa el conjunto resultante de unir todos los elementos del primero con todos los elementos del segundo.\n\n3. Escriba la función intersecciónDe_Con_ que dados dos conjuntos describa el conjunto resultante de intersecar todos los elementos del primero con todos los elementos del segundo, es decir, solo aquellos elementos que están en ambos conjuntos al mismo tiempo.\n\n4. Escriba la función es_SubconjuntoDe_ que dados dos conjuntos describa si el primero de los conjuntos es un subconjunto del segundo. Es decir, si todos los elementos del primero están en el segundo.\n\n5. Escriba la función es_IgualA_ que dados dos conjuntos describa si son iguales. Recordar que en los conjuntos el orden de los elementos no es relevante así que para que dos conjuntos sean iguales lo único que hay que verificar es que tengan exactamente los mismos elementos.",
+          "en_papel": false
+        }
+      ]
+    }
+  ]
+}

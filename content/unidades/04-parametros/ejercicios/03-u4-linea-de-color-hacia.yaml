@@ -1,0 +1,83 @@
+slug: u4-linea-de-color-hacia
+titulo: Línea de un color hacia una dirección
+seccion: Parámetros
+enunciado: |-
+  Escribir `DibujarLíneaDe_Hacia_DeLargo_(color, dirección, largo)` que, repetidamente, ponga una bolita de `color` en la celda actual y avance una celda hacia `dirección`, `largo` veces. Al terminar, el cabezal queda en la celda siguiente al final de la línea.
+
+  Por ejemplo, `DibujarLíneaDe_Hacia_DeLargo_(Rojo, Este, 3)` desde (0,0) pone rojas en (0,0), (1,0) y (2,0) y deja el cabezal en (3,0).
+
+  ¿Cuál es la precondición? Tiene que mencionar a los parámetros.
+contratos: completo
+ejecutar: DibujarLíneaDe_Hacia_DeLargo_(Rojo, Este, 3)
+estructura:
+  - define_procedimiento: DibujarLíneaDe_Hacia_DeLargo_
+  - usa: parametros
+tablero:
+  ancho: 5
+  alto: 5
+  cabezal:
+    - 0
+    - 0
+tests:
+  - nombre: Rojo, Este, 3
+    ejecutar: DibujarLíneaDe_Hacia_DeLargo_(Rojo, Este, 3)
+    inicial:
+      ancho: 4
+      alto: 1
+    esperado:
+      celdas:
+        0,0:
+          rojo: 1
+        1,0:
+          rojo: 1
+        2,0:
+          rojo: 1
+      cabezal:
+        - 3
+        - 0
+  - nombre: Azul, Norte, 2
+    ejecutar: DibujarLíneaDe_Hacia_DeLargo_(Azul, Norte, 2)
+    inicial:
+      ancho: 3
+      alto: 5
+      cabezal:
+        - 1
+        - 1
+    esperado:
+      celdas:
+        1,1:
+          azul: 1
+        1,2:
+          azul: 1
+      cabezal:
+        - 1
+        - 3
+  - nombre: Verde, Oeste, 2
+    ejecutar: DibujarLíneaDe_Hacia_DeLargo_(Verde, Oeste, 2)
+    inicial:
+      ancho: 4
+      alto: 1
+      cabezal:
+        - 3
+        - 0
+    esperado:
+      celdas:
+        2,0:
+          verde: 1
+        3,0:
+          verde: 1
+      cabezal:
+        - 1
+        - 0
+    oculto: true
+  - nombre: "Sin lugar: BOOM"
+    ejecutar: DibujarLíneaDe_Hacia_DeLargo_(Rojo, Este, 3)
+    inicial:
+      ancho: 3
+      alto: 1
+    esperado:
+      boom: true
+hints:
+  - 'Lo que se repite es "poner y avanzar": repeat (largo) { ... }.'
+  - "Adentro: Poner(color) y Mover(dirección), usando los parámetros."
+  - "Precondición: hay al menos largo celdas hacia dirección desde la actual (porque avanza también después de la última)."

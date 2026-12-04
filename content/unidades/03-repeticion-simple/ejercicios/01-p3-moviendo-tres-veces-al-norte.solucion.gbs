@@ -1,0 +1,9 @@
+procedure Mover3VecesAlNorte()
+  /*
+    PROPÓSITO: Mover el cabezal 3 celdas al Norte.
+    PRECONDICIONES:
+      * Hay al menos 3 celdas al Norte de la celda actual.
+  */
+{
+  repeat (3) { Mover(Norte) }
+}

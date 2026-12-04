@@ -1,0 +1,9 @@
+slug: p11-es-singular
+titulo: Es singular
+seccion: Introducción a listas
+fuente: Guía P11
+borrador: true
+enunciado: |-
+  BIBLIOTECA Escribir la función esSingular_ que dada una lista indica si la misma es singular, es decir, si tiene únicamente un elemento. Notar que la función debe ser total.
+
+  AYUDA: considerar utilizar esVacía en combinación con otras operaciones primitivas para arribar a una solución.

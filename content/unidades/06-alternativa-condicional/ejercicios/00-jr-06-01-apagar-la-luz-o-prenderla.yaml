@@ -1,0 +1,224 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-6-1-apagar-la-luz-o-prenderla
+titulo: Apagar la luz, o prenderla
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 6.1
+modo: bloques
+enunciado: |
+  En este proyecto tenés que construir y probar un procedimiento "`Simular interruptor de luz`" que funcione 
+  como un interruptor de luz; o sea, prender la luz si está apagada y apagarla si está prendida. 
+  Para representar una luz apagada vamos a usar una bolita negra, y para representar una luz prendida vamos 
+  a usar una bolita azul. 
+  Entonces, los tableros iniciales y sus correspondientes tableros finales pueden ser los siguientes:
+
+  ![Tablero inicial 1 con su tablero final](/media/jr/jr-6-1-apagar-la-luz-o-prenderla/imagen-1.png)
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  ![Tablero inicial 2con su tablero final](/media/jr/jr-6-1-apagar-la-luz-o-prenderla/imagen-2.png)
+
+  Nuevamente tenemos más de un tablero inicial diferente, y el mismo programa debe funcionar en los dos, 
+  aunque solo en los que la celda inicial tenga una bolita azul o una negra y nada más. 
+  Pero, ¿cómo hacer para saber si "`Prender la luz`" o "`Apagar la luz`"? 
+  Una vez más, tenés que explorar el entorno para encontrar las herramientas que hacen falta.
+
+  > **Ayuda**
+  >
+  >Para ayudarte en la búsqueda, te puede servir el siguiente diálogo:
+  > - ¿Cuándo decimos que la luz está prendida? 
+  > - &nbsp;&nbsp; Cuando hay una bolita de color azul.
+  > - Y _**si**_ hay una bolita azul, ¿_**entonces**_ qué hay que hacer?
+  > - &nbsp;&nbsp; Apagar la luz.
+  > - ¿Cómo se apaga la luz?
+  > - &nbsp;&nbsp; Sacando la bolita azul, y poniendo una negra.
+  > - ¿Y _**si no**_ hay una bolita azul?
+  > - &nbsp;&nbsp; Hay que prender la luz, porque si no hay bolita azul, entonces hay bolita negra, 
+  >   y eso quiere decir que la luz está apagada.
+  >
+  >¡No te olvides de definir procedimientos para las subtareas!
+contratos: ninguno
+limite_pasos: 500000
+tablero: &a1
+  ancho: 3
+  alto: 3
+  cabezal:
+    - 1
+    - 1
+  celdas:
+    1,1:
+      negro: 1
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - Procedimientos primitivos
+    - Mis procedimientos
+    - RepeticionSimple
+    - AlternativaCompleta
+    - EXPRESIONES
+    - Color
+    - Direccion
+    - Numero
+    - nroBolitas
+    - hayBolitas
+    - FuncionesPrimitivas
+    - OperadorNumerico
+    - siguiente
+    - previo
+    - opuesto
+    - DEFINICIONES
+    - procedures_defnoreturn
+  deshabilitados:
+    - Mover
+    - IrAlBorde
+    - RepeticionSimple
+    - Direccion
+    - Numero
+    - nroBolitas
+    - OperadorNumerico
+    - siguiente
+    - previo
+    - opuesto
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><variables></variables><block type="Program" id="acf%Eap8L5YeaDps++1X" deletable="false" movable="false" editable="false" x="30" y="30"><mutation timestamp="1647009594280"></mutation></block><block type="procedures_defnoreturnnoparams" id="C%!v}6?|T[I?W?=YgL|J" x="37" y="120"><field name="NAME">Simular interruptor de luz</field><statement name="STACK"><shadow type="ComandoCompletar" id="2#TTTTz*0P)7K}orYXa?"></shadow></statement></block></xml>
+vestimenta:
+  nombre: Apagar la luz, o prenderla
+  activa: true
+  reglas:
+    - imagen: jr/vestimentas/38421cc865ddd146.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/873cb1985c722f64.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/7740fe701074817a.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 0
+        rojo: 0
+tests:
+  - nombre: Tablero 1
+    inicial: *a1
+    esperado:
+      celdas:
+        1,1:
+          azul: 1
+      cabezal: ignorar
+  - nombre: Tablero 2
+    inicial:
+      ancho: 3
+      alto: 3
+      cabezal:
+        - 1
+        - 1
+      celdas:
+        1,1:
+          azul: 1
+    esperado:
+      celdas:
+        1,1:
+          negro: 1
+      cabezal: ignorar
+  - nombre: Tablero 3
+    inicial:
+      ancho: 3
+      alto: 3
+      cabezal:
+        - 0
+        - 1
+      celdas:
+        0,1:
+          negro: 1
+    esperado:
+      celdas:
+        0,1:
+          azul: 1
+      cabezal: ignorar
+  - nombre: Tablero 4
+    inicial:
+      ancho: 3
+      alto: 3
+      cabezal:
+        - 1
+        - 2
+      celdas:
+        1,2:
+          azul: 1
+    esperado:
+      celdas:
+        1,2:
+          negro: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 5
+    inicial:
+      ancho: 3
+      alto: 3
+      cabezal:
+        - 2
+        - 1
+      celdas:
+        2,1:
+          negro: 1
+    esperado:
+      celdas:
+        2,1:
+          azul: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 6
+    inicial:
+      ancho: 3
+      alto: 3
+      cabezal:
+        - 0
+        - 2
+      celdas:
+        0,2:
+          azul: 1
+    esperado:
+      celdas:
+        0,2:
+          negro: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 7
+    inicial:
+      ancho: 3
+      alto: 3
+      cabezal:
+        - 2
+        - 0
+      celdas:
+        2,0:
+          negro: 1
+    esperado:
+      celdas:
+        2,0:
+          azul: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 8
+    inicial:
+      ancho: 3
+      alto: 3
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        0,0:
+          azul: 1
+    esperado:
+      celdas:
+        0,0:
+          negro: 1
+      cabezal: ignorar
+    oculto: true
+borrador: false

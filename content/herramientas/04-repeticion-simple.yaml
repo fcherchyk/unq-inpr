@@ -1,0 +1,5 @@
+slug: repeticion-simple
+nombre: Repetición simple
+descripcion: >-
+  repeat(n) { ... } repite un bloque de comandos una cantidad fija de veces.
+habilita: [repeticion]

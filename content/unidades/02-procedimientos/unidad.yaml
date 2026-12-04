@@ -1,0 +1,142 @@
+slug: procedimientos
+numero: 2
+titulo: Procedimientos y estrategias de solución
+guia: P2
+resumen: >-
+  Definir comandos propios con procedimientos, dividir problemas en subtareas y representar elementos del problema con bolitas.
+herramientas: [ procedimientos ]
+videos:
+  - youtube: M-l1xvCkB-8
+    titulo: 2.A. Criterios para el curso
+    duracion: "4:53"
+    capitulos:
+      - { t: "00:16", titulo: Recomendaciones }
+      - { t: "01:26", titulo: Indagación y práctica }
+      - { t: "02:38", titulo: Indentación }
+      - { t: "03:20", titulo: Contratos }
+      - { t: "04:07", titulo: Consejo }
+    diapositivas:
+      - titulo: Cómo trabajar en el curso
+        puntos:
+          - "Primero las actividades de indagación, después la teoría, después la práctica."
+          - "Todo código va indentado y con contrato desde que se pide."
+          - "Leer el enunciado completo y pensar la estrategia antes de escribir código."
+  - youtube: 73tp9JSn57I
+    titulo: 2.B. Procedimientos
+    duracion: "12:58"
+    capitulos:
+      - { t: "00:13", titulo: Procedimientos }
+      - { t: "03:43", titulo: Definición }
+      - { t: "04:15", titulo: Invocación }
+      - { t: "04:49", titulo: Reutilización y modificación }
+      - { t: "06:00", titulo: Procedimientos en texto }
+      - { t: "09:29", titulo: Contrato }
+    diapositivas:
+      - titulo: Definir y usar procedimientos
+        puntos:
+          - "Un procedimiento es un comando nuevo con nombre: se define una vez y se invoca muchas."
+          - "El nombre empieza con mayúscula y dice qué hace: PonerUnaDeCada()."
+          - "Cada procedimiento lleva su contrato: propósito y precondiciones."
+        codigo: |
+          procedure PonerUnaDeCada()
+            /*
+              PROPÓSITO: Pone una bolita de cada color en la celda actual.
+              PRECONDICIONES: Ninguna.
+            */
+          {
+            Poner(Azul)  Poner(Negro)
+            Poner(Rojo)  Poner(Verde)
+          }
+  - youtube: eN_aL4ty7jo
+    titulo: 2.C. Representación de problemas
+    duracion: "9:41"
+    capitulos:
+      - { t: "00:18", titulo: Vestimentas y abstracción }
+      - { t: "03:58", titulo: Procedimientos primitivos }
+      - { t: "04:35", titulo: Niveles }
+      - { t: "07:10", titulo: Representación en texto }
+    diapositivas:
+      - titulo: Las bolitas representan cosas
+        puntos:
+          - "Una \"vestimenta\" le da significado a las bolitas: una verde puede ser un árbol, una roja una semilla."
+          - "Los procedimientos de representación (PonerUnÁrbol()) esconden cómo se codifica cada elemento."
+          - "Se programa en niveles: arriba se habla del problema, abajo de bolitas."
+  - youtube: u2hzzbqbZ_0
+    titulo: 2.D. Estrategias de solución
+    duracion: "13:16"
+    capitulos:
+      - { t: "01:21", titulo: Tareas y subtareas }
+      - { t: "04:52", titulo: Nombres }
+      - { t: "06:15", titulo: Estrategias }
+      - { t: "08:12", titulo: Metodología top-down }
+      - { t: "09:33", titulo: Metodología bottom-up }
+    diapositivas:
+      - titulo: Dividir en subtareas
+        puntos:
+          - "Un problema complejo se divide en subtareas, cada una con un procedimiento con buen nombre."
+          - "Top-down: se parte del problema, se escriben contratos de las subtareas y se usan antes de programarlas."
+          - "Bottom-up: se programan primero las piezas chicas y se combinan."
+  - youtube: fQc04wUK8Gw
+    titulo: Solución 2.A. Lucho enciende las luces
+    duracion: "12:15"
+    diapositivas:
+      - titulo: Una solución paso a paso
+        puntos:
+          - "Ejemplo resuelto de procedimientos: identificar subtareas, nombrarlas, escribir contratos y combinarlas."
+actividades_papel:
+  - titulo: Las pirámides de Gobstones
+    enunciado: |-
+      Escribir un programa para cumplir con los propósitos de cada uno de los ítems que se indican más adelante. Para ello, deben utilizarse los procedimientos indicados a continuación.
+
+      ```gobstones
+      procedure DibujarBase()
+        /*
+          PROPÓSITO: Dibuja una base de pirámide de 5 celdas de lado
+          PRECONDICIONES: 
+            * La celda actual debe estar vacía
+            * Debe haber cuatro celdas vacías al Este del cabezal
+        */
+      procedure DibujarMedio()
+        /* PROPÓSITO: Dibuja un sector del medio de pirámide 
+             de 3 celdas de lado
+           PRECONDICIONES: 
+            * La celda actual debe estar vacía
+            * Debe haber dos celdas vacías al Este del cabezal 
+        */
+      procedure DibujarPunta()
+        /*
+          PROPÓSITO: Dibuja una punta de pirámide
+          PRECONDICIONES: 
+            * La celda actual debe estar vacía
+        */
+      ```
+
+      ¡Recordar! Para cada ítem que sigue debe comenzarse redactando el contrato correspondiente, y de ser necesario, se deben definir subtareas para construir su solución, expresándolas mediante procedimientos (y en ese caso se deben escribir primero los contratos de los mismos y utilizarlos ANTES de dar su código).
+
+      a. Una pirámide.
+
+      b. Una pirámide invertida.
+
+      c. Una pirámide estirada a lo alto (con dos segmentos de cada uno).
+
+      d. Una pirámide gigante (con 11 bloques de base y 6 bloques de altura, donde cada segmento es dos celdas más chico que el que tiene debajo). Para esto deben reutilizarse los procedimientos implementados en los puntos a. y b.
+
+      PISTA: una pirámide gigante se puede conseguir con 4 pirámides comunes, si se las ubica con cuidado.
+  - titulo: La llegada de Nova
+    enunciado: |-
+      En el equipo de programación empezó a trabajar un programador que no tiene formación profesional, y al que todos apodaron Nova. En el código que escribió Nova se encontró un procedimiento que no aplica la técnica de división en subtareas, y tampoco tiene contrato. Para poder integrar el código con el resto, en este equipo se requiere que los programas sigan buenas prácticas de programación. Por eso, se pide corregir este código para que cumpla con las mismas.
+
+      ```gobstones
+      procedure ConstruirEscaleraAzulDe4Escalones() {
+        Poner(Azul) Mover(Este) Poner(Azul) Mover(Norte)
+        Poner(Azul) Mover(Este) Poner(Azul) Mover(Norte)
+        Poner(Azul) Mover(Este) Poner(Azul) Mover(Norte)
+        Poner(Azul) Mover(Este) Poner(Azul)      
+      }
+      ```
+
+      Comenzar por redactar el contrato y la precondición correspondientes.
+
+      a. Luego aplicar la técnica de división en subtareas expresadas con procedimientos. Dado que no se trata de hacer el código de nuevo, se propone identificar partes de código que se repitan, darles un buen nombre y extraer esa parte de la estrategia en procedimientos auxiliares. Por supuesto, cada procedimiento auxiliar debe tener un nombre adecuado, y debe documentarse su propósito y precondición.
+
+      b. ¿Puede apreciar las ventajas de contar con el contrato y de expresar la estrategia como parte del código en forma de procedimientos? Hay más de una forma de dividir en subtareas. Comparar la solución propuesta con la de otros compañeros, y discutir las ventajas y desventajas de la dada con las que resulten diferentes.

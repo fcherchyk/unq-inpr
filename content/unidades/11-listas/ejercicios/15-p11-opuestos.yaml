@@ -1,0 +1,6 @@
+slug: p11-opuestos
+titulo: Opuestos
+seccion: Recorriendo listas y construyendo otras
+fuente: Guía P11
+borrador: true
+enunciado: "BIBLIOTECA Escribir la función opuestasDe_, que dada una lista de direcciones describe la lista donde cada elemento es la dirección opuesta a la misma. Ejemplo: opuestasDe_([Norte, Este, Este]) describe la lista [Sur, Oeste, Oeste]."

@@ -1,0 +1,146 @@
+/*
+ * A/B/C test of the look (see tema.ts). Each dimension is independent:
+ *   html[data-paleta]  colors          html[data-fuente] typefaces
+ *   html[data-iconos]  icon rendering  html[data-forma]  buttons, labels, cards
+ * "actual" = no overrides.
+ */
+
+/* ───────────── íconos ───────────── */
+.icono-x { display: inline-flex; align-items: center; vertical-align: -.15em; }
+.ico { width: 1.15em; height: 1.15em; stroke-width: 2; }
+.ico .f { fill: currentColor; fill-opacity: .22; }
+.ico .f.lleno { fill-opacity: 1; }
+html:not([data-iconos]) .ico, html[data-iconos='actual'] .ico { display: none; }
+html[data-iconos='a'] .ico-emoji, html[data-iconos='b'] .ico-emoji, html[data-iconos='c'] .ico-emoji { display: none; }
+html[data-iconos='b'] .ico { stroke-width: 1.5; }
+html[data-iconos='b'] .ico .f:not(.lleno) { fill: none; }
+html[data-iconos='c'] .ico { stroke-width: 2.6; width: 1.1em; height: 1.1em; }
+html[data-iconos='c'] .ico .f { fill-opacity: 1; }
+/* in filled icons, the "second" stroke over a filled shape needs to read on top of it */
+html[data-iconos='c'] .ico .f + path:not(.f) { stroke: var(--card); stroke-width: 2; }
+button.primary .ico .f + path:not(.f) { stroke: currentColor; }
+html[data-iconos='c'] button.primary .ico .f + path:not(.f) { stroke: var(--ok); }
+
+/* ───────────── paletas ───────────── */
+/* A · Huerta: papel crema, verde salvia, terracota */
+html[data-paleta='a'] {
+  --bg: #f6f1e7; --fg: #2d2a24; --muted: #7a7166; --line: #e2d8c6; --card: #fffdf8;
+  --accent: #3f7d58; --ok: #4a8a3a; --bad: #c0533a; --warn: #a8741a; --violet: #8a5a9e;
+  --subtle: #f3ece0; --subtle-2: #ebe2d2; --neutral-soft: #efe7da;
+  --accent-soft: #e3efe4; --accent-ink: #2c5e40; --accent-line: #8dbb9c;
+  --ok-soft: #e4f0d9; --ok-strong: #376b2b; --bad-soft: #f8e1d8; --warn-soft: #fbefd2; --violet-soft: #f0e4f3;
+  --top-bg: #2f4a39; --top-fg: #f3efe6; --top-chip: #4c6b56; --top-link: #f2c9a8; --terminal: #b7e4a0;
+  background-image: radial-gradient(60rem 30rem at 110% -10%, #e9dcc4 0, transparent 60%), radial-gradient(50rem 30rem at -20% 110%, #dfe9d6 0, transparent 60%);
+  background-attachment: fixed;
+}
+/* B · Laguna: agua calma, verde azulado, arena y coral */
+html[data-paleta='b'] {
+  --bg: #eef5f6; --fg: #14303b; --muted: #5d7480; --line: #cfe0e3; --card: #ffffff;
+  --accent: #0e7c86; --ok: #16866b; --bad: #e0614f; --warn: #b7791f; --violet: #6a5acd;
+  --subtle: #f1f7f8; --subtle-2: #e4eff1; --neutral-soft: #e6eef0;
+  --accent-soft: #d9f0f1; --accent-ink: #0b5c64; --accent-line: #6cc3c9;
+  --ok-soft: #d8f3e8; --ok-strong: #0f6a54; --bad-soft: #fde4df; --warn-soft: #fbf0d9; --violet-soft: #ebe8fb;
+  --top-bg: linear-gradient(100deg, #0b3a4a, #0e6a74); --top-fg: #e8f6f7; --top-chip: #ffffff26; --top-link: #ffc9a8; --terminal: #7ef0de;
+  background-image: linear-gradient(180deg, #e3f1f2 0, #f4f8f7 22rem);
+  background-attachment: fixed;
+}
+html[data-paleta='b'] .top { background: var(--top-bg); }
+html[data-paleta='b'] .tabs button.on, html[data-paleta='b'] .auth-titulo { background: #0b3a4a; border-color: #0b3a4a; }
+/* C · Recreo: violeta, girasol, rosa */
+html[data-paleta='c'] {
+  --bg: #fff7ef; --fg: #251b45; --muted: #6f6688; --line: #ecdfd2; --card: #ffffff;
+  --accent: #6c47ff; --ok: #1e9e62; --bad: #f0466e; --warn: #d98a00; --violet: #a23bd9;
+  --subtle: #fbf3ea; --subtle-2: #f5eadf; --neutral-soft: #f2ebf8;
+  --accent-soft: #ece6ff; --accent-ink: #4b2bd6; --accent-line: #a996ff;
+  --ok-soft: #dcf7e8; --ok-strong: #15804e; --bad-soft: #ffe1e8; --warn-soft: #fff0c7; --violet-soft: #f6e3ff;
+  --top-bg: #2a1d5c; --top-fg: #fff7ef; --top-chip: #ffb703; --top-link: #ffd166; --terminal: #ffd166;
+  background-image: radial-gradient(#f1d9c3 1.2px, transparent 1.4px);
+  background-size: 22px 22px;
+}
+html[data-paleta='c'] .top .rol { color: #251b45; font-weight: 600; }
+html[data-paleta='c'] .pestaña .badge { background: #f0466e; }
+
+/* ───────────── tipografías ───────────── */
+html[data-fuente='a'] { --font-head: 'Fraunces', Georgia, serif; --font-body: 'Nunito', system-ui, sans-serif; --font-mono: 'JetBrains Mono', ui-monospace, Menlo, monospace; }
+html[data-fuente='a'] h1 { font-weight: 600; font-size: 1.75rem; letter-spacing: -.01em; font-variation-settings: 'SOFT' 100, 'WONK' 1; }
+html[data-fuente='b'] { --font-head: 'Space Grotesk', system-ui, sans-serif; --font-body: 'DM Sans', system-ui, sans-serif; --font-mono: 'JetBrains Mono', ui-monospace, Menlo, monospace; }
+html[data-fuente='b'] h1 { font-weight: 700; letter-spacing: -.02em; }
+html[data-fuente='c'] { --font-head: 'Bricolage Grotesque', system-ui, sans-serif; --font-body: 'Lexend', system-ui, sans-serif; --font-mono: 'Fira Code', ui-monospace, Menlo, monospace; }
+html[data-fuente='c'] h1 { font-weight: 800; font-size: 1.8rem; letter-spacing: -.02em; }
+html[data-fuente='c'] body { font-size: 15px; }
+html:is([data-fuente='a'], [data-fuente='b'], [data-fuente='c']) .cm-editor .cm-content,
+html:is([data-fuente='a'], [data-fuente='b'], [data-fuente='c']) .cm-gutters { font-family: var(--font-mono); }
+
+/* ───────────── botones, etiquetas, tarjetas ───────────── */
+button { transition: background-color .15s, box-shadow .15s, transform .08s, border-color .15s; }
+button:has(.icono-x) { display: inline-flex; align-items: center; gap: .4rem; }
+
+/* A · orgánico: píldoras, sombras difusas, tarjetas redondeadas sin bordes duros */
+html[data-forma='a'] { --r-btn: 999px; --r-card: 20px; --r-chip: 999px; --r-input: 12px; }
+html[data-forma='a'] button { padding: .45rem 1rem; border-color: transparent; background: var(--subtle-2); }
+html[data-forma='a'] button:hover:not(:disabled) { background: var(--accent-soft); color: var(--accent-ink); }
+html[data-forma='a'] button.primary { background: linear-gradient(135deg, var(--ok), var(--ok-strong)); color: #fff; box-shadow: 0 4px 14px color-mix(in srgb, var(--ok) 35%, transparent); }
+html[data-forma='a'] button.primary:hover:not(:disabled) { color: #fff; transform: translateY(-1px); box-shadow: 0 6px 18px color-mix(in srgb, var(--ok) 45%, transparent); }
+html[data-forma='a'] button.link { background: none; padding: 0; }
+html[data-forma='a'] :is(.card, .unidad, .col-enunciado, .col-tablero, .panel, .tabla) { border-color: transparent; box-shadow: 0 1px 2px #0000000d, 0 8px 24px -8px #4a3a2026; }
+html[data-forma='a'] .col-editor .editor { border-radius: 16px; box-shadow: 0 8px 24px -10px #4a3a2033; }
+html[data-forma='a'] :is(.estado, .flag, .tag) { padding: .15rem .65rem .15rem .5rem; display: inline-flex; align-items: center; gap: .35rem; }
+html[data-forma='a'] :is(.estado, .flag)::before { content: ''; width: .45rem; height: .45rem; border-radius: 50%; background: currentColor; opacity: .8; }
+html[data-forma='a'] .pestaña { border-radius: 16px; border-color: transparent; box-shadow: 0 4px 14px -6px #4a3a2040; }
+html[data-forma='a'] .unidad-head .num { border-radius: 40% 60% 55% 45% / 50% 45% 55% 50%; }
+html[data-forma='a'] .comentario { border-radius: 0 14px 14px 0; }
+html[data-forma='a'] .ide { border-radius: 14px; }
+
+/* B · contorno fino: botones de borde, etiquetas en versalitas, tarjetas con línea */
+html[data-forma='b'] { --r-btn: 8px; --r-card: 12px; --r-chip: 5px; --r-input: 8px; }
+html[data-forma='b'] button { background: transparent; border: 1.5px solid color-mix(in srgb, var(--accent) 35%, var(--line)); color: var(--accent-ink); font-weight: 500; }
+html[data-forma='b'] button:hover:not(:disabled) { background: var(--accent-soft); border-color: var(--accent); }
+html[data-forma='b'] button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+html[data-forma='b'] button.primary:hover:not(:disabled) { background: var(--accent-ink); }
+html[data-forma='b'] button.link { border: 0; background: none; }
+html[data-forma='b'] .top button.link { color: var(--top-link, #9ecbff); }
+html[data-forma='b'] :is(.estado, .flag, .tag) { text-transform: uppercase; letter-spacing: .06em; font-size: .66rem; font-weight: 600; padding: .18rem .5rem; border: 1px solid currentColor; background: transparent; }
+html[data-forma='b'] :is(.card, .unidad, .col-enunciado, .col-tablero, .panel) { box-shadow: 0 1px 0 var(--line); }
+html[data-forma='b'] .unidad-head .num { border-radius: 10px; background: transparent; border: 1.5px solid currentColor; }
+html[data-forma='b'] .pestaña { border-width: 1.5px; }
+html[data-forma='b'] .pestaña.activa { background: var(--accent); color: #fff; border-color: var(--accent); }
+html[data-forma='b'] .tabs button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* C · táctil: botones con relieve que "se aprietan", tarjetas con sombra dura */
+html[data-forma='c'] { --r-btn: 12px; --r-card: 16px; --r-chip: 999px; --r-input: 10px; }
+html[data-forma='c'] button { border: 2px solid var(--fg); background: var(--card); color: var(--fg); font-weight: 600; box-shadow: 0 3px 0 var(--fg); padding: .4rem .9rem; }
+html[data-forma='c'] button:hover:not(:disabled) { background: var(--warn-soft); }
+html[data-forma='c'] button:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 0 0 var(--fg); }
+html[data-forma='c'] button.primary { background: var(--ok); color: #fff; }
+html[data-forma='c'] button.primary:hover:not(:disabled) { background: var(--ok-strong); }
+html[data-forma='c'] button.link, html[data-forma='c'] .chip button { border: 0; box-shadow: none; background: none; padding: 0; }
+html[data-forma='c'] .top button.link { color: var(--top-link, #9ecbff); }
+html[data-forma='c'] .stepper button { padding: .2rem .45rem; }
+html[data-forma='c'] :is(.card, .unidad, .col-enunciado, .col-tablero, .panel) { border: 2px solid var(--fg); box-shadow: 4px 4px 0 var(--fg); }
+html[data-forma='c'] .col-editor .editor { border: 2px solid var(--fg); box-shadow: 4px 4px 0 var(--fg); border-radius: 14px; }
+html[data-forma='c'] :is(.estado, .flag, .tag) { font-weight: 700; border: 1.5px solid currentColor; padding: .1rem .55rem; }
+html[data-forma='c'] .unidad-head .num { border: 2px solid var(--fg); background: var(--warn-soft); color: var(--fg); }
+html[data-forma='c'] .pestaña { box-shadow: 3px 3px 0 var(--fg); }
+html[data-forma='c'] .pestaña.activa { background: var(--accent-soft); border-color: var(--fg); }
+html[data-forma='c'] input, html[data-forma='c'] select, html[data-forma='c'] textarea { border: 2px solid var(--fg); }
+html[data-forma='c'] .ide { border: 2px solid var(--fg); box-shadow: 4px 4px 0 var(--fg); }
+
+/* ───────────── selector en Mi perfil ───────────── */
+.temas { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: .6rem; margin: .4rem 0 1rem; }
+.tema-op { display: flex; flex-direction: column; align-items: flex-start; gap: .4rem; text-align: left; padding: .7rem; }
+.tema-op.on { outline: 2px solid var(--accent); outline-offset: 1px; }
+.tema-op .swatches { display: flex; gap: 3px; }
+.tema-op .swatches i { width: 18px; height: 18px; border-radius: 50%; border: 1px solid #0002; }
+.tema-op .muestra-fuente { font-size: 1.15rem; line-height: 1.1; }
+.mezcla { display: grid; grid-template-columns: max-content 1fr; gap: .5rem 1rem; align-items: center; }
+.mezcla .seg { display: flex; flex-wrap: wrap; gap: .3rem; }
+.mezcla .seg button { padding: .25rem .65rem; font-size: .85rem; }
+.mezcla .seg button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.mezcla .desc { grid-column: 2; margin-top: -.35rem; }
+.vista-previa { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; padding: 1rem; margin-top: 1rem; border: 1px dashed var(--line); border-radius: var(--r-card); }
+@media (max-width: 640px) { .mezcla { grid-template-columns: 1fr; } .mezcla .desc { grid-column: 1; } }
+/* big option cards are cards, not pills */
+html[data-forma] :is(.perfil-op, .tema-op) { border-radius: var(--r-card); }
+/* the step counter goes on its own line instead of squeezing next to bigger buttons */
+.stepper { flex-wrap: wrap; }
+.stepper > span { flex-basis: 100%; }

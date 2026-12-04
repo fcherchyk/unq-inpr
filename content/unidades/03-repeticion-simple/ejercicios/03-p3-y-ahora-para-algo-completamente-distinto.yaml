@@ -1,0 +1,49 @@
+slug: p3-y-ahora-para-algo-completamente-distinto
+titulo: Y Ahora para algo completamente distinto
+seccion: Repetición simple básica
+fuente: Guía P3
+enunciado: Escribir un procedimiento Poner6DeColorNegro() que ponga 6 bolitas de color Negro en la celda actual.
+contratos: completo
+ejecutar: Poner6DeColorNegro()
+estructura:
+  - define_procedimiento: Poner6DeColorNegro
+  - usa: repeticion
+tablero:
+  ancho: 3
+  alto: 3
+  cabezal:
+    - 1
+    - 1
+tests:
+  - nombre: Celda vacía
+    inicial:
+      ancho: 1
+      alto: 1
+    esperado:
+      celdas:
+        0,0:
+          negro: 6
+      cabezal:
+        - 0
+        - 0
+  - nombre: Celda con bolitas
+    inicial:
+      ancho: 2
+      alto: 2
+      cabezal:
+        - 1
+        - 1
+      celdas:
+        1,1:
+          negro: 1
+          rojo: 2
+    esperado:
+      celdas:
+        1,1:
+          negro: 7
+          rojo: 2
+      cabezal:
+        - 1
+        - 1
+hints:
+  - Con repeat, ¿cuántas veces hay que poner?

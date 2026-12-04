@@ -1,0 +1,6 @@
+slug: p11-se-carteo
+titulo: Se carteó
+seccion: Buscando en listas
+fuente: Guía P11
+borrador: true
+enunciado: Escribir la función hayAlgúnAsEn_, que dada una lista de cartas, indica si en dicha lista hay alguna que sea un as (un 1).

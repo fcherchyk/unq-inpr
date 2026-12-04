@@ -1,0 +1,5 @@
+slug: recorridos
+nombre: Recorridos
+descripcion: >-
+  Esquema para procesar elementos uno por uno: iniciar, mientras queden, procesar y pasar al siguiente, finalizar.
+habilita: []

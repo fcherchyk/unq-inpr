@@ -1,0 +1,16 @@
+program {
+  EncenderLaFilaDeLuces()
+}
+
+procedure EncenderLaFilaDeLuces() {
+  while (not (estáEnLaMeta())) {
+    EncenderLuzSiCorresponde()
+    MoverALuchoAlEste()
+  }
+}
+
+procedure EncenderLuzSiCorresponde() {
+  if (hayLuzApagada()) {
+    EncenderLuz()
+  }
+}

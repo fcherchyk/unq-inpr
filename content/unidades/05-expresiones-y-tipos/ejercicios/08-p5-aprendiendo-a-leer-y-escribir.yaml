@@ -1,0 +1,27 @@
+slug: p5-aprendiendo-a-leer-y-escribir
+titulo: Aprendiendo a leer y escribir
+seccion: Las expresiones se mezclan en el código
+fuente: Guía P5
+borrador: true
+enunciado: |-
+  Hacer el procedimiento PasarPalabraActualAMayúsculas() que suponiendo que en la fila actual se codifica una palabra en minúsculas usando bolitas, ponga la misma palabra en mayúsculas en la fila al Norte.
+
+  1. Cada letra se representa con una cantidad diferente de bolitas negras, según un código numérico llamado ASCII.
+
+  2. En la celda más al Oeste de la fila actual se codifica la cantidad de letras de la palabra, usando bolitas rojas.
+
+  3. La primera letra de la palabra está en la celda lindante al Este de la que contiene la cantidad de letras.
+
+  4. En el código ASCII si las letras mayúsculas se codifican con un número N entonces la misma letra minúscula se representa con N+32 (ej. la ‘a’ minúsculas se representa con el número 97 y la ‘A’ mayúsculas, con el 65).
+
+  5. El cabezal se encuentra en la celda más al Oeste de una fila donde hay una palabra representada.
+
+  Ejemplo de (fragmento de) un tablero inicial posible:
+
+  ![](media/P5/image13.png)
+
+  Ejemplo del (fragmento de) tablero final correspondiente al anterior:
+
+  ![](media/P5/image15.png)
+
+  Importante: ¿Cómo comenzar la resolución? En cada procedimiento, ¿qué parte debe escribirse primero?

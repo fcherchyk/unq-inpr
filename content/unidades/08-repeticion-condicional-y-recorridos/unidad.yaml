@@ -1,0 +1,168 @@
+slug: repeticion-condicional-y-recorridos
+numero: 8
+titulo: Repetición condicional y recorridos
+guia: P8
+resumen: Repetir mientras se cumpla una condición, y el esquema de recorrido para procesar filas, columnas y tableros.
+herramientas: [ repeticion-condicional, recorridos ]
+videos:
+  - youtube: f6_2r8AQ82M
+    titulo: 8.A. Repetición condicional
+    duracion: "8:38"
+    capitulos:
+      - { t: "00:30", titulo: Super Lucho }
+      - { t: "01:10", titulo: Repetición condicional en Gobstones JR }
+      - { t: "01:57", titulo: Funcionamiento }
+      - { t: "02:50", titulo: Bucle infinito }
+      - { t: "05:34", titulo: Repetición condicional en texto }
+      - { t: "06:48", titulo: Consideraciones importantes }
+    diapositivas:
+      - titulo: while
+        puntos:
+          - "while (condición) { cuerpo } repite el cuerpo mientras la condición sea verdadera."
+          - "Si el cuerpo nunca hace falsa la condición, el programa no termina: bucle infinito."
+          - "Se usa cuando no se sabe de antemano cuántas veces repetir."
+        codigo: |
+          while (puedeMover(Este)) { Mover(Este) }
+  - youtube: IC0x0jq6rng
+    titulo: 8.B. Recorridos
+    duracion: "12:59"
+    capitulos:
+      - { t: "00:13", titulo: Recorrido }
+      - { t: "00:59", titulo: Estructura }
+      - { t: "01:47", titulo: Ejemplos }
+      - { t: "05:57", titulo: Recorrido por celdas del tablero }
+      - { t: "11:39", titulo: Recorrido de búsqueda }
+    diapositivas:
+      - titulo: El esquema de recorrido
+        puntos:
+          - "Iniciar el recorrido; mientras queden elementos: procesar el actual y pasar al siguiente; procesar el último y finalizar."
+          - "Recorrido de búsqueda: se detiene al encontrar lo buscado."
+          - "Para todo el tablero: recorrer celdas fila por fila con subtareas como IrAlInicioDelRecorrido() y PasarAlSiguiente()."
+        codigo: |
+          procedure PintarFilaDeRojo()
+            /*
+              PROPÓSITO: Pone una roja en cada celda de la fila, desde el Oeste.
+              PRECONDICIONES: Ninguna.
+            */
+          {
+            IrAlBorde(Oeste)
+            while (puedeMover(Este)) {
+              Poner(Rojo)
+              Mover(Este)
+            }
+            Poner(Rojo)
+          }
+actividades_papel:
+  - titulo: ¿Y esto qué hace?
+    enunciado: |-
+      Nova escribió un procedimiento cuyos contratos son inexistentes, y donde los nombres de los procedimientos y de las funciones son muy poco descriptivos.
+
+      ```gobstones
+      procedure Pos() {
+          while (not a() && b() && not estoyElFinalDeUnRecorrido__(Norte, Este)) {
+              PasarASiguienteCelda__(Norte, Este)
+          }
+      }
+      function a() {
+          return (hayBolitas(Azul))
+      }
+      function b() {
+          return (nroBolitas(Negro) < 42)
+      }
+      ```
+  - titulo: Comiendo la pieza
+    enunciado: |-
+      Dadas las siguientes primitivas que modelan partes de un juego de ajedrez:
+
+      ```gobstones
+      function hayUnaPiezaNegra()
+        /*
+          PROPÓSITO: Indica si hay una pieza negra en la
+              celda actual.
+          TIPO: Booleano
+          PRECONDICIONES:
+            * Ninguna
+        */
+      procedure ComerPiezaNegra()
+        /*
+          PROPÓSITO: Come la pieza negra en la celda actual.
+          PRECONDICIONES:
+            * Hay una pieza negra en la celda actual.
+        */
+      procedure MoverTorreBlancaHacia_(direcciónAMover)
+        /*
+          PROPÓSITO: Mueve la torre blanca de la celda actual
+              una celda en la dirección dada. Ubica el cabezal una celda        hacia la dirección dada desde la celda actual.
+          PARÁMETROS:
+            * direcciónAMover: Dirección - La dirección
+              hacia la cual mover la pieza.
+          PRECONDICIONES:
+            * Hay una torre blanca en la celda actual.
+            * Hay al menos una celda lindante a la actual        en la dirección dada.
+        */
+      ```
+
+      Se pide que escriba el procedimiento ComerPiezaNegraConTorreHacia_(direcciónAComer) que asumiendo que se está sobre una torre blanca, come la pieza negra más próxima a la celda actual hacia la dirección dada, dejando la torre en dicha celda.
+  - titulo: El caminante
+    enunciado: |-
+      Se puede modelar el paseo de un caminante por el tablero con las siguientes consideraciones para la representación.
+
+      1. El caminante está representado por entre una a cuatro bolitas azules. La dirección de su paseo es Norte si es una bolita, Este si son dos, Sur si son tres y Oeste si son cuatro.
+
+      2. Las indicaciones de cambio de dirección se representan con bolitas verdes. Si el caminante llega a una celda con una de estas indicaciones, debe cambiar de dirección. La cantidad de bolitas verdes indica la nueva dirección, con la misma representación de direcciones dadas para el caminante.
+
+      3. El caminante deja una huella de bolitas negras a su paso, una por cada paso.
+
+      4. La meta se representa con cualquier número de bolitas rojas. El paseo del caminante termina si llega a la meta.
+
+      5. El cabezal siempre se encuentra sobre el caminante.
+
+      6. La única celda con bolitas azules es la del caminante.
+
+      7. Todas las celdas tienen un máximo de 4 bolitas verdes.
+
+      8. Las indicaciones llevan al caminante a la meta.
+
+      Como ayuda para guiar la división en subtareas, ya se realizó un análisis top-down de la estrategia, y se eligieron ciertas subtareas. Se pide, entonces, implementar los procedimientos y funciones que expresan dichas subtareas, que son los indicados a continuación. Observar que en su gran mayoría, las tareas están presentadas en forma top-down, por lo que es interesante mirarlas todas antes de empezar a implementar, y definir todos los contratos antes de proceder a escribir el código de cada una, ya que las de niveles más alto se pueden servir de las de niveles más bajos. Además, puede tomarse la siguiente función como primitiva:
+
+      ```gobstones
+      function direcciónDelCódigo_(código)
+          /*
+              PROPÓSITO: Describe la dirección correspondiente al
+                  código dado.
+              PARÁMETROS:
+                  * código: Número - código de la dirección                a describir.
+              TIPO: Dirección
+              PRECONDICIONES: El código dado está entre 1 y 4.
+          */
+      ```
+
+      Al escribir los contratos, no olvidar establecer las precondiciones necesarias (ya que las mismas no siempre se explicitan en los enunciados).
+
+      a. colorCaminante(), colorIndicador(), colorHuella() y colorMeta(), que describen los colores con los que se representa cada uno de los elementos nombrados.
+
+      b. LlevarAlCaminanteALaMeta() que, suponiendo que en el tablero está representado un escenario válido para el caminante, lleva al caminante hasta la meta.
+
+      c. estáEnLaMeta() que indica si el caminante está o no en la meta.
+
+      d. DejarHuella() que deja una huella en la celda actual.
+
+      e. DarUnPaso() que realiza un paso en el paseo del caminante, de acuerdo a las siguientes reglas.
+
+      a. Si hay que cambiar la dirección (está sobre una celda indicadora), lo hace.
+
+      b. Finalmente, se mueve en la dirección correspondiente.
+
+      f. CambiarDeDirecciónSiHayIndicador() que cambia la dirección del caminante cuando se encuentra con un indicador.
+
+      g. MoverAlCaminanteHaciaDondeMira() que mueve el caminante un paso en la dirección hacia la cual está mirando.
+
+      h. hayIndicadorDeCambioDeDirección() que indica si en la celda actual hay un indicador de dirección.
+
+      i. CambiarDirecciónDelCaminanteALaDelIndicador() que cambia la dirección del caminante para que coincida con la del indicador de la celda actual.
+
+      j. MoverAlCaminanteAl_(dirección) que mueve al caminante un paso en la dirección dada.
+
+      k. Cambiar_ParaImitar_(colorACambiar, colorAImitar) que cambia la cantidad de bolitas de colorACambiar según la cantidad de bolitas de colorDeReferencia que haya en la celda actual.
+
+      l. Mover_Bolitas_Al_(cantidad, color, dirección) que mueve (es decir, quita de una celda para llevar a la otra) la cantidad indicada de bolitas de color a la celda lindante en la dirección dada, y deja el cabezal en esa celda. Suponer que hay una celda lindante en esa dirección.

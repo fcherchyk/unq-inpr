@@ -1,0 +1,48 @@
+program {
+  SalirDelLaberintoComiendoElQueso()
+}
+
+procedure SalirDelLaberintoComiendoElQueso() {
+  while (not (estoyEnLaSalida())) {
+    ComerElQuesoSiHay()
+    AvanzarUnPasoSiguiendoLaFlecha()
+  }
+}
+
+procedure ComerElQuesoSiHay() {
+  if (hayQueso()) { ComerElQueso() }
+}
+
+procedure AvanzarUnPasoSiguiendoLaFlecha() {
+  if (laFlechaApuntaAlNorte()) {
+         SacarLaFlecha()
+         MoverAlRatónAl_(Norte)
+       }
+  elseif (laFlechaApuntaAlEste()) {
+         SacarLaFlecha()
+         MoverAlRatónAl_(Este)
+       }
+  elseif (laFlechaApuntaAlSur())  {
+         SacarLaFlecha()
+         MoverAlRatónAl_(Sur)
+       }
+  elseif (laFlechaApuntaAlOeste()) {
+         SacarLaFlecha()
+         MoverAlRatónAl_(Oeste)
+       }
+  else { BOOM("No hay flecha en esta celda") }
+}
+
+procedure ComerElQueso() {
+  if (not(hayQueso())) 
+       { BOOM("No hay queso para comer") }
+  else { Sacar(Verde) }
+}
+
+function estoyEnLaSalida() { return (nroBolitas(Verde) >= 2) }
+function hayQueso()        { return (nroBolitas(Verde) == 1) }
+
+function laFlechaApuntaAlNorte() { return (nroBolitas(Rojo) == 1) }
+function laFlechaApuntaAlEste()  { return (nroBolitas(Rojo) == 2) }
+function laFlechaApuntaAlSur()   { return (nroBolitas(Rojo) == 3) }
+function laFlechaApuntaAlOeste() { return (nroBolitas(Rojo) == 4) }

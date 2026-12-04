@@ -1,0 +1,75 @@
+procedure PonerUnaSemilla()
+  /*
+    PROPÓSITO: Poner una semilla en la celda actual.
+    PRECONDICIONES: Ninguna.
+  */
+{
+  Poner(Rojo)
+}
+
+procedure PonerUnÁrbol()
+  /*
+    PROPÓSITO: Poner un árbol en la celda actual.
+    PRECONDICIONES: Ninguna.
+  */
+{
+  Poner(Verde)
+}
+
+procedure PonerUnaBomba()
+  /*
+    PROPÓSITO: Poner una bomba en la celda actual.
+    PRECONDICIONES: Ninguna.
+  */
+{
+  Poner(Negro)
+}
+
+procedure PonerUnNutriente()
+  /*
+    PROPÓSITO: Poner un nutriente en la celda actual.
+    PRECONDICIONES: Ninguna.
+  */
+{
+  Poner(Azul)
+}
+
+procedure SacarUnaSemilla()
+  /*
+    PROPÓSITO: Sacar una semilla en la celda actual.
+    PRECONDICIONES:
+      * Hay al menos una semilla en la celda actual.
+  */
+{
+  Sacar(Rojo)
+}
+
+procedure SacarUnÁrbol()
+  /*
+    PROPÓSITO: Sacar un árbol en la celda actual.
+    PRECONDICIONES:
+      * Hay al menos un árbol en la celda actual.
+  */
+{
+  Sacar(Verde)
+}
+
+procedure SacarUnaBomba()
+  /*
+    PROPÓSITO: Sacar una bomba en la celda actual.
+    PRECONDICIONES:
+      * Hay al menos una bomba en la celda actual.
+  */
+{
+  Sacar(Negro)
+}
+
+procedure SacarUnNutriente()
+  /*
+    PROPÓSITO: Sacar un nutriente en la celda actual.
+    PRECONDICIONES:
+      * Hay al menos un nutriente en la celda actual.
+  */
+{
+  Sacar(Azul)
+}

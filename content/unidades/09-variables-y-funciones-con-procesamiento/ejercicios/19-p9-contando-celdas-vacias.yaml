@@ -1,0 +1,6 @@
+slug: p9-contando-celdas-vacias
+titulo: Contando celdas vacías
+seccion: Variables y acumulaciones
+fuente: Guía P9
+borrador: true
+enunciado: BIBLIOTECA Escribir una función nroVacías que describa la cantidad de celdas vacías del tablero. Estructurar el código como recorrido por las celdas del tablero.

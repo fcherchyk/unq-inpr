@@ -1,0 +1,39 @@
+slug: p10-mis-primeras-personas
+titulo: Mis primeras personas
+seccion: Registros
+fuente: Guía P10
+borrador: true
+enunciado: |-
+  a. Declarar un tipo de registros llamado Persona, que contenga el número de DNI y el domicilio representados mediante Strings, y un Booleano indicando si la persona es donante de órganos. Implementar las siguientes funciones:
+
+  b. sonConvivientes_Y_, que dadas dos personas indique si comparten domicilio.
+
+  c. personaNacidaDe_ que, dada una persona madre, describe a una nueva persona que haya nacido de la misma, y por lo tanto conviva con la madre, no tenga DNI asignado y en principio se indica que no es donante de órganos.Para registrar el DNI sin asignar, escribir la función sinAsignar, que denote el string vacío y utilizarla adecuadamente.
+
+  d. persona_RegistradaCon_, que dada una persona con DNI sin asignar y un DNI de registro, describe a la persona pero con el DNI asignado al dado.
+
+  e. persona_ConDomicilioNuevoEn_, que recibe una persona y un nuevo domicilio y describe a la persona con el domicilio cambiado.
+
+  f. persona_ConSituaciónComoDonanteCambiada, que recibe una persona y retorna la persona con su situación como donante cambiada.
+
+  Reflexionamos: Considere las siguientes preguntas:
+
+  1. ¿Es conveniente representar el DNI y el domicilio como Strings?
+
+  2. ¿Puedo validar de alguna forma sí el DNI dado es válido?
+
+  3. ¿Y para el domicilio?
+
+  4. ¿Cómo puedo lidiar con distintos formatos de esribir un domicilio?
+
+  5. ¿Hay forma de distinguir las partes de una dirección (calle, altura, etc.)?
+
+  6. ¿Y sí representaramos el nombre de una persona?¿Conviene utilizar un String?
+
+  7. ¿Qué diferencia hay entre la dirección y el nombre de una persona que hace que la primera pueda ser inconveniente para representar con Strings?
+
+  8. Aquí representamos la situación de un donante como un booleano, ¿Hay situaciones donde esto sea inconveniente?
+
+  9. En muchas aplicaciones que modelan personas es común incluir un campo para identificar el “sexo” de las personas, típicamente como “varón” o “mujer”, o quizás como “masculino” o “femenino”. . Sin embargo, en la actualidad la condición binaria de este concepto está en discusión, así como la necesidad de que al modelar personas sea necesario identificar esta característica, ya que existen personas que no se identifican necesariamente en forma binaria con lo que históricamente se entendió por “sexo”. Discutir en clase con los docentes y sus compañeros sobre cómo afecta la vida de las personas las decisiones sobre modelado de datos que se toman al escribir programas. Discutir también sobre cómo habría que modelar esta información en caso de considerarlo necesario. Como guía, se puede utilizar este video llamado “¿Qué es la diversidad sexual?” publicado por la Colectiva Antipatriarcal Floreciendo en Fuga:
+
+  https://www.youtube.com/watch?v=OqQm8nvEhUw.

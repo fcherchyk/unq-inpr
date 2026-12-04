@@ -1,0 +1,6 @@
+slug: p9-color-mas-grande-del-cual-hay-bolitas
+titulo: Color más grande del cual hay bolitas
+seccion: Recorridos de mínimo / máximo
+fuente: Guía P9
+borrador: true
+enunciado: Escribir la función colorMásGrandeDelCualHayBolitas que describe el color más grande del cual hay bolitas. Por ej. si en la celda hay bolitas Negras, Rojas y Verdes, el color más grande del cual hay bolitas es Verde. Si solo hay bolitas de color Rojo y Negro, el más grande es Rojo.

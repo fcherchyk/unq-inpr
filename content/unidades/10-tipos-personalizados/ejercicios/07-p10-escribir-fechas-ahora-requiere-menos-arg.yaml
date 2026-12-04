@@ -1,0 +1,6 @@
+slug: p10-escribir-fechas-ahora-requiere-menos-arg
+titulo: Escribir fechas ahora requiere menos argumentos
+seccion: Registros
+fuente: Guía P10
+borrador: true
+enunciado: "Escribir el procedimiento EscribirFecha_, que dada una fecha, la represente con bolitas siguiendo la representación utilizada en las prácticas 2 y 4.AYUDA: considerar reutilizar el procedimiento EscribirFechaConDía_Mes_Año_ definido en el ejercicio 13 de la práctica 4."

@@ -1,0 +1,1897 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-7-3-lucho-recargado
+titulo: Lucho recargado
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 7.3
+modo: bloques
+enunciado: |
+  El robot Lucho otra vez tiene que prender las luces, y por supuesto, vos tenés que completar el programa para que lo haga. 
+  Hay 6 filas de luces, y cada fila tiene 9 lugares, pero no hay luces en todas las celdas, así que Lucho tiene que ir con 
+  cuidado, preguntando si hay o no una luz antes de prenderla. 
+  Completá el programa para ayudar a Lucho con su tarea. 
+  Como siempre, te mostramos algunos tableros iniciales y sus correspondientes tableros finales:
+
+  ![Tablero 1 con su correspondiente tablero final](/media/jr/jr-7-3-lucho-recargado/imagen-1.png)
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  ![Tablero 2 con su correspondiente tablero final](/media/jr/jr-7-3-lucho-recargado/imagen-2.png)
+
+  Vas a necesitar saber cómo es la representación de los elementos y las particularidades de las operaciones:
+  * una luz apagada se representa con 1 bolita azul,
+  * una luz prendida se representa con 2 bolitas azules,
+  * para saber si hay luz, hay que ver si hay una luz prendida _o bien_ una luz apagada,
+  * el robot se representa con una bolita negra y el cabezal debe estar siempre sobre él,
+  * para moverse una fila al Norte, Lucho debe estar en el borde Oeste.
+
+  Cuando construyas los procedimientos para expresar la estrategia, no te olvides de tener en cuenta las condiciones 
+  de borde en las repeticiones, y de encender una luz solamente cuando corresponde. 
+  Si te sentís confundido por la cantidad de procedimientos y funciones, ordenalos en tres grupos: 
+  los que representan elementos, los que representan operaciones y los que expresan la estrategia de solución.
+contratos: ninguno
+limite_pasos: 500000
+tablero: &a1
+  ancho: 9
+  alto: 6
+  cabezal:
+    - 0
+    - 0
+  celdas:
+    0,5:
+      azul: 1
+    1,5:
+      azul: 1
+    2,5:
+      azul: 1
+    3,5:
+      azul: 1
+    4,5:
+      azul: 1
+    5,5:
+      azul: 1
+    6,5:
+      azul: 1
+    7,5:
+      azul: 1
+    8,5:
+      azul: 1
+    0,4:
+      azul: 1
+    1,4:
+      azul: 1
+    2,4:
+      azul: 1
+    3,4:
+      azul: 1
+    4,4:
+      azul: 1
+    5,4:
+      azul: 1
+    6,4:
+      azul: 1
+    7,4:
+      azul: 1
+    8,4:
+      azul: 1
+    0,3:
+      azul: 1
+    1,3:
+      azul: 1
+    2,3:
+      azul: 1
+    3,3:
+      azul: 1
+    4,3:
+      azul: 1
+    5,3:
+      azul: 1
+    6,3:
+      azul: 1
+    7,3:
+      azul: 1
+    8,3:
+      azul: 1
+    0,2:
+      azul: 1
+    1,2:
+      azul: 1
+    2,2:
+      azul: 1
+    3,2:
+      azul: 1
+    4,2:
+      azul: 1
+    5,2:
+      azul: 1
+    6,2:
+      azul: 1
+    7,2:
+      azul: 1
+    8,2:
+      azul: 1
+    0,1:
+      azul: 1
+    1,1:
+      azul: 1
+    2,1:
+      azul: 1
+    3,1:
+      azul: 1
+    4,1:
+      azul: 1
+    5,1:
+      azul: 1
+    6,1:
+      azul: 1
+    7,1:
+      azul: 1
+    8,1:
+      azul: 1
+    0,0:
+      azul: 1
+      negro: 1
+    1,0:
+      azul: 1
+    2,0:
+      azul: 1
+    3,0:
+      azul: 1
+    4,0:
+      azul: 1
+    5,0:
+      azul: 1
+    6,0:
+      azul: 1
+    7,0:
+      azul: 1
+    8,0:
+      azul: 1
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - Procedimientos primitivos
+    - Mis procedimientos
+    - RepeticionSimple
+    - AlternativaCompleta
+    - AlternativaSimple
+    - EXPRESIONES
+    - Color
+    - Direccion
+    - Numero
+    - nroBolitas
+    - hayBolitas
+    - puedeMover
+    - FuncionesPrimitivas
+    - Mis funciones
+    - OperadorNumerico
+    - OperadorDeComparacion
+    - OperadorDeNegacion
+    - OperadorLogico
+    - siguiente
+    - previo
+    - opuesto
+    - DEFINICIONES
+    - procedures_defnoreturn
+    - DefinicionDeFuncionSimpleDeclarativa
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><variables></variables><block type="Program" id="`i.aYE3pRL3*=;^FCOn~" deletable="false" x="-6" y="40"><mutation timestamp="1647011741668"></mutation></block><block type="procedures_defnoreturnnoparams" id="1%WxYo6#N]iEoGjJYwf2" x="327" y="29"><field name="NAME">Encender las filas de luces</field><statement name="STACK"><shadow type="ComandoCompletar" id="dbbRUxj-asH;~j+ItiaR"></shadow></statement></block><block type="procedures_defnoreturnnoparams" id="PgDqNkEZTlrj1[}foBm{" x="-8" y="124"><field name="NAME">Mover a Lucho al Norte</field><statement name="STACK"><block type="AlternativaSimple" id=")e8xhzkoxR5M+gx1y}A)"><value name="condicion"><block type="not" id="H`N,ZDa5+)XcDVPv%qVY"><value name="VALUE"><block type="puedeMover" id=",4mV=kRfvc*h:XU.d)!*"><value name="VALUE"><block type="DireccionSelector" id="Cp_ysg]}N9-Q4.GUaDLt"><field name="DireccionDropdown">Oeste</field></block></value></block></value></block></value><statement name="block"><shadow type="ComandoCompletar" id="_SAbwuMM_09Hled~Wu[7"></shadow></statement></block></statement></block><block type="procedures_defnoreturnnoparams" id="f+q|}#}dDXWCG`H|a!JI" x="325" y="207"><field name="NAME">Encender una fila y volver</field><statement name="STACK"><shadow type="ComandoCompletar" id="3rGKZ+p`3EFkU_i|G-i*"></shadow></statement></block><block type="procedures_defnoreturnnoparams" id="ERzG0(8Z+jKa1qGZ:5$E" x="324" y="407"><field name="NAME">Encender luz si corresponde</field><statement name="STACK"><shadow type="ComandoCompletar" id="N,7RKC.Or.IW)VMJzDKP"></shadow><block type="AlternativaSimple" id="SM775Sn|Bg$JFClBC!z9"><value name="condicion"><shadow type="ExpresionCompletar" id="DbYaobVE#Xv;8^JBwRP2"></shadow></value><statement name="block"><shadow type="ComandoCompletar" id="TG1|JPG5hya1B*{OH|.H"></shadow></statement></block></statement></block><block type="procedures_defnoreturnnoparams" id="({)MFT5$[4OQo1.#RDDB" x="-12" y="434"><field name="NAME">Volver a Lucho al borde Oeste</field><statement name="STACK"><shadow type="ComandoCompletar" id="*rvl{b39}6BMC;NA),Uk"></shadow></statement></block><block type="procedures_defnoreturnnoparams" id="v!Fqs.8^LwT[aQ`}pxz2" x="-13" y="560"><field name="NAME">Mover a Lucho al Este</field><statement name="STACK"><shadow type="ComandoCompletar" id="V]Vkc2~8GycWcvmae-(~"></shadow></statement></block><block type="procedures_defnoreturnnoparams" id="ORi!c3V6:n0k41}8]u#X" x="320" y="546"><field name="NAME">Encender luz</field><statement name="STACK"><shadow type="ComandoCompletar" id="qE?JsW_N=rB,ksvTW[[A"></shadow></statement></block><block type="procedures_defnoreturnnoparams" id=",sYC?.p#:`7:eoueOi=]" x="-11" y="729"><field name="NAME">Mover a Lucho al Oeste</field><statement name="STACK"><shadow type="ComandoCompletar" id="5wjeF`N(grpjoi$BRdwB"></shadow></statement></block><block type="DefinicionDeFuncionSimpleDeclarativa" id="R)|=-c/fO-0|*%!B;xTw" x="-15" y="917"><mutation statements="false"></mutation><field name="NAME">hay luz apagada</field><value name="RETURN"><shadow type="ExpresionCompletar" id="^$DVy=Q1~5B2t:CJwauS"></shadow></value></block><block type="DefinicionDeFuncionSimpleDeclarativa" id="-)R-),s;UjfWSJB9{oqs" x="-14" y="1058"><mutation statements="false"></mutation><field name="NAME">hay luz prendida</field><value name="RETURN"><shadow type="ExpresionCompletar" id="e;W8n4#o8jz?+2ebAB*4"></shadow></value></block><block type="DefinicionDeFuncionSimpleDeclarativa" id="Bn%{.IYnYy,whTdUToE7" x="-10" y="1214"><mutation statements="false"></mutation><field name="NAME">hay luz</field><value name="RETURN"><shadow type="ExpresionCompletar" id="Rp+.c:=aJKd7V?3}s!pZ"></shadow></value></block></xml>
+vestimenta:
+  nombre: Lucho recargado
+  activa: true
+  reglas:
+    - imagen: jr/vestimentas/4de10cbb9356ecd0.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/4cda332febbda2b1.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/a70c5131a97335de.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/86f4b1a25fad7b7b.png
+      cuando:
+        negro: 0
+        azul: 2
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/88462279b8463e48.png
+      cuando:
+        negro: 1
+        azul: 1
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/57409abe340e0913.png
+      cuando:
+        negro: 1
+        azul: 2
+        verde: 0
+        rojo: 0
+tests:
+  - nombre: Tablero 1
+    inicial: *a1
+    esperado:
+      celdas:
+        0,0:
+          azul: 2
+        1,0:
+          azul: 2
+        2,0:
+          azul: 2
+        3,0:
+          azul: 2
+        4,0:
+          azul: 2
+        5,0:
+          azul: 2
+        6,0:
+          azul: 2
+        7,0:
+          azul: 2
+        8,0:
+          azul: 2
+        0,1:
+          azul: 2
+        1,1:
+          azul: 2
+        2,1:
+          azul: 2
+        3,1:
+          azul: 2
+        4,1:
+          azul: 2
+        5,1:
+          azul: 2
+        6,1:
+          azul: 2
+        7,1:
+          azul: 2
+        8,1:
+          azul: 2
+        0,2:
+          azul: 2
+        1,2:
+          azul: 2
+        2,2:
+          azul: 2
+        3,2:
+          azul: 2
+        4,2:
+          azul: 2
+        5,2:
+          azul: 2
+        6,2:
+          azul: 2
+        7,2:
+          azul: 2
+        8,2:
+          azul: 2
+        0,3:
+          azul: 2
+        1,3:
+          azul: 2
+        2,3:
+          azul: 2
+        3,3:
+          azul: 2
+        4,3:
+          azul: 2
+        5,3:
+          azul: 2
+        6,3:
+          azul: 2
+        7,3:
+          azul: 2
+        8,3:
+          azul: 2
+        0,4:
+          azul: 2
+        1,4:
+          azul: 2
+        2,4:
+          azul: 2
+        3,4:
+          azul: 2
+        4,4:
+          azul: 2
+        5,4:
+          azul: 2
+        6,4:
+          azul: 2
+        7,4:
+          azul: 2
+        8,4:
+          azul: 2
+        0,5:
+          azul: 2
+          negro: 1
+        1,5:
+          azul: 2
+        2,5:
+          azul: 2
+        3,5:
+          azul: 2
+        4,5:
+          azul: 2
+        5,5:
+          azul: 2
+        6,5:
+          azul: 2
+        7,5:
+          azul: 2
+        8,5:
+          azul: 2
+      cabezal: ignorar
+  - nombre: Tablero 2
+    inicial:
+      ancho: 9
+      alto: 6
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        0,5:
+          azul: 1
+        1,5:
+          azul: 1
+        3,5:
+          azul: 1
+        5,5:
+          azul: 1
+        1,4:
+          azul: 1
+        3,4:
+          azul: 1
+        4,4:
+          azul: 1
+        7,4:
+          azul: 1
+        6,3:
+          azul: 1
+        7,3:
+          azul: 1
+        1,2:
+          azul: 1
+        2,2:
+          azul: 1
+        3,2:
+          azul: 1
+        5,2:
+          azul: 1
+        8,2:
+          azul: 1
+        0,1:
+          azul: 1
+        2,1:
+          azul: 1
+        4,1:
+          azul: 1
+        5,1:
+          azul: 1
+        0,0:
+          negro: 1
+        1,0:
+          azul: 1
+        4,0:
+          azul: 1
+        6,0:
+          azul: 1
+        8,0:
+          azul: 1
+    esperado:
+      celdas:
+        1,0:
+          azul: 2
+        4,0:
+          azul: 2
+        6,0:
+          azul: 2
+        8,0:
+          azul: 2
+        0,1:
+          azul: 2
+        2,1:
+          azul: 2
+        4,1:
+          azul: 2
+        5,1:
+          azul: 2
+        1,2:
+          azul: 2
+        2,2:
+          azul: 2
+        3,2:
+          azul: 2
+        5,2:
+          azul: 2
+        8,2:
+          azul: 2
+        6,3:
+          azul: 2
+        7,3:
+          azul: 2
+        1,4:
+          azul: 2
+        3,4:
+          azul: 2
+        4,4:
+          azul: 2
+        7,4:
+          azul: 2
+        0,5:
+          azul: 2
+          negro: 1
+        1,5:
+          azul: 2
+        3,5:
+          azul: 2
+        5,5:
+          azul: 2
+      cabezal: ignorar
+  - nombre: Tablero 3
+    inicial:
+      ancho: 9
+      alto: 6
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        1,5:
+          azul: 1
+        2,5:
+          azul: 1
+        3,5:
+          azul: 1
+        7,5:
+          azul: 1
+        8,5:
+          azul: 1
+        5,4:
+          azul: 1
+        8,4:
+          azul: 1
+        2,3:
+          azul: 1
+        3,3:
+          azul: 1
+        7,3:
+          azul: 1
+        1,2:
+          azul: 1
+        5,2:
+          azul: 1
+        8,2:
+          azul: 1
+        2,1:
+          azul: 1
+        0,0:
+          negro: 1
+        2,0:
+          azul: 1
+        3,0:
+          azul: 1
+        5,0:
+          azul: 1
+        7,0:
+          azul: 1
+        8,0:
+          azul: 1
+    esperado:
+      celdas:
+        2,0:
+          azul: 2
+        3,0:
+          azul: 2
+        5,0:
+          azul: 2
+        7,0:
+          azul: 2
+        8,0:
+          azul: 2
+        2,1:
+          azul: 2
+        1,2:
+          azul: 2
+        5,2:
+          azul: 2
+        8,2:
+          azul: 2
+        2,3:
+          azul: 2
+        3,3:
+          azul: 2
+        7,3:
+          azul: 2
+        5,4:
+          azul: 2
+        8,4:
+          azul: 2
+        0,5:
+          negro: 1
+        1,5:
+          azul: 2
+        2,5:
+          azul: 2
+        3,5:
+          azul: 2
+        7,5:
+          azul: 2
+        8,5:
+          azul: 2
+      cabezal: ignorar
+  - nombre: Tablero 4
+    inicial:
+      ancho: 9
+      alto: 6
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        1,5:
+          azul: 1
+        2,5:
+          azul: 1
+        3,5:
+          azul: 1
+        5,5:
+          azul: 1
+        7,5:
+          azul: 1
+        1,4:
+          azul: 1
+        3,4:
+          azul: 1
+        5,4:
+          azul: 1
+        6,4:
+          azul: 1
+        1,3:
+          azul: 1
+        3,3:
+          azul: 1
+        5,3:
+          azul: 1
+        1,2:
+          azul: 1
+        3,2:
+          azul: 1
+        5,2:
+          azul: 1
+        6,2:
+          azul: 1
+        1,1:
+          azul: 1
+        2,1:
+          azul: 1
+        3,1:
+          azul: 1
+        5,1:
+          azul: 1
+        7,1:
+          azul: 1
+        0,0:
+          negro: 1
+    esperado:
+      celdas:
+        1,1:
+          azul: 2
+        2,1:
+          azul: 2
+        3,1:
+          azul: 2
+        5,1:
+          azul: 2
+        7,1:
+          azul: 2
+        1,2:
+          azul: 2
+        3,2:
+          azul: 2
+        5,2:
+          azul: 2
+        6,2:
+          azul: 2
+        1,3:
+          azul: 2
+        3,3:
+          azul: 2
+        5,3:
+          azul: 2
+        1,4:
+          azul: 2
+        3,4:
+          azul: 2
+        5,4:
+          azul: 2
+        6,4:
+          azul: 2
+        0,5:
+          negro: 1
+        1,5:
+          azul: 2
+        2,5:
+          azul: 2
+        3,5:
+          azul: 2
+        5,5:
+          azul: 2
+        7,5:
+          azul: 2
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 5
+    inicial:
+      ancho: 9
+      alto: 6
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        0,5:
+          azul: 1
+        1,5:
+          azul: 1
+        2,5:
+          azul: 1
+        3,5:
+          azul: 1
+        4,5:
+          azul: 1
+        5,5:
+          azul: 1
+        6,5:
+          azul: 1
+        7,5:
+          azul: 1
+        8,5:
+          azul: 1
+        0,4:
+          azul: 1
+        1,4:
+          azul: 1
+        2,4:
+          azul: 1
+        3,4:
+          azul: 1
+        4,4:
+          azul: 1
+        5,4:
+          azul: 1
+        6,4:
+          azul: 1
+        7,4:
+          azul: 1
+        8,4:
+          azul: 1
+        0,1:
+          azul: 1
+        1,1:
+          azul: 1
+        2,1:
+          azul: 1
+        3,1:
+          azul: 1
+        4,1:
+          azul: 1
+        5,1:
+          azul: 1
+        6,1:
+          azul: 1
+        7,1:
+          azul: 1
+        8,1:
+          azul: 1
+        0,0:
+          azul: 1
+          negro: 1
+        1,0:
+          azul: 1
+        2,0:
+          azul: 1
+        3,0:
+          azul: 1
+        4,0:
+          azul: 1
+        5,0:
+          azul: 1
+        6,0:
+          azul: 1
+        7,0:
+          azul: 1
+        8,0:
+          azul: 1
+    esperado:
+      celdas:
+        0,0:
+          azul: 2
+        1,0:
+          azul: 2
+        2,0:
+          azul: 2
+        3,0:
+          azul: 2
+        4,0:
+          azul: 2
+        5,0:
+          azul: 2
+        6,0:
+          azul: 2
+        7,0:
+          azul: 2
+        8,0:
+          azul: 2
+        0,1:
+          azul: 2
+        1,1:
+          azul: 2
+        2,1:
+          azul: 2
+        3,1:
+          azul: 2
+        4,1:
+          azul: 2
+        5,1:
+          azul: 2
+        6,1:
+          azul: 2
+        7,1:
+          azul: 2
+        8,1:
+          azul: 2
+        0,4:
+          azul: 2
+        1,4:
+          azul: 2
+        2,4:
+          azul: 2
+        3,4:
+          azul: 2
+        4,4:
+          azul: 2
+        5,4:
+          azul: 2
+        6,4:
+          azul: 2
+        7,4:
+          azul: 2
+        8,4:
+          azul: 2
+        0,5:
+          azul: 2
+          negro: 1
+        1,5:
+          azul: 2
+        2,5:
+          azul: 2
+        3,5:
+          azul: 2
+        4,5:
+          azul: 2
+        5,5:
+          azul: 2
+        6,5:
+          azul: 2
+        7,5:
+          azul: 2
+        8,5:
+          azul: 2
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 6
+    inicial:
+      ancho: 9
+      alto: 6
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        3,5:
+          azul: 1
+        4,5:
+          azul: 1
+        7,5:
+          azul: 1
+        0,4:
+          azul: 1
+        7,4:
+          azul: 1
+        0,3:
+          azul: 1
+        6,3:
+          azul: 1
+        1,2:
+          azul: 1
+        5,2:
+          azul: 1
+        2,1:
+          azul: 1
+        3,1:
+          azul: 1
+        4,1:
+          azul: 1
+        5,1:
+          azul: 1
+        0,0:
+          negro: 1
+        6,0:
+          azul: 1
+    esperado:
+      celdas:
+        6,0:
+          azul: 2
+        2,1:
+          azul: 2
+        3,1:
+          azul: 2
+        4,1:
+          azul: 2
+        5,1:
+          azul: 2
+        1,2:
+          azul: 2
+        5,2:
+          azul: 2
+        0,3:
+          azul: 2
+        6,3:
+          azul: 2
+        0,4:
+          azul: 2
+        7,4:
+          azul: 2
+        0,5:
+          negro: 1
+        3,5:
+          azul: 2
+        4,5:
+          azul: 2
+        7,5:
+          azul: 2
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 7
+    inicial:
+      ancho: 9
+      alto: 6
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        1,5:
+          azul: 1
+        3,5:
+          azul: 1
+        5,5:
+          azul: 1
+        7,5:
+          azul: 1
+        0,4:
+          azul: 1
+        2,4:
+          azul: 1
+        4,4:
+          azul: 1
+        6,4:
+          azul: 1
+        8,4:
+          azul: 1
+        1,3:
+          azul: 1
+        3,3:
+          azul: 1
+        5,3:
+          azul: 1
+        7,3:
+          azul: 1
+        0,2:
+          azul: 1
+        2,2:
+          azul: 1
+        4,2:
+          azul: 1
+        6,2:
+          azul: 1
+        8,2:
+          azul: 1
+        1,1:
+          azul: 1
+        3,1:
+          azul: 1
+        5,1:
+          azul: 1
+        7,1:
+          azul: 1
+        0,0:
+          azul: 1
+          negro: 1
+        2,0:
+          azul: 1
+        4,0:
+          azul: 1
+        6,0:
+          azul: 1
+        8,0:
+          azul: 1
+    esperado:
+      celdas:
+        0,0:
+          azul: 2
+        2,0:
+          azul: 2
+        4,0:
+          azul: 2
+        6,0:
+          azul: 2
+        8,0:
+          azul: 2
+        1,1:
+          azul: 2
+        3,1:
+          azul: 2
+        5,1:
+          azul: 2
+        7,1:
+          azul: 2
+        0,2:
+          azul: 2
+        2,2:
+          azul: 2
+        4,2:
+          azul: 2
+        6,2:
+          azul: 2
+        8,2:
+          azul: 2
+        1,3:
+          azul: 2
+        3,3:
+          azul: 2
+        5,3:
+          azul: 2
+        7,3:
+          azul: 2
+        0,4:
+          azul: 2
+        2,4:
+          azul: 2
+        4,4:
+          azul: 2
+        6,4:
+          azul: 2
+        8,4:
+          azul: 2
+        0,5:
+          negro: 1
+        1,5:
+          azul: 2
+        3,5:
+          azul: 2
+        5,5:
+          azul: 2
+        7,5:
+          azul: 2
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 8
+    inicial:
+      ancho: 9
+      alto: 6
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        0,4:
+          azul: 1
+        1,4:
+          azul: 1
+        3,4:
+          azul: 1
+        4,4:
+          azul: 1
+        6,4:
+          azul: 1
+        7,4:
+          azul: 1
+        0,3:
+          azul: 1
+        2,3:
+          azul: 1
+        4,3:
+          azul: 1
+        6,3:
+          azul: 1
+        0,2:
+          azul: 1
+        1,2:
+          azul: 1
+        3,2:
+          azul: 1
+        5,2:
+          azul: 1
+        6,2:
+          azul: 1
+        8,2:
+          azul: 1
+        0,1:
+          azul: 1
+        2,1:
+          azul: 1
+        4,1:
+          azul: 1
+        5,1:
+          azul: 1
+        0,0:
+          azul: 1
+          negro: 1
+        2,0:
+          azul: 1
+        3,0:
+          azul: 1
+        5,0:
+          azul: 1
+        7,0:
+          azul: 1
+    esperado:
+      celdas:
+        0,0:
+          azul: 2
+        2,0:
+          azul: 2
+        3,0:
+          azul: 2
+        5,0:
+          azul: 2
+        7,0:
+          azul: 2
+        0,1:
+          azul: 2
+        2,1:
+          azul: 2
+        4,1:
+          azul: 2
+        5,1:
+          azul: 2
+        0,2:
+          azul: 2
+        1,2:
+          azul: 2
+        3,2:
+          azul: 2
+        5,2:
+          azul: 2
+        6,2:
+          azul: 2
+        8,2:
+          azul: 2
+        0,3:
+          azul: 2
+        2,3:
+          azul: 2
+        4,3:
+          azul: 2
+        6,3:
+          azul: 2
+        0,4:
+          azul: 2
+        1,4:
+          azul: 2
+        3,4:
+          azul: 2
+        4,4:
+          azul: 2
+        6,4:
+          azul: 2
+        7,4:
+          azul: 2
+        0,5:
+          negro: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 9
+    inicial:
+      ancho: 9
+      alto: 6
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        0,5:
+          azul: 1
+        1,5:
+          azul: 1
+        3,5:
+          azul: 1
+        4,5:
+          azul: 1
+        6,5:
+          azul: 1
+        7,5:
+          azul: 1
+        0,4:
+          azul: 1
+        2,4:
+          azul: 1
+        4,4:
+          azul: 1
+        6,4:
+          azul: 1
+        0,3:
+          azul: 1
+        1,3:
+          azul: 1
+        3,3:
+          azul: 1
+        5,3:
+          azul: 1
+        6,3:
+          azul: 1
+        8,3:
+          azul: 1
+        0,2:
+          azul: 1
+        2,2:
+          azul: 1
+        4,2:
+          azul: 1
+        5,2:
+          azul: 1
+        0,1:
+          azul: 1
+        2,1:
+          azul: 1
+        3,1:
+          azul: 1
+        5,1:
+          azul: 1
+        7,1:
+          azul: 1
+        0,0:
+          negro: 1
+    esperado:
+      celdas:
+        0,1:
+          azul: 2
+        2,1:
+          azul: 2
+        3,1:
+          azul: 2
+        5,1:
+          azul: 2
+        7,1:
+          azul: 2
+        0,2:
+          azul: 2
+        2,2:
+          azul: 2
+        4,2:
+          azul: 2
+        5,2:
+          azul: 2
+        0,3:
+          azul: 2
+        1,3:
+          azul: 2
+        3,3:
+          azul: 2
+        5,3:
+          azul: 2
+        6,3:
+          azul: 2
+        8,3:
+          azul: 2
+        0,4:
+          azul: 2
+        2,4:
+          azul: 2
+        4,4:
+          azul: 2
+        6,4:
+          azul: 2
+        0,5:
+          azul: 2
+          negro: 1
+        1,5:
+          azul: 2
+        3,5:
+          azul: 2
+        4,5:
+          azul: 2
+        6,5:
+          azul: 2
+        7,5:
+          azul: 2
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 10
+    inicial:
+      ancho: 9
+      alto: 6
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        0,0:
+          negro: 1
+        1,1:
+          azul: 1
+        2,1:
+          azul: 1
+        3,1:
+          azul: 1
+        5,1:
+          azul: 1
+        7,1:
+          azul: 1
+        1,2:
+          azul: 1
+        3,2:
+          azul: 1
+        5,2:
+          azul: 1
+        6,2:
+          azul: 1
+        1,3:
+          azul: 1
+        3,3:
+          azul: 1
+        5,3:
+          azul: 1
+        1,4:
+          azul: 1
+        3,4:
+          azul: 1
+        5,4:
+          azul: 1
+        6,4:
+          azul: 1
+        1,5:
+          azul: 1
+        2,5:
+          azul: 1
+        3,5:
+          azul: 1
+        5,5:
+          azul: 1
+        7,5:
+          azul: 1
+    esperado:
+      celdas:
+        1,1:
+          azul: 2
+        2,1:
+          azul: 2
+        3,1:
+          azul: 2
+        5,1:
+          azul: 2
+        7,1:
+          azul: 2
+        1,2:
+          azul: 2
+        3,2:
+          azul: 2
+        5,2:
+          azul: 2
+        6,2:
+          azul: 2
+        1,3:
+          azul: 2
+        3,3:
+          azul: 2
+        5,3:
+          azul: 2
+        1,4:
+          azul: 2
+        3,4:
+          azul: 2
+        5,4:
+          azul: 2
+        6,4:
+          azul: 2
+        0,5:
+          negro: 1
+        1,5:
+          azul: 2
+        2,5:
+          azul: 2
+        3,5:
+          azul: 2
+        5,5:
+          azul: 2
+        7,5:
+          azul: 2
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 11
+    inicial:
+      ancho: 9
+      alto: 6
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        0,0:
+          azul: 1
+          negro: 1
+        1,0:
+          azul: 1
+        2,0:
+          azul: 1
+        3,0:
+          azul: 1
+        4,0:
+          azul: 1
+        5,0:
+          azul: 1
+        6,0:
+          azul: 1
+        7,0:
+          azul: 1
+        8,0:
+          azul: 1
+        0,1:
+          azul: 1
+        1,1:
+          azul: 1
+        2,1:
+          azul: 1
+        3,1:
+          azul: 1
+        4,1:
+          azul: 1
+        5,1:
+          azul: 1
+        6,1:
+          azul: 1
+        7,1:
+          azul: 1
+        8,1:
+          azul: 1
+        0,4:
+          azul: 1
+        1,4:
+          azul: 1
+        2,4:
+          azul: 1
+        3,4:
+          azul: 1
+        4,4:
+          azul: 1
+        5,4:
+          azul: 1
+        6,4:
+          azul: 1
+        7,4:
+          azul: 1
+        8,4:
+          azul: 1
+        0,5:
+          azul: 1
+        1,5:
+          azul: 1
+        2,5:
+          azul: 1
+        3,5:
+          azul: 1
+        4,5:
+          azul: 1
+        5,5:
+          azul: 1
+        6,5:
+          azul: 1
+        7,5:
+          azul: 1
+        8,5:
+          azul: 1
+    esperado:
+      celdas:
+        0,0:
+          azul: 2
+        1,0:
+          azul: 2
+        2,0:
+          azul: 2
+        3,0:
+          azul: 2
+        4,0:
+          azul: 2
+        5,0:
+          azul: 2
+        6,0:
+          azul: 2
+        7,0:
+          azul: 2
+        8,0:
+          azul: 2
+        0,1:
+          azul: 2
+        1,1:
+          azul: 2
+        2,1:
+          azul: 2
+        3,1:
+          azul: 2
+        4,1:
+          azul: 2
+        5,1:
+          azul: 2
+        6,1:
+          azul: 2
+        7,1:
+          azul: 2
+        8,1:
+          azul: 2
+        0,4:
+          azul: 2
+        1,4:
+          azul: 2
+        2,4:
+          azul: 2
+        3,4:
+          azul: 2
+        4,4:
+          azul: 2
+        5,4:
+          azul: 2
+        6,4:
+          azul: 2
+        7,4:
+          azul: 2
+        8,4:
+          azul: 2
+        0,5:
+          azul: 2
+          negro: 1
+        1,5:
+          azul: 2
+        2,5:
+          azul: 2
+        3,5:
+          azul: 2
+        4,5:
+          azul: 2
+        5,5:
+          azul: 2
+        6,5:
+          azul: 2
+        7,5:
+          azul: 2
+        8,5:
+          azul: 2
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 12
+    inicial:
+      ancho: 9
+      alto: 6
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        0,0:
+          negro: 1
+        6,0:
+          azul: 1
+        2,1:
+          azul: 1
+        3,1:
+          azul: 1
+        4,1:
+          azul: 1
+        5,1:
+          azul: 1
+        1,2:
+          azul: 1
+        5,2:
+          azul: 1
+        0,3:
+          azul: 1
+        6,3:
+          azul: 1
+        0,4:
+          azul: 1
+        7,4:
+          azul: 1
+        3,5:
+          azul: 1
+        4,5:
+          azul: 1
+        7,5:
+          azul: 1
+    esperado:
+      celdas:
+        6,0:
+          azul: 2
+        2,1:
+          azul: 2
+        3,1:
+          azul: 2
+        4,1:
+          azul: 2
+        5,1:
+          azul: 2
+        1,2:
+          azul: 2
+        5,2:
+          azul: 2
+        0,3:
+          azul: 2
+        6,3:
+          azul: 2
+        0,4:
+          azul: 2
+        7,4:
+          azul: 2
+        0,5:
+          negro: 1
+        3,5:
+          azul: 2
+        4,5:
+          azul: 2
+        7,5:
+          azul: 2
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 13
+    inicial:
+      ancho: 9
+      alto: 6
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        0,0:
+          azul: 1
+          negro: 1
+        2,0:
+          azul: 1
+        4,0:
+          azul: 1
+        6,0:
+          azul: 1
+        8,0:
+          azul: 1
+        1,1:
+          azul: 1
+        3,1:
+          azul: 1
+        5,1:
+          azul: 1
+        7,1:
+          azul: 1
+        0,2:
+          azul: 1
+        2,2:
+          azul: 1
+        4,2:
+          azul: 1
+        6,2:
+          azul: 1
+        8,2:
+          azul: 1
+        1,3:
+          azul: 1
+        3,3:
+          azul: 1
+        5,3:
+          azul: 1
+        7,3:
+          azul: 1
+        0,4:
+          azul: 1
+        2,4:
+          azul: 1
+        4,4:
+          azul: 1
+        6,4:
+          azul: 1
+        8,4:
+          azul: 1
+        1,5:
+          azul: 1
+        3,5:
+          azul: 1
+        5,5:
+          azul: 1
+        7,5:
+          azul: 1
+    esperado:
+      celdas:
+        0,0:
+          azul: 2
+        2,0:
+          azul: 2
+        4,0:
+          azul: 2
+        6,0:
+          azul: 2
+        8,0:
+          azul: 2
+        1,1:
+          azul: 2
+        3,1:
+          azul: 2
+        5,1:
+          azul: 2
+        7,1:
+          azul: 2
+        0,2:
+          azul: 2
+        2,2:
+          azul: 2
+        4,2:
+          azul: 2
+        6,2:
+          azul: 2
+        8,2:
+          azul: 2
+        1,3:
+          azul: 2
+        3,3:
+          azul: 2
+        5,3:
+          azul: 2
+        7,3:
+          azul: 2
+        0,4:
+          azul: 2
+        2,4:
+          azul: 2
+        4,4:
+          azul: 2
+        6,4:
+          azul: 2
+        8,4:
+          azul: 2
+        0,5:
+          negro: 1
+        1,5:
+          azul: 2
+        3,5:
+          azul: 2
+        5,5:
+          azul: 2
+        7,5:
+          azul: 2
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 14
+    inicial:
+      ancho: 9
+      alto: 6
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        0,0:
+          azul: 1
+          negro: 1
+        2,0:
+          azul: 1
+        3,0:
+          azul: 1
+        5,0:
+          azul: 1
+        7,0:
+          azul: 1
+        0,1:
+          azul: 1
+        2,1:
+          azul: 1
+        4,1:
+          azul: 1
+        5,1:
+          azul: 1
+        0,2:
+          azul: 1
+        1,2:
+          azul: 1
+        3,2:
+          azul: 1
+        5,2:
+          azul: 1
+        6,2:
+          azul: 1
+        8,2:
+          azul: 1
+        0,3:
+          azul: 1
+        2,3:
+          azul: 1
+        4,3:
+          azul: 1
+        6,3:
+          azul: 1
+        0,4:
+          azul: 1
+        1,4:
+          azul: 1
+        3,4:
+          azul: 1
+        4,4:
+          azul: 1
+        6,4:
+          azul: 1
+        7,4:
+          azul: 1
+    esperado:
+      celdas:
+        0,0:
+          azul: 2
+        2,0:
+          azul: 2
+        3,0:
+          azul: 2
+        5,0:
+          azul: 2
+        7,0:
+          azul: 2
+        0,1:
+          azul: 2
+        2,1:
+          azul: 2
+        4,1:
+          azul: 2
+        5,1:
+          azul: 2
+        0,2:
+          azul: 2
+        1,2:
+          azul: 2
+        3,2:
+          azul: 2
+        5,2:
+          azul: 2
+        6,2:
+          azul: 2
+        8,2:
+          azul: 2
+        0,3:
+          azul: 2
+        2,3:
+          azul: 2
+        4,3:
+          azul: 2
+        6,3:
+          azul: 2
+        0,4:
+          azul: 2
+        1,4:
+          azul: 2
+        3,4:
+          azul: 2
+        4,4:
+          azul: 2
+        6,4:
+          azul: 2
+        7,4:
+          azul: 2
+        0,5:
+          negro: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 15
+    inicial:
+      ancho: 9
+      alto: 6
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        0,0:
+          negro: 1
+        0,1:
+          azul: 1
+        2,1:
+          azul: 1
+        3,1:
+          azul: 1
+        5,1:
+          azul: 1
+        7,1:
+          azul: 1
+        0,2:
+          azul: 1
+        2,2:
+          azul: 1
+        4,2:
+          azul: 1
+        5,2:
+          azul: 1
+        0,3:
+          azul: 1
+        1,3:
+          azul: 1
+        3,3:
+          azul: 1
+        5,3:
+          azul: 1
+        6,3:
+          azul: 1
+        8,3:
+          azul: 1
+        0,4:
+          azul: 1
+        2,4:
+          azul: 1
+        4,4:
+          azul: 1
+        6,4:
+          azul: 1
+        0,5:
+          azul: 1
+        1,5:
+          azul: 1
+        3,5:
+          azul: 1
+        4,5:
+          azul: 1
+        6,5:
+          azul: 1
+        7,5:
+          azul: 1
+    esperado:
+      celdas:
+        0,1:
+          azul: 2
+        2,1:
+          azul: 2
+        3,1:
+          azul: 2
+        5,1:
+          azul: 2
+        7,1:
+          azul: 2
+        0,2:
+          azul: 2
+        2,2:
+          azul: 2
+        4,2:
+          azul: 2
+        5,2:
+          azul: 2
+        0,3:
+          azul: 2
+        1,3:
+          azul: 2
+        3,3:
+          azul: 2
+        5,3:
+          azul: 2
+        6,3:
+          azul: 2
+        8,3:
+          azul: 2
+        0,4:
+          azul: 2
+        2,4:
+          azul: 2
+        4,4:
+          azul: 2
+        6,4:
+          azul: 2
+        0,5:
+          azul: 2
+          negro: 1
+        1,5:
+          azul: 2
+        3,5:
+          azul: 2
+        4,5:
+          azul: 2
+        6,5:
+          azul: 2
+        7,5:
+          azul: 2
+      cabezal: ignorar
+    oculto: true
+borrador: false

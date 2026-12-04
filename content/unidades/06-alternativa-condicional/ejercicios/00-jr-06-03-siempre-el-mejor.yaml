@@ -1,0 +1,273 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-6-3-siempre-el-mejor
+titulo: Siempre el mejor
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 6.3
+modo: bloques
+enunciado: |
+  Los Gobstomon son pequeñas criaturas mágicas que habitan en la naturaleza, y que son adoptadas como 
+  mascotas por algunas personas, que las entrenan para realizar combates Gobstomon. 
+  Hay cuatro clases de Gobstomon: 
+  los Gikachu, representados en Gobstones con bolitas negras, 
+  los Garmander, representados con bolitas rojas, 
+  los Golbasaur representados con bolitas verdes y 
+  los Gobartle representados con bolitas azules. 
+  Cada Gobstomon tiene un nivel, representado por la cantidad de bolitas del color correspondiente. 
+  Entonces, un Gikachu de nivel 17, por ejemplo, será representado por 17 bolitas negras, 
+  y un Garmander de nivel 8 será representado por 8 bolitas rojas.  
+  Por ejemplo, en las imágenes de más abajo se pueden ver un Garmander de nivel 4 y un Gikachu de nivel 7 
+  en el primer tablero, un Garmander de nivel 8 y un Gikachu de nivel 7 en el segundo tablero, 
+  y un Garmander y un Gikachu de nivel 10 en el tercer tablero. 
+  Cuando dos entrenadores envían a sus Gobstomon a una celda del tablero, se produce un combate. 
+  Las reglas del combate son simples: el Gobstomon con más nivel gana; el otro se retira del tablero y 
+  vuelve con su entrenador; si los dos tienen el mismo nivel, ambos deben ser retirados.
+
+  Mirá las partes que ya vienen hechas, incluído el procedimiento primitivo `Sacar todas`. 
+  El propósito del programa que tenés que hacer es simular el resultado de distintos combates Gobstomon 
+  entre un Gikachu y un Garmander. 
+  Para eso tenés que construir un procedimiento `Pelear Gikachu vs Garmander`. 
+  En cada tablero inicial habrá exactamente un Gikachu y un Garmander, aunque no sabemos de qué nivel. 
+  El programa debe primero verificar si hay empate y sacarlos a ambos, y si no hay empate, entonces quitar 
+  del tablero al Gobstomon de menor nivel. 
+  Te mostramos algunos tableros iniciales y sus correspondientes tableros finales.
+
+  ![Tableros iniciales con sus tableros finales](/media/jr/jr-6-3-siempre-el-mejor/imagen-1.png)
+
+  Parece que vas a precisar algunas alternativas condicionales… 
+  Para saber el nivel de un Gobstomon podés usar la expresión primitiva `nroBolitas`. 
+  ¿Pero cómo podés hacer para hacer la condición que diga si los dos niveles _son iguales_? 
+  ¿Y para saber cuál de los dos niveles _es mayor_? 
+  Buscá en el entorno de Gobstones.
+
+  > La solución del curso no corre sobre sus tableros; queda para revisión docente.
+contratos: ninguno
+limite_pasos: 500000
+api: |-
+  procedure SacarTodas_(c) { 
+     repeat (nroBolitas(c)) { Sacar(c) } 
+  }
+tablero:
+  ancho: 1
+  alto: 1
+  cabezal:
+    - 0
+    - 0
+  celdas:
+    0,0:
+      negro: 7
+      rojo: 4
+tableros:
+  - ancho: 1
+    alto: 1
+    cabezal:
+      - 0
+      - 0
+    celdas:
+      0,0:
+        negro: 3
+        rojo: 6
+  - ancho: 1
+    alto: 1
+    cabezal:
+      - 0
+      - 0
+    celdas:
+      0,0:
+        negro: 9
+        rojo: 10
+  - ancho: 1
+    alto: 1
+    cabezal:
+      - 0
+      - 0
+    celdas:
+      0,0:
+        negro: 2
+        rojo: 2
+  - ancho: 1
+    alto: 1
+    cabezal:
+      - 0
+      - 0
+    celdas:
+      0,0:
+        negro: 2
+        rojo: 4
+  - ancho: 1
+    alto: 1
+    cabezal:
+      - 0
+      - 0
+    celdas:
+      0,0:
+        negro: 2
+        rojo: 1
+  - ancho: 1
+    alto: 1
+    cabezal:
+      - 0
+      - 0
+    celdas:
+      0,0:
+        negro: 15
+        rojo: 11
+  - ancho: 1
+    alto: 1
+    cabezal:
+      - 0
+      - 0
+    celdas:
+      0,0:
+        negro: 9
+        rojo: 9
+  - ancho: 1
+    alto: 1
+    cabezal:
+      - 0
+      - 0
+    celdas:
+      0,0:
+        negro: 4
+        rojo: 4
+  - ancho: 1
+    alto: 1
+    cabezal:
+      - 0
+      - 0
+    celdas:
+      0,0:
+        negro: 6
+        rojo: 7
+  - ancho: 1
+    alto: 1
+    cabezal:
+      - 0
+      - 0
+    celdas:
+      0,0:
+        negro: 7
+        rojo: 3
+  - ancho: 1
+    alto: 1
+    cabezal:
+      - 0
+      - 0
+    celdas:
+      0,0:
+        negro: 3
+        rojo: 6
+  - ancho: 1
+    alto: 1
+    cabezal:
+      - 0
+      - 0
+    celdas:
+      0,0:
+        negro: 4
+        rojo: 8
+  - ancho: 1
+    alto: 1
+    cabezal:
+      - 0
+      - 0
+    celdas:
+      0,0:
+        negro: 9
+        rojo: 10
+  - ancho: 1
+    alto: 1
+    cabezal:
+      - 0
+      - 0
+    celdas:
+      0,0:
+        negro: 2
+        rojo: 2
+  - ancho: 1
+    alto: 1
+    cabezal:
+      - 0
+      - 0
+    celdas:
+      0,0:
+        negro: 2
+        rojo: 4
+  - ancho: 1
+    alto: 1
+    cabezal:
+      - 0
+      - 0
+    celdas:
+      0,0:
+        negro: 2
+        rojo: 1
+  - ancho: 1
+    alto: 1
+    cabezal:
+      - 0
+      - 0
+    celdas:
+      0,0:
+        negro: 15
+        rojo: 11
+  - ancho: 1
+    alto: 1
+    cabezal:
+      - 0
+      - 0
+    celdas:
+      0,0:
+        negro: 9
+        rojo: 9
+  - ancho: 1
+    alto: 1
+    cabezal:
+      - 0
+      - 0
+    celdas:
+      0,0:
+        negro: 4
+        rojo: 4
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - Procedimientos primitivos
+    - Mis procedimientos
+    - RepeticionSimple
+    - AlternativaCompleta
+    - EXPRESIONES
+    - Color
+    - Direccion
+    - Numero
+    - nroBolitas
+    - hayBolitas
+    - puedeMover
+    - FuncionesPrimitivas
+    - OperadorNumerico
+    - OperadorDeComparacion
+    - siguiente
+    - previo
+    - opuesto
+    - DEFINICIONES
+    - procedures_defnoreturn
+  deshabilitados:
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - RepeticionSimple
+    - Direccion
+    - Numero
+    - hayBolitas
+    - puedeMover
+    - OperadorNumerico
+    - siguiente
+    - previo
+    - opuesto
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><variables></variables><block type="Program" id="v6uR0=1W{_Vyrmd/vWu;" deletable="false" movable="false" editable="false" x="30" y="30"><mutation timestamp="1647009967316"></mutation></block><block type="procedures_defnoreturnnoparams" id="=-MI}w[#/].uPD}RF+`7" x="30" y="103"><field name="NAME">Combatir Gikachu vs Garmander</field><statement name="STACK"><block type="AlternativaCompleta" id="Mk;^kakwTJTS*gO-YA6R"><mutation elseif="1" else="1"></mutation><value name="condicion"><shadow type="ExpresionCompletar" id="d|WOuJfsyQ=_9Zs}XpVR"></shadow></value><statement name="block1"><block type="procedures_callnoreturnnoparams" id="`G-hc%_]L3w6(E,GP,L)"><mutation name="Procesar empate"></mutation></block></statement><value name="IF1"><shadow type="ExpresionCompletar" id="G/~)v[T%DWNXU~R:UFlP"></shadow></value><statement name="DO1"><shadow type="ComandoCompletar" id="_5zq}9]JhD*+1Pu2ay93"></shadow></statement><statement name="block2"><shadow type="ComandoCompletar" id="d8W]kQHCr1tI7hx9%-4G"></shadow></statement></block></statement></block><block type="procedures_defnoreturnnoparams" id="Sa5yCRqP;}4aYE2u89~u" x="279" y="379"><field name="NAME">Sacar Garmander</field><statement name="STACK"><shadow type="ComandoCompletar" id="sRW.5MPLqEY_oY^w4[a="></shadow></statement></block><block type="procedures_defnoreturnnoparams" id="g22Za]YaXLM16`)?m*1b" x="539" y="373"><field name="NAME">Procesar empate</field><statement name="STACK"><shadow type="ComandoCompletar" id="]wb6Y-4t)A4;5?vwnhH%"></shadow></statement></block><block type="procedures_defnoreturnnoparams" id="V6k[LiR#P$Q?c;91.9}I" x="279" y="465"><field name="NAME">Sacar Gikachu</field><statement name="STACK"><shadow type="ComandoCompletar" id="_wyOXA~_Y7l2+cC+%(qH"></shadow></statement></block></xml>
+tests: []
+borrador: true

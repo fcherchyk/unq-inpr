@@ -1,0 +1,69 @@
+slug: funciones-simples
+numero: 7
+titulo: Funciones simples
+guia: P7
+resumen: Ponerle nombre a expresiones con funciones, con su contrato y su tipo.
+herramientas: [ funciones-simples ]
+videos:
+  - youtube: Q-exxwTe1k8
+    titulo: 7.A. Funciones simples
+    duracion: "9:18"
+    capitulos:
+      - { t: "00:39", titulo: Funciones }
+      - { t: "01:52", titulo: Funciones en Gobstones JR }
+      - { t: "02:44", titulo: Funciones en texto }
+      - { t: "04:12", titulo: Contrato }
+      - { t: "06:09", titulo: Utilización }
+      - { t: "07:24", titulo: División en subtareas }
+    diapositivas:
+      - titulo: Funciones
+        puntos:
+          - "Una función es una expresión con nombre: describe un valor, no modifica el tablero."
+          - "El nombre empieza con minúscula. Termina con return (expresión)."
+          - "Su contrato agrega TIPO: el tipo del valor que describe."
+        codigo: |
+          function hayMasRojasQueAzules()
+            /*
+              PROPÓSITO: Indica si en la celda actual hay más rojas que azules.
+              PRECONDICIONES: Ninguna.
+              TIPO: Booleano
+            */
+          {
+            return (nroBolitas(Rojo) > nroBolitas(Azul))
+          }
+actividades_papel:
+  - titulo: ¡Mira mami! ¡sin bolitas!
+    enunciado: |-
+      A continuación se dan una serie de funciones que se consideran primitivas, es decir, que puede asumir realizadas y no debe implementarlas de ninguna forma.
+
+      ```gobstones
+      hayUnPlanetaA_Hacia_(distancia, dirección)
+      /*
+          PROPÓSITO: Indica si hay un planeta a **distancia** celdas hacia
+              la dirección**dirección**.
+          PARÁMETROS:
+              * distancia: Número - La cantidad de celdas a la cual se
+                           indica si hay un planeta.
+              * dirección: Dirección - La dirección hacia la cual se indica
+                           si hay un planeta.
+          PRECONDICIONES:
+              * Hay al menos **distancia** celdas en dirección **dirección**.
+              * El cabezal está sobre la nave.
+          TIPO: Booleano
+      */
+      combustibleRestante()
+      /*
+          PROPÓSITO: Describe la cantidad de combustible que le queda a la nave.
+          PRECONDICIONES:
+              * El cabezal está sobre la nave.
+          TIPO: Número
+      */
+      ```
+
+      Utilizando dichas funciones, se pide que se definan las siguientes, sin hacer suposiciones sobre la representación.
+
+      a. sePuedeAterrizarA_Hacia_(distanciaAPlaneta, direcciónAPlaneta), que asumiendo que el cabezal se encuentra sobre la nave y hay al menos distanciaAPlaneta celdas en dirección direcciónAPlaneta, indica si hay un planeta a distanciaAPlaneta en la dirección direcciónAPlaneta y si el combustible es suficiente para llegar al mismo.
+
+      La nave consume una única unidad de combustibe por cada celda que deba moverse.
+
+      b. Sabiendo que el cabezal se encuentra sobre la nave y a exactamente 3 celdas de distancia de todos los bordes, se pide que escriba la función hayUnPlanetaRecto(), que indica si existe un planeta en cualquiera de las direcciones, a cualquier distancia desde la nave.

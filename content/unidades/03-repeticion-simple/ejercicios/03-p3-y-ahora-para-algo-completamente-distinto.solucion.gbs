@@ -1,0 +1,8 @@
+procedure Poner6DeColorNegro()
+  /*
+    PROPÓSITO: Poner 6 bolitas negras en la celda actual.
+    PRECONDICIONES: Ninguna.
+  */
+{
+  repeat (6) { Poner(Negro) }
+}

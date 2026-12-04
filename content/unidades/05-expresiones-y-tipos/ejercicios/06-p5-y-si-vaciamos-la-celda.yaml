@@ -1,0 +1,6 @@
+slug: p5-y-si-vaciamos-la-celda
+titulo: ¿Y si vaciamos la celda?
+seccion: Las expresiones se mezclan en el código
+fuente: Guía P5
+borrador: true
+enunciado: BIBLIOTECA Escribir un procedimiento VaciarCelda() que quite de la celda actual todas las bolitas de todos los colores, dejando la celda vacía.

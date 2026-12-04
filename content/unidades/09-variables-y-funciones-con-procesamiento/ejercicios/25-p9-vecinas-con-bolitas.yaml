@@ -1,0 +1,6 @@
+slug: p9-vecinas-con-bolitas
+titulo: Vecinas con bolitas
+seccion: Recorridos sobre enumerativos
+fuente: Guía P9
+borrador: true
+enunciado: Escribir la función cantidadDeVecinasConBolitas que describe la cantidad de celdas vecinas que contienen bolitas (de cualquier color). En este caso el concepto de vecindad implica tanto las celdas ortogonales como las diagonales, es decir, las celdas hacia el N, E, S y O y también las diagonales hacia el NE, SE, SO y NO. La función realizada debe ser total.

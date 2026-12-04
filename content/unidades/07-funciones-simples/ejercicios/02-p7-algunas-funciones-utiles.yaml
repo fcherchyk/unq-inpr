@@ -1,0 +1,13 @@
+slug: p7-algunas-funciones-utiles
+titulo: Algunas funciones útiles
+seccion: Funciones simples
+fuente: Guía P7
+borrador: true
+enunciado: |-
+  BIBLIOTECA Escribir las siguientes funciones, para agregarlas a la biblioteca.
+
+  a. esCeldaVacía(), que indica si la celda actual se encuentra vacía.
+
+  b. hayAlMenosUnaDeCada(), que indica si en la celda actual hay al menos una bolita de cada color.
+
+  c. esCeldaConBolitas(), que indica si la celda actual tiene al menos una bolita, de cualquier color.

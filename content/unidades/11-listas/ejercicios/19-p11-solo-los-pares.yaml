@@ -1,0 +1,9 @@
+slug: p11-solo-los-pares
+titulo: Solo los pares
+seccion: Filtrando listas
+fuente: Guía P11
+borrador: true
+enunciado: |-
+  Escribir la función paresDe_, que dada una lista de números describe una lista solo con los pares de dicha lista.
+
+  Ejemplo: paresDe_([1, 4, 2, 3, 7, 8, 9]) describe la lista [4, 2, 8].

@@ -1,0 +1,6 @@
+slug: p9-copiamos-una-celda
+titulo: Copiamos una celda
+seccion: Variables
+fuente: Guía P9
+borrador: true
+enunciado: BIBLIOTECA Escribir el procedimiento CopiarCeldaAl_, que copia los contenidos de la celda actual a la celda lindante en la dirección dada. Note que la celda de destino debe quedar tal cual la celda actual, independientemente de los contenidos que tuviera la celda de destino previamente.

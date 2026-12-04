@@ -1,0 +1,30 @@
+slug: p9-y-dale-y-dale-y-dale-nova-dale
+titulo: ¡Y Dale!, ¡Y dale!, ¡Y dale Nova dale!!
+seccion: Variables
+fuente: Guía P9
+borrador: true
+enunciado: |-
+  La revisión de código sigue mal para Nova. Esta vez se trata de unos procedimientos que además de no tener contratos ni buenos nombres, algunos no andan y otros usan las variables de formas inadecuadas. Se pide entonces, encontrar los errores en los procedimientos que escribió Nova y justiﬁcar por qué son errores. Luego, renombrar los procedimientos, variables y parámetros (y sus usos) de manera adecuada, para que el programa resulte legible, y escribir los contratos.
+
+  ```gobstones
+  procedure P(p) {
+    p := p + 1
+    Poner__Veces(Azul, p)
+  }
+  procedure Q(p) {
+    if(p /= 3) {v := 3}
+    Poner__Veces(Azul, v)
+  }
+  procedure R() {
+    Poner__Veces(Azul, v)
+    Mover__Veces(Este, v)
+  }
+  procedure S(p) {
+    v := Este
+    Mover__Veces(v, 5)
+    v := 5
+    Mover__Veces(Este, v)
+  }
+  ```
+
+  ¡Alguien debe enseñarle pronto a Nova lo difícil que es entender y corregir el código si no se escriben buenos nombres y buenos contratos!

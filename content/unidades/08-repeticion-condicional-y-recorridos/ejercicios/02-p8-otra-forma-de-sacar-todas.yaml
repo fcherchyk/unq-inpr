@@ -1,0 +1,6 @@
+slug: p8-otra-forma-de-sacar-todas
+titulo: Otra forma de sacar todas
+seccion: Repetición condicional
+fuente: Guía P8
+borrador: true
+enunciado: Volver a definir el procedimiento SacarTodasLasDeColor_(color), que quita todas las bolitas del color dado por el parámetro color de la celda actual, pero esta vez SIN utilizar la expresión primitiva nroBolitas (directa o indirectamente).

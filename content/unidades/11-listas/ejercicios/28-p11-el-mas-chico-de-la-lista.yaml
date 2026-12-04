@@ -1,0 +1,9 @@
+slug: p11-el-mas-chico-de-la-lista
+titulo: El más chico de la lista
+seccion: Mínimos y máximos
+fuente: Guía P11
+borrador: true
+enunciado: |-
+  BIBLIOTECA Escribir la función minimoElementoEn_, que dada una lista de números describe el número más chico en la lista.
+
+  Ejemplo: minimoElementoEn_([5, 4, 2, 3, 7, 8, 9]) describe 2.

@@ -1,0 +1,54 @@
+slug: parametros
+numero: 4
+titulo: Parámetros
+resumen: >-
+  Procedimientos con "agujeros" que se completan al invocarlos. Esta unidad no tiene guía propia:
+  sus ejercicios son de la plataforma.
+herramientas: [parametros]
+videos:
+  - youtube: zi-OaXj7C5s
+    titulo: 4.A. Parámetros
+    duracion: "14:37"
+    capitulos:
+      - { t: "00:26", titulo: Agujeros en procedimientos }
+      - { t: "01:50", titulo: Parámetros }
+      - { t: "03:41", titulo: Argumentos }
+      - { t: "04:07", titulo: Uso del parámetro }
+      - { t: "06:48", titulo: Nombres }
+      - { t: "08:49", titulo: Procedimientos parametrizados }
+      - { t: "09:13", titulo: Alcance }
+      - { t: "12:25", titulo: Ventajas }
+    diapositivas:
+      - titulo: Parámetros y argumentos
+        puntos:
+          - "Un parámetro es un agujero en el procedimiento; el argumento es el valor que lo llena al invocar."
+          - "Los parámetros se escriben con minúscula y solo existen dentro de su procedimiento (alcance)."
+          - "Un solo procedimiento parametrizado reemplaza a muchos casi iguales."
+        codigo: |
+          procedure PonerN(cantidad, color)
+            /*
+              PROPÓSITO: Pone cantidad bolitas de color en la celda actual.
+              PRECONDICIONES: Ninguna.
+              PARÁMETROS:
+                * cantidad: Número
+                * color: Color
+            */
+          {
+            repeat(cantidad) { Poner(color) }
+          }
+  - youtube: KLk4ls1Zg_Y
+    titulo: 4.B. Procedimientos con parámetros
+    duracion: "14:08"
+    capitulos:
+      - { t: "00:13", titulo: Nombres }
+      - { t: "01:12", titulo: Notación Mix-Fix }
+      - { t: "03:17", titulo: Representación }
+      - { t: "04:42", titulo: Biblioteca }
+      - { t: "06:46", titulo: Contratos }
+      - { t: "11:01", titulo: ¿Dónde usar parámetros? }
+    diapositivas:
+      - titulo: Diseñar con parámetros
+        puntos:
+          - "Notación mix-fix: el nombre se lee como frase con los argumentos (Poner_DeColor_ → PonerN(3, Rojo))."
+          - "El contrato agrega PARÁMETROS: cada uno con su nombre y su tipo."
+          - "Los procedimientos generales van a la BIBLIOTECA para reutilizarlos."

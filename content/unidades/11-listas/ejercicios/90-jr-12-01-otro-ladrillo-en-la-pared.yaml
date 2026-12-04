@@ -1,0 +1,296 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-11-1-otro-ladrillo-en-la-pared
+titulo: Otro ladrillo en la pared
+seccion: Práctica integradora (bloques)
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 12.1
+modo: bloques
+enunciado: |
+  Escribir un programa que construya una pared de ladrillos de ocho ladrillos de alto 
+  por cuatro ladrillos de ancho. Una pared de ladrillos está compuesta por hileras de 
+  ladrillos pegadas entre sí con cemento. Las hileras se alternan entre hileras con 4 
+  ladrillos enteros (hilera inferior), e hileras con 3 ladrillos enteros y 2 medios 
+  ladrillos en los bordes (hilera superior). 
+  Cada fila del tablero puede llevar 2 hileras, una hilera inferior en la parte inferior 
+  de las celdas, y una hilera superior arriba de esa. 
+
+  Los procedimientos primitivos en este ejercicio son 
+  `PonerCemento()`, `PonerLadrillo()`, `PonerMedioLadrilloEnElBordeIzquierdo()` y `PonerMedioLadrilloEnElBordeDerecho()`.
+
+  ```
+  procedure PonerCemento()
+    /* PROPÓSITO: Poner cemento en la celda actual
+       PRECONDICIONES: 
+         * o bien la celda actual debe estar vacía, 
+         * o bien debe tener un ladrillo entero en la parte inferior, sin cemento sobre él
+    */
+    
+  procedure PonerLadrillo()
+    /* PROPÓSITO: Poner un ladrillo en la celda actual
+       PRECONDICIONES: 
+        * si no hay ladrillos en la celda actual, debe haber cemento en la misma
+        * si hay un ladrillo entero en la celda actual, debe haber cemento sobre el mismo, y debe existir una celda al Oeste
+          que ya contenga un ladrillo entero y medio ladrillo del lado izquierdo
+    */
+    
+  procedure PonerMedioLadrilloEnElBordeOeste()
+    /* PROPÓSITO: Poner medio ladrillo en la celda actual
+       PRECONDICIONES: 
+        * la celda actual debe estar en el borde Oeste
+        * debe haber un ladrillo entero en la parte inferior de la celda actual, y cemento sobre él
+    */
+    
+  procedure PonerMedioLadrilloEnElBordeEste()
+    /* PROPÓSITO: Poner medio ladrillo en la celda actual
+       PRECONDICIONES: 
+        * la celda actual debe estar en el borde Este
+        * debe haber un ladrillo entero en la parte inferior de la celda actual, cemento sobre él, y medio ladrillo del lado
+          izquierdo de la celda
+    */
+  ```
+
+  No olvidar seguir la metodología de trabajo _top-down_, y utilizar nombres adecuados para las subtareas. 
+
+  > **Una ayuda**
+  >
+  > Para poder utilizar adecuadamente los procedimientos primitivos, deben analizarse con 
+  > cuidado las precondiciones y determinar qué tareas deben realizarse primero.
+contratos: ninguno
+limite_pasos: 500000
+api: |-
+  /*@ATTRIBUTE@tooltip@
+       PROPÓSITO: Poner cemento en la celda actual
+       PRECONDICIONES: 
+         * o bien la celda actual debe estar vacía, 
+         * o bien debe tener un ladrillo entero en la parte
+           inferior, sin cemento sobre él
+    @*/
+  procedure PonerCemento() {
+      if (aux_LaCeldaEstáVacía() 
+       || aux_HayLadrilloEnHileraInferiorSinCemento()) 
+           { Poner(Rojo)                    }
+      else { BOOM("No puedo poner cemento en esta celda") }
+  }
+
+  /*@ATTRIBUTE@tooltip@
+       PROPÓSITO: Poner un ladrillo en la celda actual
+       PRECONDICIONES: 
+        * si no hay ladrillos en la celda actual, debe haber
+          cemento en la misma
+        * si hay un ladrillo entero en la celda actual, debe haber
+          cemento sobre el mismo, y debe existir una celda al Oeste
+          que ya contenga un ladrillo entero y medio ladrillo del
+          lado izquierdo
+    @*/
+  procedure PonerLadrillo() {
+      if     (aux_HayCementoEnHileraInferior()) 
+             { Poner(Verde) }
+      elseif (aux_PuedoPonerLadrilloEnHileraSuperior()) 
+             { 
+               Mover(Oeste)
+               AuxPonerMedioLadrilloAl(Este)
+               Mover(Este)
+               AuxPonerMedioLadrilloAl(Oeste)
+             }
+      else   { BOOM("No puedo poner un ladrillo") }
+  }
+
+  /*@ATTRIBUTE@tooltip@
+       PROPÓSITO: Poner medio ladrillo en la celda actual
+       PRECONDICIONES: 
+        * la celda actual debe estar en el borde Oeste
+        * debe haber un ladrillo entero en la parte inferior de la
+          celda actual, y cemento sobre él
+    @*/
+  procedure PonerMedioLadrilloEnElBordeOeste() {
+      if (not puedeMover(Oeste)) 
+           { AuxPonerMedioLadrilloAl(Oeste) }
+      else { BOOM("Solo puedo poner medio ladrillo en el borde") }
+  }
+
+  /*@ATTRIBUTE@tooltip@
+       PROPÓSITO: Poner medio ladrillo en la celda actual
+       PRECONDICIONES: 
+        * la celda actual debe estar en el borde Este
+        * debe haber un ladrillo entero en la parte inferior de la
+          celda actual, cemento sobre él, y medio ladrillo del lado
+          izquierdo de la celda
+    @*/
+  procedure PonerMedioLadrilloEnElBordeEste() {
+      if (not puedeMover(Este)) 
+           { AuxPonerMedioLadrilloAl(Este) }
+      else { BOOM("Solo puedo poner medio ladrillo en el borde") }
+  }
+
+  procedure AuxPonerMedioLadrilloAl(dir) {
+      if     (dir==Oeste && aux_HayCementoEnLaHileraSuperior()) 
+             { Poner(Azul)  }
+      elseif (dir==Este  && aux_HayMedioLadrilloAlOeste())         
+             { Poner(Negro) }
+      else   { BOOM("No puedo poner medio ladrillo acá") }
+  }
+
+  function aux_LaCeldaEstáVacía() {
+    return(not hayBolitas(Azul) && not hayBolitas(Negro)
+        && not hayBolitas(Rojo) && not hayBolitas(Verde))
+  }
+
+  function aux_HayLadrilloEnHileraInferiorSinCemento() {
+    return(hayBolitas(Verde) && not aux_HayCementoEnLaHileraSuperior())
+  }
+
+  function aux_HayCementoEnHileraInferior() {
+    return(nroBolitas(Rojo)==1)
+  }
+
+  function aux_PuedoPonerLadrilloEnHileraSuperior() {
+    return(puedeMover(Oeste) 
+        && aux_HayCementoEnLaHileraSuperiorAlOeste()
+        && aux_HayCementoEnLaHileraSuperior())
+  }
+
+  function aux_HayCementoEnLaHileraSuperior() {
+    return(nroBolitas(Rojo)==2)
+  }
+
+  function aux_HayCementoEnLaHileraSuperiorAlOeste() {
+    Mover(Oeste)
+    return(aux_HayCementoEnLaHileraSuperior())
+  }
+
+  function aux_HayMedioLadrilloAlOeste() {
+    return(hayBolitas(Azul))
+  }
+tablero: &a1
+  ancho: 4
+  alto: 4
+  cabezal:
+    - 0
+    - 0
+bloques: {}
+vestimenta:
+  nombre: Paredes
+  activa: true
+  reglas:
+    - imagen: jr/vestimentas/69b19084e00fd2bc.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/4700195729c6ded1.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 1
+    - imagen: jr/vestimentas/e68afe030230903e.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 1
+        rojo: 1
+    - imagen: jr/vestimentas/976690c1053ca721.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 1
+        rojo: 2
+    - imagen: jr/vestimentas/f4e761fa8227e476.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 1
+        rojo: 2
+    - imagen: jr/vestimentas/fec516fa2b3d8d81.png
+      cuando:
+        negro: 1
+        azul: 1
+        verde: 1
+        rojo: 2
+tests:
+  - nombre: Tablero del proyecto
+    inicial: *a1
+    esperado:
+      celdas:
+        0,0:
+          azul: 1
+          negro: 1
+          rojo: 2
+          verde: 1
+        1,0:
+          azul: 1
+          negro: 1
+          rojo: 2
+          verde: 1
+        2,0:
+          azul: 1
+          negro: 1
+          rojo: 2
+          verde: 1
+        3,0:
+          azul: 1
+          negro: 1
+          rojo: 2
+          verde: 1
+        0,1:
+          azul: 1
+          negro: 1
+          rojo: 2
+          verde: 1
+        1,1:
+          azul: 1
+          negro: 1
+          rojo: 2
+          verde: 1
+        2,1:
+          azul: 1
+          negro: 1
+          rojo: 2
+          verde: 1
+        3,1:
+          azul: 1
+          negro: 1
+          rojo: 2
+          verde: 1
+        0,2:
+          azul: 1
+          negro: 1
+          rojo: 2
+          verde: 1
+        1,2:
+          azul: 1
+          negro: 1
+          rojo: 2
+          verde: 1
+        2,2:
+          azul: 1
+          negro: 1
+          rojo: 2
+          verde: 1
+        3,2:
+          azul: 1
+          negro: 1
+          rojo: 2
+          verde: 1
+        0,3:
+          azul: 1
+          negro: 1
+          rojo: 2
+          verde: 1
+        1,3:
+          azul: 1
+          negro: 1
+          rojo: 2
+          verde: 1
+        2,3:
+          azul: 1
+          negro: 1
+          rojo: 2
+          verde: 1
+        3,3:
+          azul: 1
+          negro: 1
+          rojo: 2
+          verde: 1
+      cabezal: ignorar
+borrador: false

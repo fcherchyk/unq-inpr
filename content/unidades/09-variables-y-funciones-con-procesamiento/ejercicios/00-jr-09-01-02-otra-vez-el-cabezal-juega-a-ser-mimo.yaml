@@ -1,0 +1,447 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-9-1-2-otra-vez-el-cabezal-juega-a-ser-mimo
+titulo: Otra vez el cabezal juega a ser mimo
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 9.1.2
+modo: bloques
+enunciado: |
+  ¿Te acordás de la actividad _“El cabezal juega a ser mimo”_? 
+  Ahí el cabezal tenía que imitar la cantidad de bolitas azules usando bolitas 
+  rojas y tuviste que descubrir la expresión primitiva `nroBolitas` para hacerlo. 
+  En esta actividad hay que hacer algo parecido: imitar las bolitas azules de la 
+  celda actual con bolitas rojas; ¡_pero_ la gran diferencia es que la imitación 
+  tiene que hacerse _en la celda de al lado_! 
+  Tenés que construir un programa que imite la cantidad de bolitas azules de la 
+  celda actual, poniendo la misma cantidad de bolitas rojas en la celda de al lado, al Este. 
+  Como siempre, el programa tiene que funcionar en varios tableros diferentes. 
+  Te mostramos algunos tableros iniciales y sus correspondientes tableros finales.
+
+  ![Tableros iniciales y sus correspondientes tableros finales](/media/jr/jr-9-1-2-otra-vez-el-cabezal-juega-a-ser-mimo/imagen-1.png)
+
+  Vas a precisar alguna forma de recordar cuántas bolitas azules hay en la celda actual 
+  antes de moverte al Este, porque si te movés sin recordar, ¡la expresión `nroBolitas(Azul)` 
+  te va a dar cero y no el número que precisás! 
+  Lo que necesitás es una variable, como en la actividad anterior.
+  ¿Qué te parece `cantidadDeAzulesAImitar` para el nombre con el que recordar el dato importante?  
+
+  > **Déjà vu**
+  >
+  > ¿No te resulta familiar esta actividad?
+  > Quizás hayas hecho algo parecido cuando tuviste que imitar el largo del pasto de tu vecino, o al pasar letras a mayúsculas…
+  > Pero cuando se propusieron esas actividades (si las viste), no tenías variables, y por eso era más difícil.
+contratos: ninguno
+limite_pasos: 500000
+api: procedure Poner__Veces(color, cantidad) { repeat (cantidad) { Poner(color) } }
+tablero: &a1
+  ancho: 2
+  alto: 1
+  cabezal:
+    - 0
+    - 0
+  celdas:
+    0,0:
+      azul: 1
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - Procedimientos primitivos
+    - Mis procedimientos
+    - RepeticionSimple
+    - RepeticionCondicional
+    - AlternativaCompleta
+    - AlternativaSimple
+    - Asignación
+    - EXPRESIONES
+    - Color
+    - Direccion
+    - Numero
+    - nroBolitas
+    - hayBolitas
+    - puedeMover
+    - FuncionesPrimitivas
+    - Mis funciones
+    - OperadorNumerico
+    - OperadorDeComparacion
+    - OperadorDeNegacion
+    - OperadorLogico
+    - siguiente
+    - previo
+    - opuesto
+    - DEFINICIONES
+    - procedures_defnoreturn
+    - DefinicionDeFuncionSimpleConParametrosDeclarativa
+  deshabilitados:
+    - Poner
+    - Sacar
+    - IrAlBorde
+    - RepeticionSimple
+    - RepeticionCondicional
+    - AlternativaSimple
+    - AlternativaCompleta
+    - Numero
+    - hayBolitas
+    - puedeMover
+    - OperadorNumerico
+    - OperadorDeComparacion
+    - OperadorDeNegacion
+    - OperadorLogico
+    - siguiente
+    - previo
+    - opuesto
+    - DefinicionDeFuncionSimpleConParametrosDeclarativa
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><variables></variables><block type="Program" id="XI{};,B2B:BB_rft|?JL" deletable="false" x="74" y="42"><mutation timestamp="1537105339512"></mutation></block></xml>
+tests:
+  - nombre: Tablero 1
+    inicial: *a1
+    esperado:
+      celdas:
+        0,0:
+          azul: 1
+        1,0:
+          rojo: 1
+      cabezal: ignorar
+  - nombre: Tablero 2
+    inicial:
+      ancho: 2
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        0,0:
+          azul: 2
+    esperado:
+      celdas:
+        0,0:
+          azul: 2
+        1,0:
+          rojo: 2
+      cabezal: ignorar
+  - nombre: Tablero 3
+    inicial:
+      ancho: 2
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        0,0:
+          azul: 3
+    esperado:
+      celdas:
+        0,0:
+          azul: 3
+        1,0:
+          rojo: 3
+      cabezal: ignorar
+  - nombre: Tablero 4
+    inicial:
+      ancho: 2
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        0,0:
+          azul: 4
+    esperado:
+      celdas:
+        0,0:
+          azul: 4
+        1,0:
+          rojo: 4
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 5
+    inicial:
+      ancho: 2
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        0,0:
+          azul: 5
+    esperado:
+      celdas:
+        0,0:
+          azul: 5
+        1,0:
+          rojo: 5
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 6
+    inicial:
+      ancho: 2
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        0,0:
+          azul: 6
+    esperado:
+      celdas:
+        0,0:
+          azul: 6
+        1,0:
+          rojo: 6
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 7
+    inicial:
+      ancho: 2
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        0,0:
+          azul: 7
+    esperado:
+      celdas:
+        0,0:
+          azul: 7
+        1,0:
+          rojo: 7
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 8
+    inicial:
+      ancho: 2
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        0,0:
+          azul: 8
+    esperado:
+      celdas:
+        0,0:
+          azul: 8
+        1,0:
+          rojo: 8
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 9
+    inicial:
+      ancho: 2
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        0,0:
+          azul: 9
+    esperado:
+      celdas:
+        0,0:
+          azul: 9
+        1,0:
+          rojo: 9
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 10
+    inicial:
+      ancho: 2
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        0,0:
+          azul: 10
+    esperado:
+      celdas:
+        0,0:
+          azul: 10
+        1,0:
+          rojo: 10
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 11
+    inicial:
+      ancho: 2
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        0,0:
+          azul: 11
+    esperado:
+      celdas:
+        0,0:
+          azul: 11
+        1,0:
+          rojo: 11
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 12
+    inicial:
+      ancho: 2
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        0,0:
+          azul: 12
+    esperado:
+      celdas:
+        0,0:
+          azul: 12
+        1,0:
+          rojo: 12
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 13
+    inicial:
+      ancho: 2
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        0,0:
+          azul: 13
+    esperado:
+      celdas:
+        0,0:
+          azul: 13
+        1,0:
+          rojo: 13
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 14
+    inicial:
+      ancho: 2
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        0,0:
+          azul: 14
+    esperado:
+      celdas:
+        0,0:
+          azul: 14
+        1,0:
+          rojo: 14
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 15
+    inicial:
+      ancho: 2
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        0,0:
+          azul: 15
+    esperado:
+      celdas:
+        0,0:
+          azul: 15
+        1,0:
+          rojo: 15
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 16
+    inicial:
+      ancho: 2
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        0,0:
+          azul: 16
+    esperado:
+      celdas:
+        0,0:
+          azul: 16
+        1,0:
+          rojo: 16
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 17
+    inicial:
+      ancho: 2
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        0,0:
+          azul: 17
+    esperado:
+      celdas:
+        0,0:
+          azul: 17
+        1,0:
+          rojo: 17
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 18
+    inicial:
+      ancho: 2
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        0,0:
+          azul: 18
+    esperado:
+      celdas:
+        0,0:
+          azul: 18
+        1,0:
+          rojo: 18
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 19
+    inicial:
+      ancho: 2
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        0,0:
+          azul: 19
+    esperado:
+      celdas:
+        0,0:
+          azul: 19
+        1,0:
+          rojo: 19
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 20
+    inicial:
+      ancho: 2
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        0,0:
+          azul: 20
+    esperado:
+      celdas:
+        0,0:
+          azul: 20
+        1,0:
+          rojo: 20
+      cabezal: ignorar
+    oculto: true
+borrador: false

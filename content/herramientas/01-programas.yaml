@@ -1,0 +1,5 @@
+slug: programas
+nombre: Programas y comandos primitivos
+descripcion: >-
+  El tablero, las bolitas y el cabezal. Un programa es una secuencia de comandos primitivos: Poner, Sacar, Mover, IrAlBorde y VaciarTablero.
+habilita: [programa, comandos]

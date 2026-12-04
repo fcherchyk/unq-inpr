@@ -1,0 +1,48 @@
+procedure DibujarRectánguloRojoYNegroDe5x3()
+  /*
+    PROPÓSITO: Poner un rectángulo sólido de 5 celdas de ancho y 3 de alto, desde la celda actual hacia el Este y hacia el Norte.
+    PRECONDICIONES:
+      * Hay al menos 4 celdas al Este y 2 celdas al Norte de la celda actual.
+  */
+{
+  DibujarLíneaRojaYNegraDeTamaño5HaciaElEste()
+  Mover(Norte)
+  DibujarLíneaRojaYNegraDeTamaño5HaciaElEste()
+  Mover(Norte)
+  DibujarLíneaRojaYNegraDeTamaño5HaciaElEste()
+}
+
+procedure DibujarLíneaRojaYNegraDeTamaño5HaciaElEste()
+  /*
+    PROPÓSITO: Poner una negra y una roja en 5 celdas hacia el Este desde la actual, dejando el cabezal en la celda inicial.
+    PRECONDICIONES:
+      * Hay al menos 4 celdas al Este de la celda actual.
+  */
+{
+  PonerUnaNegraYUnaRoja() Mover(Este)
+  PonerUnaNegraYUnaRoja() Mover(Este)
+  PonerUnaNegraYUnaRoja() Mover(Este)
+  PonerUnaNegraYUnaRoja() Mover(Este)
+  PonerUnaNegraYUnaRoja()
+  Mover4VecesAlOeste()
+}
+
+procedure PonerUnaNegraYUnaRoja()
+  /*
+    PROPÓSITO: Poner una bolita negra y una roja en la celda actual.
+    PRECONDICIONES: Ninguna.
+  */
+{
+  Poner(Negro)
+  Poner(Rojo)
+}
+
+procedure Mover4VecesAlOeste()
+  /*
+    PROPÓSITO: Mover el cabezal 4 celdas al Oeste.
+    PRECONDICIONES:
+      * Hay al menos 4 celdas al Oeste de la celda actual.
+  */
+{
+  Mover(Oeste) Mover(Oeste) Mover(Oeste) Mover(Oeste)
+}

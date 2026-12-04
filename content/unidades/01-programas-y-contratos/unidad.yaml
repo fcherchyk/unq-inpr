@@ -1,0 +1,232 @@
+slug: programas-y-contratos
+numero: 1
+titulo: Programas y contratos
+guia: P1
+resumen: Qué es un programa en Gobstones, cómo se escribe en texto y cómo se documenta con un contrato (propósito y precondiciones).
+herramientas:
+  - programas
+  - contratos
+videos:
+  - youtube: JWc58qgRh_A
+    titulo: 1.B. Introducción a Gobstones
+    duracion: 11:31
+    capitulos:
+      - t: 00:13
+        titulo: Tablero y bolitas
+      - t: 03:21
+        titulo: Bloques
+      - t: 04:06
+        titulo: Comandos y expresiones
+      - t: 04:56
+        titulo: Programa
+      - t: 06:40
+        titulo: Transformaciones
+      - t: 09:51
+        titulo: Programas equivalentes
+      - t: 10:32
+        titulo: Bloques y texto
+    diapositivas:
+      - titulo: El mundo de Gobstones
+        puntos:
+          - "Tablero: una grilla de celdas. Cada celda tiene bolitas de 4 colores: Azul, Negro, Rojo y Verde."
+          - "Cabezal: señala la celda actual. Solo se puede actuar sobre esa celda."
+          - "Comandos: órdenes que transforman el tablero. Expresiones: describen valores (Rojo, Norte)."
+      - titulo: Un programa es una transformación
+        puntos:
+          - Un programa va de un tablero inicial a un tablero final; lo importante es el efecto, no los pasos intermedios.
+          - Dos programas son equivalentes si producen el mismo tablero final para los mismos tableros iniciales.
+          - Gobstones Jr usa bloques; Gobstones en texto escribe lo mismo con palabras.
+        codigo: |
+          program {
+            Poner(Rojo)
+            Mover(Este)
+            Poner(Azul)
+          }
+  - youtube: f54Jka4phCw
+    titulo: 1.C. Programas en texto, estilo y comentarios
+    duracion: 12:22
+    capitulos:
+      - t: 00:15
+        titulo: Programas en texto
+      - t: 01:30
+        titulo: Lenguajes
+      - t: 03:05
+        titulo: Resumen Gobstones
+      - t: 04:59
+        titulo: De JR a SR
+      - t: 07:48
+        titulo: Convenciones
+      - t: 09:26
+        titulo: Indentación
+      - t: 10:58
+        titulo: Comentario
+    diapositivas:
+      - titulo: Comandos primitivos
+        puntos:
+          - "Poner(color) y Sacar(color): agregan o quitan una bolita en la celda actual."
+          - "Mover(dir): mueve el cabezal una celda al Norte, Este, Sur u Oeste."
+          - "IrAlBorde(dir): lleva el cabezal hasta el borde en esa dirección. VaciarTablero(): saca todas las bolitas."
+      - titulo: Estilo
+        puntos:
+          - "Indentar: el contenido de cada bloque { } va corrido hacia la derecha."
+          - "Los comentarios /* ... */ son texto para personas: la máquina los ignora."
+          - "Colores y direcciones empiezan con mayúscula: Rojo, Norte."
+        codigo: |
+          /* Cambia una roja por una verde */
+          program {
+            Sacar(Rojo)
+            Poner(Verde)
+          }
+  - youtube: ao5Utm85j1E
+    titulo: 1.D. Contratos
+    duracion: 16:49
+    capitulos:
+      - t: 01:25
+        titulo: Propósito
+      - t: 05:37
+        titulo: Precondiciones
+      - t: 06:40
+        titulo: BOOM
+      - t: 07:16
+        titulo: Comandos parciales y totales
+      - t: 09:15
+        titulo: Precondición débil y fuerte
+      - t: 12:41
+        titulo: Contrato
+      - t: 14:48
+        titulo: Programas equivalentes
+    diapositivas:
+      - titulo: Propósito y precondiciones
+        puntos:
+          - "PROPÓSITO: qué transformación produce, en términos del tablero final, no de los pasos."
+          - "PRECONDICIONES: qué tiene que cumplir el tablero inicial para que funcione."
+          - "Si no se cumple la precondición el programa puede hacer BOOM: Mover fuera del tablero o Sacar sin bolitas."
+      - titulo: El contrato
+        puntos:
+          - Comandos totales (Poner) nunca fallan; comandos parciales (Mover, Sacar) pueden fallar.
+          - "Una precondición debe ser la mínima necesaria: ni más débil (deja pasar tableros que fallan) ni más fuerte (rechaza tableros que funcionan)."
+        codigo: |
+          /*
+            PROPÓSITO: Pone una bolita azul en la celda vecina al Norte.
+            PRECONDICIONES: Hay una celda al Norte de la actual.
+          */
+          program {
+            Mover(Norte)
+            Poner(Azul)
+            Mover(Sur)
+          }
+actividades_papel:
+  - titulo: Parece pero no es
+    enunciado: |-
+      A continuación hay una serie de “precondiciones” que un alumno escribió en un examen. Las mismas son todas incorrectas por el mismo motivo. ¿Puede determinar por qué son incorrectas? Justifique claramente su respuesta
+
+      a. El cabezal se encuentra en la celda actual.
+
+      b. Existe una celda en el tablero.
+
+      c. Existe un tablero.
+
+      d. El cabezal existe y está en la celda actual.
+  - titulo: ¿Qué pide el enunciado?
+    enunciado: |-
+      Los siguientes programas resuelven incorrectamente el ejercicio anterior de esta práctica. Para cada uno de ellos, explicar por qué no son correctos. Comparar con la solución dada para el ejercicio anterior.
+
+      ```gobstones
+      program {  Mover(Norte)  Poner(Azul)}
+      program {  Poner(Azul)  Mover(Este)  Mover(Oeste)}
+      program {  Mover(Norte)  Poner(Verde)
+        Mover(Sur)}
+      program {  Poner(Azul)  Mover(Norte)  Mover(Sur)}
+      ```
+  - titulo: Analizando propósitos
+    enunciado: |-
+      Dado el siguiente programa:
+
+      ```gobstones
+      program {  Poner(Verde)  Sacar(Verde)
+        Poner(Azul)  Poner(Rojo)
+      }
+      ```
+
+      Diversos estudiantes realizaron propuestas para redactar su propósito, y también un profesor realizó explicaciones sobre cada una de estas propuestas. Asociar cada propuesta de propósito para el mismo (indicadas con las letras A, B, etc.) con la explicación que resulta correcta para dicha propuesta (indicadas con los números 1, 2, etc.)
+
+      1. Pone una bolita azul y luego una roja en la celda actual.
+
+      1. No es un propósito, sino una descripción del funcionamiento. Para ser un propósito no debe preocuparse de los estados intermedios, solamente de la transformación final.
+
+      2. Agrega una bolita azul y una roja.
+
+      2. Es un propósito incompleto ya que no establece los colores de las bolitas que se agregan. El propósito debe establecer con precisión la transformación esperada.
+
+      3. Pone una bolita verde y luego la saca, para a continuación poner una bolita azul y una roja.
+
+      3. Es una enunciación correcta del propósito. El orden en que se agregan las bolitas es irrelevante, siempre que la celda actual finalice con una más de cada uno de los colores indicados.
+
+      4. Agrega una bolita roja y una bolita azul en la celda actual.
+
+      4. Es un propósito incompleto, ya que no establece dónde se agregan las bolitas en cuestión. El propósito debe establecer con precisión la transformación esperada.
+
+      5. Agrega dos bolitas en la celda actual.
+
+      5. Es una forma casi correcta de indicar la transformación esperada. Sin embargo, utiliza un lenguaje que  sugiere un pensamiento operacional (o sea, centrado en las acciones individuales antes que en la transformación esperada).
+  - titulo: ¿Y cuándo funciona?
+    enunciado: |-
+      Discutir en clase cuáles serı́an las precondiciones para programas cuyo propósito sea:
+
+      a. Poner 1000 bolitas de color Azul en la celda actual.
+
+      b. Poner una bolita de color Rojo en la celda vecina al Este de la celda actual y sacar una bolita Azul de la celda vecina al Oeste de la celda actual.
+
+      c. Poner un rectángulo de bolitas de color Negro cuyo tamaño sea de 3 filas de alto y 5 columnas, de ancho, centrado en la celda actual.
+
+      Importante: no hay que escribir ningún programa, simplemente basta con discutir cuál es la precondición que esperarı́an de tales programas.
+  - titulo: Analizando precondiciones
+    enunciado: |-
+      La solución propuesta por diversos estudiantes para el punto c. del ejercicio anterior fue corregida por los docentes. Sin embargo, las correcciones se mezclaron, y hay que juntar cada corrección con su precondición correspondiente.
+
+      1. Debe haber al menos una celda al Norte y otra al Sur, y dos celdas al Este y otras dos al Oeste de la celda actual.
+
+      1. Es una precondición incorrecta, pues al no establecer dónde debe ubicarse el cabezal hay tableros de ese tamaño que no sirven.
+
+      2. El rectángulo va a representar a una ventana en el dibujo de una casa.
+
+      2. Es una precondición correcta, pues establece las condiciones mínimas necesarias para que el programa funcione, y define con precisión el conjunto de tableros iniciales que sirven.
+
+      3. El tablero debe tener 3 o más filas, y 5 o más columnas, y el cabezal debe estar al menos a una celda de distancia de los bordes Norte y Sur, y a dos celdas de distancia de los bordes Este y Oeste.
+
+      3. Es otra forma de enunciar correctamente la precondición: todos los tableros del conjunto que la satisfacen sirven, y todos los que no la satisfacen no sirven. Sin embargo, especificar las dimensiones del tablero es innecesario, pues son las distancias a los bordes lo relevante para que el programa no falle.
+
+      4. Debe haber lugar suficiente en las direcciones adecuadas.
+
+      4. Es una precondición correcta pero insuficiente, pues todos los tableros que la satisfacen sirven, pero hay muchos tableros que sirven que no la satisfacen.
+
+      5. Se van a colocar 35 bolitas de color Negro.
+
+      5. Es una precondición insuficiente, pues es demasiado vaga y no permite determinar cuáles son los tableros que sirven.
+
+      6. El tablero debe tener 3 filas y 5 columnas y el cabezal estar ubicado en el centro del mismo.
+
+      6. No es una precondición, sino una aclaración. Una precondición debe hablar sobre los tableros iniciales y no sobre el dominio del problema.
+
+      7. El tablero debe ser de 3 filas por 5 columnas.
+
+      7. No es una precondición, sino una explicación de la tarea. Una precondición debe hablar sobre los tableros iniciales y no sobre las características de lo que se va a realizar.
+  - titulo: Arcoiris
+    enunciado: |-
+      Escribir un programa que ponga un “arco iris”, poniendo una bolita de color Azul en la celda actual, una Negra en la celda vecina al Este, una Roja en la de dos lugares al Este, y una Verde en la de tres lugares al Este, dejando el cabezal en la celda actual.
+
+      Podemos ver un ejemplo en la figura, partiendo del tablero (a) se obtendría el (b):
+
+      ![](media/P1/image2.png)      ![](media/P1/image1.png)
+
+      (a) tablero inicial                                                  (b) tablero final
+
+      Luego contestar las siguientes preguntas
+
+      1. ¿Qué sucedería en otros tableros iniciales?
+
+      2. ¿Cuál es la precondición de este programa?
+
+      3. ¿Puede darse otro programa diferente que cumpla el mismo contrato?PISTA: en lugar de poner las bolitas en la ida, considere sí no lo puede hacer a la vuelta.
+
+      4. Pruebe ahora sus programas en la máquina para verificar que funcionan, detectar errores y corregirlos sí los hubiera.

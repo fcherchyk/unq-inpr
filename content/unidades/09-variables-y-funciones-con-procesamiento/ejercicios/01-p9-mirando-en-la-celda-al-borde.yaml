@@ -1,0 +1,6 @@
+slug: p9-mirando-en-la-celda-al-borde
+titulo: Mirando en la celda al borde
+seccion: Funciones con procesamiento
+fuente: Guía P9
+borrador: true
+enunciado: Escribir la función hayBolitas_EnElBorde_, que indica si en la celda que se encuentra en el borde dado por la dirección dada, hay bolitas del color dado.

@@ -1,0 +1,25 @@
+procedure DibujarRelojAnalógicoSimplificado()
+  /*
+    PROPÓSITO: Poner los números 12, 3, 6 y 9 del reloj (en bolitas rojas) a dos celdas del centro, que es la celda actual.
+    PRECONDICIONES:
+      * Hay al menos 2 celdas en cada dirección desde la celda actual.
+  */
+{
+  Mover(Norte) Mover(Norte) PonerTresRojas() PonerTresRojas() PonerTresRojas() PonerTresRojas()
+  Mover(Sur) Mover(Sur)
+  Mover(Este) Mover(Este) PonerTresRojas()
+  Mover(Oeste) Mover(Oeste)
+  Mover(Sur) Mover(Sur) PonerTresRojas() PonerTresRojas()
+  Mover(Norte) Mover(Norte)
+  Mover(Oeste) Mover(Oeste) PonerTresRojas() PonerTresRojas() PonerTresRojas()
+  Mover(Este) Mover(Este)
+}
+
+procedure PonerTresRojas()
+  /*
+    PROPÓSITO: Poner 3 bolitas rojas en la celda actual.
+    PRECONDICIONES: Ninguna.
+  */
+{
+  Poner(Rojo) Poner(Rojo) Poner(Rojo)
+}

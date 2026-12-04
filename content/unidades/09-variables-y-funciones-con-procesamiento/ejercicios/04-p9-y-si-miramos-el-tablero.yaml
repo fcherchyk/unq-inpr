@@ -1,0 +1,6 @@
+slug: p9-y-si-miramos-el-tablero
+titulo: Y si miramos el tablero
+seccion: Funciones con procesamiento
+fuente: Guía P9
+borrador: true
+enunciado: Escribir la función hayAlgunaBolita_, que indica si en alguna de las celdas del tablero existe una bolita del color dado.

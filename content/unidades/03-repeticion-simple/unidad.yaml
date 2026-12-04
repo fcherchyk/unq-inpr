@@ -1,0 +1,39 @@
+slug: repeticion-simple
+numero: 3
+titulo: Repetición simple
+guia: P3
+resumen: Repetir un bloque de comandos una cantidad fija de veces con repeat.
+herramientas: [ repeticion-simple ]
+videos:
+  - youtube: pTNVPETFgbw
+    titulo: 3.A. Repetición simple
+    duracion: "9:21"
+    capitulos:
+      - { t: "00:30", titulo: Repetición simple }
+      - { t: "01:58", titulo: Expresión numérica }
+      - { t: "02:28", titulo: Cuerpo de la repetición }
+      - { t: "02:42", titulo: Repetición en texto }
+      - { t: "04:25", titulo: Cantidad de repeticiones }
+      - { t: "05:02", titulo: Comando compuesto }
+      - { t: "06:15", titulo: Repeticiones anidadas }
+      - { t: "07:00", titulo: Caso de borde }
+      - { t: "08:11", titulo: Estrategias uniformes }
+    diapositivas:
+      - titulo: repeat
+        puntos:
+          - "repeat(n) { cuerpo } ejecuta el cuerpo n veces. n es una expresión numérica."
+          - "Es un comando compuesto: contiene otros comandos, incluso otro repeat (repeticiones anidadas)."
+        codigo: |
+          procedure Mover3VecesAlNorte()
+            /*
+              PROPÓSITO: Mueve el cabezal tres celdas al Norte.
+              PRECONDICIONES: Hay al menos 3 celdas al Norte.
+            */
+          {
+            repeat(3) { Mover(Norte) }
+          }
+      - titulo: El caso de borde
+        puntos:
+          - "Al dibujar una línea de n celdas hay n bolitas pero solo n-1 movimientos."
+          - "Estrategia uniforme: repetir \"procesar y mover\" n-1 veces y procesar la última aparte."
+actividades_papel: []

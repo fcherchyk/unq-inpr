@@ -1,0 +1,13 @@
+slug: p9-contando-filas-y-columnas
+titulo: Contando filas y columnas
+seccion: Variables y acumulaciones
+fuente: Guía P9
+borrador: true
+enunciado: |-
+  BIBLIOTECA Escribir las funciones nroFilas y nroColumnas que describan la cantidad de ﬁlas y columnas del tablero respectivamente.
+
+  a. ¿Se podría conocer la cantidad de filas o columnas del tablero sin que el cabezal se mueva realmente de la celda actual?
+
+  b. ¿Qué habría que usar si hubiese que hacerlo exclusivamente con procedimientos?
+
+  c. ¿Es necesario escribir un recorrido para estas funciones, o puede reutilizarse alguna otra función ya hecha?

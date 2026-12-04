@@ -1,0 +1,65 @@
+slug: p2-dia-de-la-memoria
+titulo: Día de la Memoria
+seccion: Procedimientos y estrategia de solución
+fuente: Guía P2
+enunciado: |-
+  Utilizando bolitas pueden representarse diversos elementos; un ejemplo de esto es la posibilidad de representar una fecha. Una fecha que los argentinos deberíamos recordar, para no repetirla jamás, es el 24 de marzo de 1976, hoy constituido como “Día Nacional de la Memoria  por la Verdad  y la Justicia” en Argentina.
+
+  Hacer un procedimiento RegistrarLaFechaDelDíaDeLaMemoria() que
+
+  1. En la celda actual, ponga 24 bolitas de color Azul, que representan el número del día,
+
+  2. En la celda lindante al Este de la actual, ponga 3 bolitas de color Rojo, que representan el número del mes
+
+  3. En la celda dos lugares al Este de la actual, ponga 1976 bolitas de color Verde, representando el número del año.
+
+  ![](media/P2/image6.png)
+
+  Recordar que la solución completa incluye la documentación (propósito y precondición), la cual debe ser escrita ANTES de escribir el código.
+
+  Importante: La solución se puede realizar íntegramente utilizando los conceptos vistos en la materia hasta el momento, y no se requieren herramientas adicionales. No debe utilizar conceptos aún no vistos en la teoría para solucionar el problema.
+contratos: completo
+ejecutar: RegistrarLaFechaDelDíaDeLaMemoria()
+estructura:
+  - define_procedimiento: RegistrarLaFechaDelDíaDeLaMemoria
+limite_pasos: 20000
+tablero:
+  ancho: 3
+  alto: 1
+  cabezal:
+    - 0
+    - 0
+tests:
+  - nombre: Tablero de 3x1
+    inicial:
+      ancho: 3
+      alto: 1
+    esperado:
+      celdas:
+        0,0:
+          azul: 24
+        1,0:
+          rojo: 3
+        2,0:
+          verde: 1976
+      cabezal: ignorar
+  - nombre: Tablero 5x2 desde (1,1)
+    inicial:
+      ancho: 5
+      alto: 2
+      cabezal:
+        - 1
+        - 1
+    esperado:
+      celdas:
+        1,1:
+          azul: 24
+        2,1:
+          rojo: 3
+        3,1:
+          verde: 1976
+      cabezal: ignorar
+hints:
+  - 1976 Poner seguidos no es una buena idea. ¿Qué procedimientos te ayudarían a poner muchas bolitas?
+  - Si tenés Poner10Verdes(), podés escribir Poner100Verdes() usándolo 10 veces, y Poner1000Verdes() usando ese.
+  - 1976 = 1000 + 9 × 100 + 7 × 10 + 6.

@@ -1,0 +1,26 @@
+program { EncenderLaFilaDeLucesYContarlas() }
+
+procedure EncenderLaFilaDeLucesYContarlas() {
+  cantidadDeLucesQueYaPrendí := 0
+  while (not (estáEnLaMeta())) {
+    EncenderLuz()
+    cantidadDeLucesQueYaPrendí := cantidadDeLucesQueYaPrendí + 1
+    MoverALucho(Este)
+  }
+  InformarLucesPrendidas(cantidadDeLucesQueYaPrendí)
+}
+
+procedure InformarLucesPrendidas(cantidadDeLucesAInformar) {
+  Poner__Veces(Rojo, cantidadDeLucesAInformar)
+}
+
+function estáEnLaMeta()    { return (nroBolitas(Verde) == 2) }
+
+procedure EncenderLuz() { Poner(Azul) }
+
+procedure MoverALucho(direcciónAMover) {
+  Sacar(Negro)
+  Mover(direcciónAMover)
+  Poner(Negro)
+}
+

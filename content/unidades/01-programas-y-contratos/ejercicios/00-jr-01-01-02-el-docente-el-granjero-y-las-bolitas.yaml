@@ -1,0 +1,168 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-1-1-2-el-docente-el-granjero-y-las-bolitas
+titulo: El docente, el granjero y las bolitas
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 1.1.2
+modo: bloques
+enunciado: |
+  Ejecutá el programa y observá como el granjero siembra tomates y luego los cosecha.
+
+  ![Tablero durante la ejecución](/media/jr/jr-1-1-2-el-docente-el-granjero-y-las-bolitas/imagen-1.png)
+
+  Durante la ejecución desactivá o cambiá la vestimenta con el botón que se muestra en la imagen.
+
+  ![Botón para deshabilitar o cambiar vestimentas](/media/jr/jr-1-1-2-el-docente-el-granjero-y-las-bolitas/imagen-2.png)
+
+  ¿En qué se parecen la simulación del granjero, la de repartir caramelos o la de las bolitas? 
+  Todas tienen la misma estructura lógica, en tanto se trata de distribuir ciertos elementos y 
+  luego recolectar otros elementos. 
+  Básicamente, son tres formas distintas de visualizar la ejecución de un solo programa.
+
+  > **Vestimentas**
+  >
+  > Las vestimentas son una forma de cambiar la manera de visualizar el efecto de un programa.
+  > Así, podemos representar cualquier elemento utilizando solamente bolitas.
+
+  > Es una actividad de exploración: no tiene una solución para comparar.
+contratos: ninguno
+limite_pasos: 500000
+api: |-
+  procedure IrALaPróximaCelda() 
+   {
+     AuxSacarCursor()
+     AuxPasarASiguienteCelda() 
+     AuxPonerCursor()
+   }
+
+  procedure PonerBolitaDeColorVerde() {
+     if (nroBolitas(Negro) == 2) 
+            { Poner(Verde) } 
+       else { BOOM("No es lugar para poner una verde") } 
+  }
+
+  procedure SacarBolitaDeColorRojo() {
+      if (hayBolitas(Rojo)) 
+            { Sacar(Rojo) } 
+       else { BOOM("No hay bolita roja para sacar") } }
+
+  procedure CambiarVerdesPorAzulesYRojas() {
+      while (auxHaySiguienteCelda()) {
+          AuxPasarASiguienteCelda()
+          AuxCambiarVerdePorAzulYRoja() 
+      }
+      IrAlBorde(Oeste); IrAlBorde(Sur)
+  }
+
+  procedure IrAlOrigen() 
+    { 
+      AuxSacarCursor()   
+      IrAlBorde(Oeste); IrAlBorde(Sur) 
+      AuxPonerCursor()
+    }
+
+  procedure AuxSacarCursor() { 
+    if (nroBolitas(Negro) < 2) { BOOM("No hay suficientes bolitas negras") }
+    repeat(2) { Sacar(Negro) } 
+  }
+
+  procedure AuxPonerCursor() { 
+    if (nroBolitas(Negro) >= 2) { BOOM("Ya hay suficientes bolitas negras") }
+    repeat(2) { Poner(Negro) } 
+  }
+
+  procedure AuxCambiarVerdePorAzulYRoja() { 
+      if (hayBolitas(Verde)) 
+              { Sacar(Verde); Poner(Azul); Poner(Rojo) } 
+         else { BOOM("No se pueden cambiar las bolitas verdes por rojas si no están todas") } 
+  }       
+
+  function auxHaySiguienteCelda() 
+      { return (puedeMover(Este) || puedeMover(Norte)) }
+
+  procedure AuxPasarASiguienteCelda() {
+      if (puedeMover(Este)) 
+           { Mover(Este) } 
+      else { if (puedeMover(Norte))
+                  { Mover(Norte) IrAlBorde(Oeste) } 
+             else { BOOM("Se terminaron las celdas y no puedo pasar a la siguiente") }
+           }
+  }
+tablero:
+  ancho: 5
+  alto: 4
+  cabezal:
+    - 0
+    - 0
+  celdas:
+    0,0:
+      negro: 3
+bloques:
+  visibles:
+    - COMANDOS
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><variables></variables><block type="Program" id="K$.wN7ts2||a!3nz0HqT" deletable="false" movable="false" editable="false" x="30" y="30"><mutation timestamp="1527268481631"></mutation><statement name="program"><block type="procedures_callnoreturnnoparams" id=")5Ts^ac3gRa%s(36jiVi"><mutation name="Poner bolitas de color verde"></mutation><next><block type="procedures_callnoreturnnoparams" id="zIkHg0:+$bL12;:7X6d$"><mutation name="Volver al comienzo cambiando bolitas"></mutation><next><block type="procedures_callnoreturnnoparams" id="P5Q0GcIEWO;g1ccGA{.X"><mutation name="Sacar bolitas de color rojo"></mutation><next><block type="IrAlOrigen" id="7,QjwWn:Uv_sthS-a_m["></block></next></block></next></block></next></block></statement></block><block type="procedures_defnoreturnnoparams" id="UE*L*L;.`~0YxwAa$f.Z" x="35" y="175"><field name="NAME">Poner bolitas de color verde</field><statement name="STACK"><block type="RepeticionSimple" id=",_cno/ZX6)!EcBxMY3Gl"><value name="count"><block type="math_number" id="H62}$K}q76TV!DMvFq43"><field name="NUM">19</field></block></value><statement name="block"><block type="IrALaPróximaCelda" id="C^Y/*QmdGj/,sI^w];])"><next><block type="PonerBolitaDeColorVerde" id="s21*;VZC+[RN?)=Zs!dG"></block></next></block></statement></block></statement></block><block type="procedures_defnoreturnnoparams" id="D|E/?ugjBSF)fkXheW,`" x="347" y="175"><field name="NAME">Sacar bolitas de color rojo</field><statement name="STACK"><block type="RepeticionSimple" id="4Uu3C]jS:Xd;ow8%f$D1"><value name="count"><block type="math_number" id="d{3tV2~:OZhAkfi(~4mm"><field name="NUM">19</field></block></value><statement name="block"><block type="IrALaPróximaCelda" id="q;1BNgwJ3A0|h1x,7z#l"><next><block type="SacarBolitaDeColorRojo" id=";]wMlEr60.B}/Rw0UM07"></block></next></block></statement></block></statement></block><block type="procedures_defnoreturnnoparams" id="tP6!vA[p^5Q^7xDN*v/K" x="42" y="342"><field name="NAME">Volver al comienzo cambiando bolitas</field><statement name="STACK"><block type="IrAlOrigen" id="%N3I$VEy!hw,9W;%jST`"><next><block type="CambiarVerdesPorAzulesYRojas" id="J%lMZeTvG%46:=NTW78-"></block></next></block></statement></block></xml>
+vestimenta:
+  nombre: Sembrando tomates
+  activa: true
+  reglas:
+    - imagen: jr/vestimentas/28c67c4dfc656c1a.png
+      cuando:
+        negro: 2
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/094eb68ad53c8114.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/8dd023d50caf089a.png
+      cuando:
+        negro: 2
+        azul: 0
+        verde: 1
+        rojo: 0
+    - imagen: jr/vestimentas/5576bed9ceb55b42.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 1
+        rojo: 0
+    - imagen: jr/vestimentas/c79ebaf6a451d8e4.png
+      cuando:
+        negro: 2
+        azul: 1
+        verde: 0
+        rojo: 1
+    - imagen: jr/vestimentas/5e047c3e24a17f08.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 0
+        rojo: 1
+    - imagen: jr/vestimentas/eb6bf3b0062e53ce.png
+      cuando:
+        negro: 2
+        azul: 1
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/2e8a83ddbad6c46a.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/084b67e72616cfd5.png
+      cuando:
+        negro: 3
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/caaab8b7e080d2c9.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 0
+        rojo: 0
+tests: []
+borrador: true

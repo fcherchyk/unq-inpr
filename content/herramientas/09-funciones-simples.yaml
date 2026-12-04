@@ -1,0 +1,5 @@
+slug: funciones-simples
+nombre: Funciones simples
+descripcion: >-
+  Definir expresiones con nombre: function nombre(...) { return (...) }.
+habilita: [funciones]

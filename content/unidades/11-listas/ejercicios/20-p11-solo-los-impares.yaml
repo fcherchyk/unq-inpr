@@ -1,0 +1,9 @@
+slug: p11-solo-los-impares
+titulo: Solo los impares
+seccion: Filtrando listas
+fuente: Guía P11
+borrador: true
+enunciado: |-
+  Escribir la función imparesDe_, que dada una lista de números describe una lista solo con los impares de dicha lista.
+
+  Ejemplo: imparesDe_([1, 4, 2, 3, 7, 8, 9]) describe la lista [1, 3, 7, 9].

@@ -1,0 +1,126 @@
+
+Introducción a la Programación - Práctica 1
+Programas y contratos
+CONSEJOS:
+Leer el enunciado en su totalidad y pensar en la forma de resolverlo ANTES de empezar a escribir código.
+Si un ejercicio no sale, se puede dejar para después y continuar con los ejercicios que siguen.
+Los ejercicios están pensados para ser hechos después de haber mirado la teórica correspondiente, y esta después de las actividades de indagación.
+Los ejercicios están tomados de las guías prácticas utilizadas en la materia de Introducción a la Programación de la Universidad Nacional de Quilmes por Pablo Ernesto “Fidel” Martínez López y su equipo, Introducción a la Programación de la Universidad Nacional de Hurlingham de Alan Rodas Bonjour y su equipo,  de ejercicios y actividades realizadas por Federico Aloi y Miguel Miloro, a su vez basada en las guías Ejercicios de Introducción a la Programación del CIU General Belgrano, elaboradas por Carlos Lombardi y Alfredo Sanzo, y Fundamentos de la Programación del Proyecto Mumuki. Agradecemos a todos los que nos ayudaron con su inspiración.
+Realizar en papel los ejercicios que así lo indiquen.
+Sí un ejercicio indica BIBLIOTECA significa que será útil para la realización de futuros ejercicios tanto en esta guía como en las siguientes, pudiendo ser utilizado sin tener que volver a definirlo. Es útil mantener registro de dichos procedimientos en su carpeta.
+
+PRIMEROS PROGRAMAS:
+ATENCIÓN: No es necesario que escriba contratos en estos ejercicios. El objetivo es ir entendiendo una idea de los mismos. Se le indicará a partir de qué punto es necesario que comience a escribirlos.
+Reemplazando bolitas
+Escribir un programa que reemplace una bolita de color Rojo con otra de color Verde en la celda actual. Pruebe su programa en la computadora, modificando el tablero inicial de forma que el programa funcione satisfactoriamente.
+Moviendo bolitas
+Escribir un programa que mueva una bolita de color Negro de la celda actual a la celda vecina al Este de la misma, dejando el cabezal en la celda vecina al Este de la actual.
+Poniendo en vecinas
+Escribir un programa que ponga una bolita de color Azul en la celda vecina al Norte de la actual.
+¿Qué pide el enunciado?
+EN PAPEL Los siguientes programas resuelven incorrectamente el ejercicio anterior de esta práctica. Para cada uno de ellos, explicar por qué no son correctos. Comparar con la solución dada para el ejercicio anterior.
+
+program {  Mover(Norte)  Poner(Azul)}
+
+program {  Poner(Azul)  Mover(Este)  Mover(Oeste)}
+
+program {  Mover(Norte)  Poner(Verde)
+  Mover(Sur)}
+
+program {  Poner(Azul)  Mover(Norte)  Mover(Sur)}
+
+Analizando propósitos
+EN PAPEL Dado el siguiente programa:
+program {  Poner(Verde)  Sacar(Verde)
+  Poner(Azul)  Poner(Rojo)
+}
+Diversos estudiantes realizaron propuestas para redactar su propósito, y también un profesor realizó explicaciones sobre cada una de estas propuestas. Asociar cada propuesta de propósito para el mismo (indicadas con las letras A, B, etc.) con la explicación que resulta correcta para dicha propuesta (indicadas con los números 1, 2, etc.)
+
+Pone una bolita azul y luego una roja en la celda actual.
+
+No es un propósito, sino una descripción del funcionamiento. Para ser un propósito no debe preocuparse de los estados intermedios, solamente de la transformación final.
+Agrega una bolita azul y una roja.
+
+Es un propósito incompleto ya que no establece los colores de las bolitas que se agregan. El propósito debe establecer con precisión la transformación esperada.
+Pone una bolita verde y luego la saca, para a continuación poner una bolita azul y una roja.
+
+Es una enunciación correcta del propósito. El orden en que se agregan las bolitas es irrelevante, siempre que la celda actual finalice con una más de cada uno de los colores indicados.
+Agrega una bolita roja y una bolita azul en la celda actual.
+
+Es un propósito incompleto, ya que no establece dónde se agregan las bolitas en cuestión. El propósito debe establecer con precisión la transformación esperada.
+Agrega dos bolitas en la celda actual.
+
+Es una forma casi correcta de indicar la transformación esperada. Sin embargo, utiliza un lenguaje que  sugiere un pensamiento operacional (o sea, centrado en las acciones individuales antes que en la transformación esperada).
+
+PROGRAMAS QUE PUEDEN FALLAR:
+ATENCIÓN: A partir de este momento se pide que escriba los propósitos de su código, aunque no así las precondiciones de los mismos, cosa que iremos practicando en los siguientes ejercicios.
+Cuadrados verdes
+Escribir los siguientes programas:
+uno que ponga un cuadrado de tamaño 3 con bolitas de color Verde, con centro en la celda actual (dejando el cabezal en dicha celda al finalizar) 
+¿Qué ocurre si el tablero ya tenı́a bolitas verdes? ¿Es esto un problema, o el efecto obtenido es acorde al propósito?
+¿Qué ocurriría si desde la celda actual no hay espacio para colocar las bolitas necesarias para que se cumpla el propósito?
+uno que saque un cuadrado de tamaño 3 con bolitas de color Verde (saca una bolita de cada celda), siendo la celda actual el centro del cuadrado, y dejando el cabezal en dicha celda al finalizar.
+¿Qué sucede si no hay al menos una bolita Verde en cada una de las celdas necesarias? ¿Y si el tablero no tiene el tamaño adecuado?
+
+          
+ (A)                                                                 (B)
+Efectos de poner y sacar un cuadrado verde. Empezando con el Tablero (A), el programa a) termina en el Tablero (B), mientras que empezando con el Tablero (B) se obtiene el Tablero (A) al ejecutar el programa b).
+¿Y cuándo funciona?
+EN PAPEL Discutir en clase cuáles serı́an las precondiciones para programas cuyo propósito sea:
+Poner 1000 bolitas de color Azul en la celda actual.
+Poner una bolita de color Rojo en la celda vecina al Este de la celda actual y sacar una bolita Azul de la celda vecina al Oeste de la celda actual.
+Poner un rectángulo de bolitas de color Negro cuyo tamaño sea de 3 filas de alto y 5 columnas, de ancho, centrado en la celda actual.
+Importante: no hay que escribir ningún programa, simplemente basta con discutir cuál es la precondición que esperarı́an de tales programas.
+Analizando precondiciones
+EN PAPEL La solución propuesta por diversos estudiantes para el punto c. del ejercicio anterior fue corregida por los docentes. Sin embargo, las correcciones se mezclaron, y hay que juntar cada corrección con su precondición correspondiente.
+Debe haber al menos una celda al Norte y otra al Sur, y dos celdas al Este y otras dos al Oeste de la celda actual.
+
+Es una precondición incorrecta, pues al no establecer dónde debe ubicarse el cabezal hay tableros de ese tamaño que no sirven.
+El rectángulo va a representar a una ventana en el dibujo de una casa.
+
+Es una precondición correcta, pues establece las condiciones mínimas necesarias para que el programa funcione, y define con precisión el conjunto de tableros iniciales que sirven.
+El tablero debe tener 3 o más filas, y 5 o más columnas, y el cabezal debe estar al menos a una celda de distancia de los bordes Norte y Sur, y a dos celdas de distancia de los bordes Este y Oeste.
+
+Es otra forma de enunciar correctamente la precondición: todos los tableros del conjunto que la satisfacen sirven, y todos los que no la satisfacen no sirven. Sin embargo, especificar las dimensiones del tablero es innecesario, pues son las distancias a los bordes lo relevante para que el programa no falle.
+Debe haber lugar suficiente en las direcciones adecuadas.
+
+Es una precondición correcta pero insuficiente, pues todos los tableros que la satisfacen sirven, pero hay muchos tableros que sirven que no la satisfacen.
+Se van a colocar 35 bolitas de color Negro.
+
+Es una precondición insuficiente, pues es demasiado vaga y no permite determinar cuáles son los tableros que sirven.
+El tablero debe tener 3 filas y 5 columnas y el cabezal estar ubicado en el centro del mismo.
+
+No es una precondición, sino una aclaración. Una precondición debe hablar sobre los tableros iniciales y no sobre el dominio del problema.
+El tablero debe ser de 3 filas por 5 columnas.
+
+No es una precondición, sino una explicación de la tarea. Una precondición debe hablar sobre los tableros iniciales y no sobre las características de lo que se va a realizar.
+Parece pero no es
+A continuación hay una serie de “precondiciones” que un alumno escribió en un examen. Las mismas son todas incorrectas por el mismo motivo. ¿Puede determinar por qué son incorrectas? Justifique claramente su respuesta
+El cabezal se encuentra en la celda actual.
+Existe una celda en el tablero.
+Existe un tablero.
+El cabezal existe y está en la celda actual.
+
+
+PROGRAMAS UN POCO MÁS COMPLEJOS:
+ATENCIÓN: A partir de este momento se pide que escriba los contratos completos, es decir, con propósito y precondiciones (y observaciones si las hubiera).
+Arcoiris
+EN PAPEL Escribir un programa que ponga un “arco iris”, poniendo una bolita de color Azul en la celda actual, una Negra en la celda vecina al Este, una Roja en la de dos lugares al Este, y una Verde en la de tres lugares al Este, dejando el cabezal en la celda actual.
+Podemos ver un ejemplo en la figura, partiendo del tablero (a) se obtendría el (b): 
+      
+ (a) tablero inicial                                                  (b) tablero final
+
+Luego contestar las siguientes preguntas
+¿Qué sucedería en otros tableros iniciales? 
+¿Cuál es la precondición de este programa?
+¿Puede darse otro programa diferente que cumpla el mismo contrato?PISTA: en lugar de poner las bolitas en la ida, considere sí no lo puede hacer a la vuelta.
+Pruebe ahora sus programas en la máquina para verificar que funcionan, detectar errores y corregirlos sí los hubiera.
+Sacando un cuadrado
+Escriba un programa que saque del tablero un cuadrado multicolor de dos celdas de lado, donde la celda actual representa el vértice inferior izquierdo del mismo.
+Recuerde escribir primero el contrato del programa, y luego el código.
+Considere las siguientes preguntas como guía para escribir su programa:
+¿Qué hace el programa? (Determina el propósito del programa)
+¿Cuándo funciona tal cual se espera? (Determina la precondición del programa)
+¿Cómo lo hace? (Determina el código del programa)
+              
+ (a) tablero inicial                                              (b) tablero final

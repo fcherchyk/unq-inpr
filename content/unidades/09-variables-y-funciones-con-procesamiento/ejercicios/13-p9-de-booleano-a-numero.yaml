@@ -1,0 +1,6 @@
+slug: p9-de-booleano-a-numero
+titulo: De booleano a número
+seccion: Alternativa condicional en expresiones
+fuente: Guía P9
+borrador: true
+enunciado: BIBLIOTECA Escribir la función unoSi_CeroSiNo que dado un booleano, describe el número 1 si el booleano dado es Verdadero, y cero, sí el booleano es Falso.

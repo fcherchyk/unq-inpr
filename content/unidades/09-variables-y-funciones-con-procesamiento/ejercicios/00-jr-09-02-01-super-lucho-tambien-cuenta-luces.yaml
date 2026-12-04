@@ -1,0 +1,637 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-9-2-1-super-lucho-tambien-cuenta-luces
+titulo: Super Lucho también cuenta luces
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 9.2.1
+modo: bloques
+enunciado: |
+  Una vez más tenemos que ayudar a Lucho a prender las luces. 
+  Al igual que en las actividades de _"Super Lucho"_, hay una fila de luces que 
+  termina en una meta, pero no sabemos cuántas hay. 
+  El programa que tenés que construir en este proyecto tiene que hacer que 
+  Lucho prenda todas las luces y, al llegar a la meta, anotar, usando 
+  bolitas rojas, cuántas luces prendió. 
+  Te mostramos un tablero inicial y su correspondiente tablero final, con y sin vestimenta.
+
+  ![Tablero inicial y su correspondiente tablero final, con y sin vestimenta](/media/jr/jr-9-2-1-super-lucho-tambien-cuenta-luces/imagen-1.png)
+
+  Una vez más, vas a precisar una variable. 
+  Pero ahora no alcanza con usarla una vez: cada vez que prendas una luz, la variable 
+  va a tener que incrementarse para acumular el valor necesario; para eso, se puede usar 
+  el valor de la variable, sumarle uno y volverlo a recordar en la misma variable. 
+  Es como si agregaras un palito en el papel, cada vez que prendés una luz. 
+  En el código que te damos eso ya viene hecho para que aprendas cómo se hace, pero 
+  tenés que completar el resto del programa para conseguir el propósito. 
+  Fijate el nombre que le dimos a la variable: `cantidadDeLucesQueYaPrendí`. 
+  ¿Cuánto tiene que valer al principio?
+
+  > **Nomenclatura**
+  >
+  > Cuando una variable se usa de la forma en que lo hicimos en este programa, 
+  > incrementándose de a poco durante un recorrido, se le da el nombre de **acumulador** 
+  > o **contador**, porque se usa para ir acumulando las cantidades que se van contando.
+contratos: ninguno
+limite_pasos: 500000
+api: procedure Poner__Veces(color, cantidad) { repeat (cantidad) { Poner(color) } }
+tablero: &a1
+  ancho: 4
+  alto: 3
+  cabezal:
+    - 1
+    - 1
+  celdas:
+    1,1:
+      azul: 1
+      negro: 1
+      verde: 1
+    2,1:
+      verde: 2
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - Procedimientos primitivos
+    - Mis procedimientos
+    - RepeticionSimple
+    - RepeticionCondicional
+    - AlternativaCompleta
+    - AlternativaSimple
+    - Asignación
+    - EXPRESIONES
+    - Color
+    - Direccion
+    - Numero
+    - nroBolitas
+    - hayBolitas
+    - puedeMover
+    - FuncionesPrimitivas
+    - Mis funciones
+    - OperadorNumerico
+    - OperadorDeComparacion
+    - OperadorDeNegacion
+    - OperadorLogico
+    - siguiente
+    - previo
+    - opuesto
+    - DEFINICIONES
+    - procedures_defnoreturn
+    - DefinicionDeFuncionSimpleConParametrosDeclarativa
+  deshabilitados:
+    - IrAlBorde
+    - RepeticionSimple
+    - AlternativaCompleta
+    - hayBolitas
+    - puedeMover
+    - siguiente
+    - previo
+    - opuesto
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><variables><variable type="" id="/?9AvWAhTTdzQjK.Jii2">dir</variable><variable type="" id="!S%%-%DTV|6^g0.]]Bxb">dirección a mover</variable><variable type="" id="K,*7qBNaJ8?7KoEd*7FO">cantidad de luces a informar</variable></variables><block type="Program" id="U_l0n)7=Cm)#MaDhMS/|" deletable="false" x="77" y="49"><mutation timestamp="1537106897566"></mutation></block><block type="procedures_defnoreturnnoparams" id="c,[C61f6KIz=X|bM:T5)" x="609" y="57"><field name="NAME">Encender luz</field><statement name="STACK"><block type="Poner" id="Aa,^{dZ$9Ei:a-G6AwCv"><value name="COLOR"><block type="ColorSelector" id="/J^KFLnN%!q1fj9HrCDN"><field name="ColorDropdown">Azul</field></block></value></block></statement></block><block type="procedures_defnoreturnnoparams" id="I]969uE/%)g2m#f3XN3Q" x="78" y="141"><field name="NAME">Encender la fila de luces y contarlas</field><statement name="STACK"><block type="Asignacion" id="((=yNH?M;kwVu[rC86F5"><field name="varName">cantidad de luces que ya prendí</field><value name="varValue"><shadow type="ExpresionCompletar" id="S62d328n]|BguStmwN;*"></shadow></value><next><block type="RepeticionCondicional" id=",GTLw.sm,D=|c6)YGke["><value name="condicion"><block type="procedures_callreturnsimple" id="MiGwO.s$)E=z9P?WTDR2"><mutation name="está en la meta"></mutation></block></value><statement name="block"><block type="Asignacion" id="05w~`V[96.kw0(MMRQ90"><field name="varName">cantidad de luces que ya prendí</field><value name="varValue"><block type="OperadorNumerico" id=".ksc_9P~8]:AH56EZ:G+" inline="true"><field name="OPERATOR">+</field><value name="arg1"><block type="variables_get" id="4T.6_n)SDoF-f5`bj~Cg"><mutation var="cantidad de luces que ya prendí"></mutation><field name="VAR">cantidad de luces que ya prendí</field></block></value><value name="arg2"><block type="math_number" id="+{I[?R)O7woTA^toA_Go"><field name="NUM">1</field></block></value></block></value><next><shadow type="ComandoCompletar" id="G,YxZB-WI.~uUmja$GVg"></shadow></next></block></statement><next><block type="procedures_callnoreturn" id="M^gY`d)$GsO?avwq=kz0" inline="true"><mutation name="Informar luces prendidas"><arg name="cantidad de luces a informar"></arg></mutation><value name="ARG0"><shadow type="ExpresionCompletar" id="lM~}slEa|7Mt/8L[fGK]"></shadow></value></block></next></block></next></block></statement></block><block type="procedures_defnoreturn" id=".U8~=]V;uH)RM#*k!K,8" x="77" y="443"><mutation><arg name="cantidad de luces a informar"></arg></mutation><field name="NAME">Informar luces prendidas</field><field name="ARG0">cantidad de luces a informar</field><statement name="STACK"><shadow type="ComandoCompletar" id="5s9^$ynQ)6#+ImJ-p,re"></shadow></statement></block><block type="procedures_defnoreturn" id="u1WsRl!hU:clh!)hCUa_" x="590" y="448"><mutation><arg name="dirección a mover"></arg></mutation><field name="NAME">Mover a Lucho</field><field name="ARG0">dirección a mover</field><statement name="STACK"><block type="Sacar" id="VP^:wmy{nE;I#l:[sI2O"><value name="COLOR"><block type="ColorSelector" id="XP8uWwo~Wr:3.^Tp.ZQa"><field name="ColorDropdown">Negro</field></block></value><next><block type="Mover" id="`wQ(%f8=6mL40H+~~Eh,"><value name="DIRECCION"><block type="variables_get" id="BZ5fH+*pP]M*Jhw[P|Jb"><mutation var="dirección a mover"></mutation><field name="VAR">dirección a mover</field></block></value><next><block type="Poner" id="i3e+E~(_q4GX2bYCm3WB"><value name="COLOR"><block type="ColorSelector" id="SVkSjZWd!=ouSZtfuXvE"><field name="ColorDropdown">Negro</field></block></value></block></next></block></next></block></statement></block><block type="procedures_defreturnsimple" id="wym~t:%yfT[Y:XB;N5aN" inline="true" x="591" y="635"><mutation statements="false"></mutation><field name="NAME">está en la meta</field><value name="RETURN"><block type="OperadorDeComparacion" id="WJYSYIC$|zPW$#soapXh" inline="true"><field name="RELATION">==</field><value name="arg1"><block type="nroBolitas" id="OIg}.BL,AuhQXP8lxhy/"><value name="VALUE"><block type="ColorSelector" id="?GgUyvaAyv_U9*e%9}b("><field name="ColorDropdown">Verde</field></block></value></block></value><value name="arg2"><block type="math_number" id="(qf{GhW+l$,G^ReANT):"><field name="NUM">2</field></block></value></block></value></block></xml>
+vestimenta:
+  nombre: Super Lucho cuenta
+  activa: true
+  reglas:
+    - imagen: jr/vestimentas/4de10cbb9356ecd0.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/6c1f6883eaaa2c71.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 1
+        rojo: 0
+    - imagen: jr/vestimentas/4c4bce9d99d8d724.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 2
+        rojo: 0
+    - imagen: jr/vestimentas/a70c5131a97335de.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 1
+        rojo: 0
+    - imagen: jr/vestimentas/86f4b1a25fad7b7b.png
+      cuando:
+        negro: 0
+        azul: 2
+        verde: 1
+        rojo: 0
+    - imagen: jr/vestimentas/4cda332febbda2b1.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/af8f84065a043bfd.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 1
+        rojo: 0
+    - imagen: jr/vestimentas/88462279b8463e48.png
+      cuando:
+        negro: 1
+        azul: 1
+        verde: 1
+        rojo: 0
+    - imagen: jr/vestimentas/57409abe340e0913.png
+      cuando:
+        negro: 1
+        azul: 2
+        verde: 1
+        rojo: 0
+    - imagen: jr/vestimentas/4fb2317c53bd91fa.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 2
+        rojo: 0
+    - imagen: jr/vestimentas/a23330fb3b30fb63.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 2
+        rojo: 1
+    - imagen: jr/vestimentas/1420f3eb1b8dd5b4.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 2
+        rojo: 2
+    - imagen: jr/vestimentas/3af8f936cc806557.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 2
+        rojo: 3
+    - imagen: jr/vestimentas/1c37402f18ba9368.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 2
+        rojo: 4
+    - imagen: jr/vestimentas/474a4e7acdb292f3.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 2
+        rojo: 5
+    - imagen: jr/vestimentas/94a984407a2eebe2.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 2
+        rojo: 6
+    - imagen: jr/vestimentas/5d4b8f3b9d78bf67.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 2
+        rojo: 7
+    - imagen: jr/vestimentas/9cc5e883e4061b21.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 2
+        rojo: 8
+    - imagen: jr/vestimentas/512457edfe597411.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 2
+        rojo: 9
+tests:
+  - nombre: Tablero 1
+    inicial: *a1
+    esperado:
+      celdas:
+        1,1:
+          azul: 2
+          verde: 1
+        2,1:
+          negro: 1
+          rojo: 1
+          verde: 2
+      cabezal: ignorar
+  - nombre: Tablero 2
+    inicial:
+      ancho: 5
+      alto: 3
+      cabezal:
+        - 1
+        - 1
+      celdas:
+        1,1:
+          azul: 1
+          negro: 1
+          verde: 1
+        2,1:
+          azul: 1
+          verde: 1
+        3,1:
+          verde: 2
+    esperado:
+      celdas:
+        1,1:
+          azul: 2
+          verde: 1
+        2,1:
+          azul: 2
+          verde: 1
+        3,1:
+          negro: 1
+          rojo: 2
+          verde: 2
+      cabezal: ignorar
+  - nombre: Tablero 3
+    inicial:
+      ancho: 6
+      alto: 3
+      cabezal:
+        - 1
+        - 1
+      celdas:
+        1,1:
+          azul: 1
+          negro: 1
+          verde: 1
+        2,1:
+          azul: 1
+          verde: 1
+        3,1:
+          azul: 1
+          verde: 1
+        4,1:
+          verde: 2
+    esperado:
+      celdas:
+        1,1:
+          azul: 2
+          verde: 1
+        2,1:
+          azul: 2
+          verde: 1
+        3,1:
+          azul: 2
+          verde: 1
+        4,1:
+          negro: 1
+          rojo: 3
+          verde: 2
+      cabezal: ignorar
+  - nombre: Tablero 4
+    inicial:
+      ancho: 7
+      alto: 3
+      cabezal:
+        - 1
+        - 1
+      celdas:
+        1,1:
+          azul: 1
+          negro: 1
+          verde: 1
+        2,1:
+          azul: 1
+          verde: 1
+        3,1:
+          azul: 1
+          verde: 1
+        4,1:
+          azul: 1
+          verde: 1
+        5,1:
+          verde: 2
+    esperado:
+      celdas:
+        1,1:
+          azul: 2
+          verde: 1
+        2,1:
+          azul: 2
+          verde: 1
+        3,1:
+          azul: 2
+          verde: 1
+        4,1:
+          azul: 2
+          verde: 1
+        5,1:
+          negro: 1
+          rojo: 4
+          verde: 2
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 5
+    inicial:
+      ancho: 8
+      alto: 3
+      cabezal:
+        - 1
+        - 1
+      celdas:
+        1,1:
+          azul: 1
+          negro: 1
+          verde: 1
+        2,1:
+          azul: 1
+          verde: 1
+        3,1:
+          azul: 1
+          verde: 1
+        4,1:
+          azul: 1
+          verde: 1
+        5,1:
+          azul: 1
+          verde: 1
+        6,1:
+          verde: 2
+    esperado:
+      celdas:
+        1,1:
+          azul: 2
+          verde: 1
+        2,1:
+          azul: 2
+          verde: 1
+        3,1:
+          azul: 2
+          verde: 1
+        4,1:
+          azul: 2
+          verde: 1
+        5,1:
+          azul: 2
+          verde: 1
+        6,1:
+          negro: 1
+          rojo: 5
+          verde: 2
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 6
+    inicial:
+      ancho: 9
+      alto: 3
+      cabezal:
+        - 1
+        - 1
+      celdas:
+        1,1:
+          azul: 1
+          negro: 1
+          verde: 1
+        2,1:
+          azul: 1
+          verde: 1
+        3,1:
+          azul: 1
+          verde: 1
+        4,1:
+          azul: 1
+          verde: 1
+        5,1:
+          azul: 1
+          verde: 1
+        6,1:
+          azul: 1
+          verde: 1
+        7,1:
+          verde: 2
+    esperado:
+      celdas:
+        1,1:
+          azul: 2
+          verde: 1
+        2,1:
+          azul: 2
+          verde: 1
+        3,1:
+          azul: 2
+          verde: 1
+        4,1:
+          azul: 2
+          verde: 1
+        5,1:
+          azul: 2
+          verde: 1
+        6,1:
+          azul: 2
+          verde: 1
+        7,1:
+          negro: 1
+          rojo: 6
+          verde: 2
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 7
+    inicial:
+      ancho: 10
+      alto: 3
+      cabezal:
+        - 1
+        - 1
+      celdas:
+        1,1:
+          azul: 1
+          negro: 1
+          verde: 1
+        2,1:
+          azul: 1
+          verde: 1
+        3,1:
+          azul: 1
+          verde: 1
+        4,1:
+          azul: 1
+          verde: 1
+        5,1:
+          azul: 1
+          verde: 1
+        6,1:
+          azul: 1
+          verde: 1
+        7,1:
+          azul: 1
+          verde: 1
+        8,1:
+          verde: 2
+    esperado:
+      celdas:
+        1,1:
+          azul: 2
+          verde: 1
+        2,1:
+          azul: 2
+          verde: 1
+        3,1:
+          azul: 2
+          verde: 1
+        4,1:
+          azul: 2
+          verde: 1
+        5,1:
+          azul: 2
+          verde: 1
+        6,1:
+          azul: 2
+          verde: 1
+        7,1:
+          azul: 2
+          verde: 1
+        8,1:
+          negro: 1
+          rojo: 7
+          verde: 2
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 8
+    inicial:
+      ancho: 11
+      alto: 3
+      cabezal:
+        - 1
+        - 1
+      celdas:
+        1,1:
+          azul: 1
+          negro: 1
+          verde: 1
+        2,1:
+          azul: 1
+          verde: 1
+        3,1:
+          azul: 1
+          verde: 1
+        4,1:
+          azul: 1
+          verde: 1
+        5,1:
+          azul: 1
+          verde: 1
+        6,1:
+          azul: 1
+          verde: 1
+        7,1:
+          azul: 1
+          verde: 1
+        8,1:
+          azul: 1
+          verde: 1
+        9,1:
+          verde: 2
+    esperado:
+      celdas:
+        1,1:
+          azul: 2
+          verde: 1
+        2,1:
+          azul: 2
+          verde: 1
+        3,1:
+          azul: 2
+          verde: 1
+        4,1:
+          azul: 2
+          verde: 1
+        5,1:
+          azul: 2
+          verde: 1
+        6,1:
+          azul: 2
+          verde: 1
+        7,1:
+          azul: 2
+          verde: 1
+        8,1:
+          azul: 2
+          verde: 1
+        9,1:
+          negro: 1
+          rojo: 8
+          verde: 2
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 9
+    inicial:
+      ancho: 12
+      alto: 3
+      cabezal:
+        - 1
+        - 1
+      celdas:
+        1,1:
+          azul: 1
+          negro: 1
+          verde: 1
+        2,1:
+          azul: 1
+          verde: 1
+        3,1:
+          azul: 1
+          verde: 1
+        4,1:
+          azul: 1
+          verde: 1
+        5,1:
+          azul: 1
+          verde: 1
+        6,1:
+          azul: 1
+          verde: 1
+        7,1:
+          azul: 1
+          verde: 1
+        8,1:
+          azul: 1
+          verde: 1
+        9,1:
+          azul: 1
+          verde: 1
+        10,1:
+          verde: 2
+    esperado:
+      celdas:
+        1,1:
+          azul: 2
+          verde: 1
+        2,1:
+          azul: 2
+          verde: 1
+        3,1:
+          azul: 2
+          verde: 1
+        4,1:
+          azul: 2
+          verde: 1
+        5,1:
+          azul: 2
+          verde: 1
+        6,1:
+          azul: 2
+          verde: 1
+        7,1:
+          azul: 2
+          verde: 1
+        8,1:
+          azul: 2
+          verde: 1
+        9,1:
+          azul: 2
+          verde: 1
+        10,1:
+          negro: 1
+          rojo: 9
+          verde: 2
+      cabezal: ignorar
+    oculto: true
+borrador: false

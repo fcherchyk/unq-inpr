@@ -1,0 +1,396 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-5-3-2-la-flecha-enloquecio
+titulo: La flecha enloqueció
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 5.3.2
+modo: bloques
+enunciado: |
+  Otra vez el ratón está atrapado en una jaula y necesita ayuda para encontrar la salida. 
+  Y otra vez tenés que construir un procedimiento `AyudarAlRatonASalir` que ayude al ratón a lograrlo. 
+  Pero podés descubrir un problema mirando los tableros iniciales del proyecto: la flecha que 
+  tiene que apuntar a la salida, ¡enloqueció! 
+  En lugar de apuntar a la salida, apunta para el otro lado, hacia la _dirección opuesta_. 
+  Tenés que hacer un programa similar al del proyecto anterior, pero ahora para ir para el otro lado: 
+  en cada caso, hay que ir en la dirección opuesta a la que indica la flecha. 
+  ¡Volvé a explorar el entorno de Gobstones a ver si encontrás la herramienta que hace falta!
+  Te mostramos algunos tableros iniciales, y sus correspondientes tableros finales.
+   
+
+  ![Tablero inicial, salida al Norte, flecha al Sur](/media/jr/jr-5-3-2-la-flecha-enloquecio/imagen-1.png)
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  ![Tablero inicial, salida al Este, flecha al Oeste](/media/jr/jr-5-3-2-la-flecha-enloquecio/imagen-2.png)
+
+  ![Tablero inicial, salida al Sur, flecha al Norte](/media/jr/jr-5-3-2-la-flecha-enloquecio/imagen-3.png)
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  ![Tablero inicial, salida al Oeste, flecha al Este](/media/jr/jr-5-3-2-la-flecha-enloquecio/imagen-4.png)
+contratos: ninguno
+limite_pasos: 500000
+api: |-
+  function dondeApuntaLaFlecha() {
+     if         (nroBolitas(Rojo) == 1) { ret := Norte }
+  	else { if (nroBolitas(Rojo) == 2) { ret := Este  }
+      else { if (nroBolitas(Rojo) == 3) { ret := Sur   }
+      else { if (nroBolitas(Rojo) == 4) { ret := Oeste }
+      else { BOOM("No hay una flecha en esta celda") }
+      }}}
+      return (ret)
+  }
+
+  procedure MoverAlRatónA_(dir) {
+   	if (nroBolitas(Azul)/=1) { BOOM("No está el ratón")   }
+    	if (nroBolitas(Verde)>1) { BOOM("Estoy en la salida") }
+   	Sacar(Azul)
+   	Mover(dir)
+   	if (hayBolitas(Negro))    { BOOM("Choque contra la pared") }
+   	Poner(Azul)
+  }
+tablero: &a1
+  ancho: 3
+  alto: 3
+  cabezal:
+    - 1
+    - 1
+  celdas:
+    0,2:
+      negro: 3
+    1,2:
+      verde: 1
+    2,2:
+      negro: 4
+    0,1:
+      negro: 2
+    1,1:
+      azul: 1
+      rojo: 3
+    2,1:
+      negro: 2
+    0,0:
+      negro: 5
+    1,0:
+      negro: 1
+    2,0:
+      negro: 6
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - Procedimientos primitivos
+    - Mis procedimientos
+    - RepeticionSimple
+    - EXPRESIONES
+    - Color
+    - Direccion
+    - Numero
+    - nroBolitas
+    - FuncionesPrimitivas
+    - OperadorNumerico
+    - opuesto
+    - DEFINICIONES
+    - procedures_defnoreturn
+  deshabilitados:
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - RepeticionSimple
+    - Color
+    - Direccion
+    - Numero
+    - nroBolitas
+    - OperadorNumerico
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><block type="Program" id="Dr)Yg5ub.,-,YMks`!8y" deletable="false" movable="false" editable="false" x="30" y="30"></block></xml>
+vestimenta:
+  nombre: La flecha enloqueció
+  activa: true
+  reglas:
+    - imagen: jr/vestimentas/1e117eee5386e584.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/bfeca2ec4f102bf3.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/3c907c47ed042638.png
+      cuando:
+        negro: 2
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/11a14d2748d2351a.png
+      cuando:
+        negro: 3
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/8e147b87c51d5f9a.png
+      cuando:
+        negro: 4
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/2948817aa6be0423.png
+      cuando:
+        negro: 5
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/c238022034c46353.png
+      cuando:
+        negro: 6
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/9266bec06a079d16.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 1
+        rojo: 0
+    - imagen: jr/vestimentas/3334042c97d8ce1a.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 2
+        rojo: 0
+    - imagen: jr/vestimentas/8df18aee8da4dcc2.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 1
+        rojo: 0
+    - imagen: jr/vestimentas/f6a8f40233f5d2d8.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 2
+        rojo: 0
+    - imagen: jr/vestimentas/dd9f00958f355b28.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 0
+        rojo: 1
+    - imagen: jr/vestimentas/0e62083abd404d01.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 0
+        rojo: 2
+    - imagen: jr/vestimentas/2b0a8d61f13cf1e8.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 0
+        rojo: 3
+    - imagen: jr/vestimentas/5ee2df28cd511208.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 0
+        rojo: 4
+    - imagen: jr/vestimentas/40211eedf5047142.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 1
+    - imagen: jr/vestimentas/f5dd8e5406d3e2b7.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 2
+    - imagen: jr/vestimentas/92d75170839216a3.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 3
+    - imagen: jr/vestimentas/b03965c6fbee42b3.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 4
+tests:
+  - nombre: Tablero 1
+    inicial: *a1
+    esperado:
+      celdas:
+        0,0:
+          negro: 5
+        1,0:
+          negro: 1
+        2,0:
+          negro: 6
+        0,1:
+          negro: 2
+        1,1:
+          rojo: 3
+        2,1:
+          negro: 2
+        0,2:
+          negro: 3
+        1,2:
+          azul: 1
+          verde: 1
+        2,2:
+          negro: 4
+      cabezal: ignorar
+  - nombre: Tablero 2
+    inicial:
+      ancho: 3
+      alto: 3
+      cabezal:
+        - 1
+        - 1
+      celdas:
+        0,2:
+          negro: 3
+        1,2:
+          negro: 1
+        2,2:
+          negro: 4
+        0,1:
+          negro: 2
+        1,1:
+          azul: 1
+          rojo: 4
+        2,1:
+          verde: 2
+        0,0:
+          negro: 5
+        1,0:
+          negro: 1
+        2,0:
+          negro: 6
+    esperado:
+      celdas:
+        0,0:
+          negro: 5
+        1,0:
+          negro: 1
+        2,0:
+          negro: 6
+        0,1:
+          negro: 2
+        1,1:
+          rojo: 4
+        2,1:
+          azul: 1
+          verde: 2
+        0,2:
+          negro: 3
+        1,2:
+          negro: 1
+        2,2:
+          negro: 4
+      cabezal: ignorar
+  - nombre: Tablero 3
+    inicial:
+      ancho: 3
+      alto: 3
+      cabezal:
+        - 1
+        - 1
+      celdas:
+        0,2:
+          negro: 3
+        1,2:
+          negro: 1
+        2,2:
+          negro: 4
+        0,1:
+          negro: 2
+        1,1:
+          azul: 1
+          rojo: 1
+        2,1:
+          negro: 2
+        0,0:
+          negro: 5
+        1,0:
+          verde: 1
+        2,0:
+          negro: 6
+    esperado:
+      celdas:
+        0,0:
+          negro: 5
+        1,0:
+          azul: 1
+          verde: 1
+        2,0:
+          negro: 6
+        0,1:
+          negro: 2
+        1,1:
+          rojo: 1
+        2,1:
+          negro: 2
+        0,2:
+          negro: 3
+        1,2:
+          negro: 1
+        2,2:
+          negro: 4
+      cabezal: ignorar
+  - nombre: Tablero 4
+    inicial:
+      ancho: 3
+      alto: 3
+      cabezal:
+        - 1
+        - 1
+      celdas:
+        0,2:
+          negro: 3
+        1,2:
+          negro: 1
+        2,2:
+          negro: 4
+        0,1:
+          verde: 2
+        1,1:
+          azul: 1
+          rojo: 2
+        2,1:
+          negro: 2
+        0,0:
+          negro: 5
+        1,0:
+          negro: 1
+        2,0:
+          negro: 6
+    esperado:
+      celdas:
+        0,0:
+          negro: 5
+        1,0:
+          negro: 1
+        2,0:
+          negro: 6
+        0,1:
+          azul: 1
+          verde: 2
+        1,1:
+          rojo: 2
+        2,1:
+          negro: 2
+        0,2:
+          negro: 3
+        1,2:
+          negro: 1
+        2,2:
+          negro: 4
+      cabezal: ignorar
+    oculto: true
+borrador: false

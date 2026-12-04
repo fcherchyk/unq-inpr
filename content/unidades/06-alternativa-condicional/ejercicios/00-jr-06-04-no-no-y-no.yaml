@@ -1,0 +1,1659 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-6-4-no-no-y-no
+titulo: No, no y no
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 6.4
+modo: bloques
+enunciado: |
+  Mirá el código que ya viene hecho; tenés que completarlo para ayudar al entrenador de fútbol a 
+  terminar de armar la línea de pelotas para que el Beto pueda entrenar. 
+  La idea es que el entrenador recorre la línea de pelotas y en cada lugar, pone una pelota solamente 
+  si _no_ hay una; si ya hay una pelota, no hace nada. 
+  Vas a tener que definir el procedimiento que falta y completar el programa principal. 
+  Como ayuda, te damos el procedimiento primitivo `Agregar pelota`, la función primitiva `hay pelota` y 
+  uno de los procedimientos que resuelven el problema ya definido.
+  Te mostramos algunos tableros iniciales posibles:
+
+  ![Un tablero inicial posible](/media/jr/jr-6-4-no-no-y-no/imagen-1.png)
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  ![Otro tablero inicial posible](/media/jr/jr-6-4-no-no-y-no/imagen-2.png)
+
+  y también el tablero final para todos los casos:
+
+  ![Tablero final en todos los casos](/media/jr/jr-6-4-no-no-y-no/imagen-3.png)
+
+  Al tratar de definir `Agregar pelota si hace falta`, ¿qué es lo que hay que hacer? 
+  ¡Ojo! 
+  Si agregás una pelota donde ya había una… ¡BOOM! 
+  Lo más importante que tenés que hacer es, entonces, decidir la condición para ver si agregar o no: 
+  vas a necesitar un operador nuevo; buscá en la caja de herramientas. 
+  Acordate: solamente tenés que agregar si _no_ hay pelota.
+
+  > **Para tener en cuenta**
+  >
+  > Fijate que el procedimiento `Completar la fila de pelotas` está hecho con una repetición, y 
+  > considera al caso de borde, es decir, el último caso que consideramos por separado por ser 
+  > levemente diferente, tal cual hiciste vos en la actividad _“Candela, ¡me quemo!”_. 
+  > Es importante que te acuerdes de estos detalles cuando hagas todo el programa por tu cuenta.
+contratos: ninguno
+limite_pasos: 500000
+api: |-
+  function hayPelota() { return(hayBolitas(Negro)) }
+
+  procedure AgregarPelota() {
+  	if (hayPelota()) 
+  		{ BOOM("¡No puedo poner una pelota donde ya había una!") }
+  	else 
+  		{ Poner(Negro) }
+  }
+tablero: &a1
+  ancho: 10
+  alto: 5
+  cabezal:
+    - 6
+    - 4
+  celdas:
+    6,0:
+      negro: 1
+    9,4:
+      rojo: 1
+    9,3:
+      rojo: 1
+    9,2:
+      rojo: 1
+    9,1:
+      rojo: 1
+    9,0:
+      rojo: 1
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - Procedimientos primitivos
+    - Mis procedimientos
+    - RepeticionSimple
+    - AlternativaCompleta
+    - AlternativaSimple
+    - EXPRESIONES
+    - Color
+    - Direccion
+    - Numero
+    - nroBolitas
+    - hayBolitas
+    - puedeMover
+    - FuncionesPrimitivas
+    - OperadorNumerico
+    - OperadorDeComparacion
+    - OperadorDeNegacion
+    - siguiente
+    - previo
+    - opuesto
+    - DEFINICIONES
+    - procedures_defnoreturn
+  deshabilitados:
+    - Poner
+    - Sacar
+    - IrAlBorde
+    - AlternativaCompleta
+    - Color
+    - nroBolitas
+    - hayBolitas
+    - puedeMover
+    - OperadorNumerico
+    - OperadorDeComparacion
+    - siguiente
+    - previo
+    - opuesto
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><variables></variables><block type="Program" id="q6:nt3cdQKqpH,p]cveR" deletable="false" movable="false" editable="false" x="30" y="30"><mutation timestamp="1647010174443"></mutation><statement name="program"><block type="procedures_callnoreturnnoparams" id="P#Q:.|sCE;_~V/7Fnp[S"><mutation name="Completar la fila de pelotas"></mutation></block></statement></block><block type="procedures_defnoreturnnoparams" id="UzZ!gTnH=m1CUlK0O*sR" x="31" y="115"><field name="NAME">Completar la fila de pelotas</field><statement name="STACK"><block type="RepeticionSimple" id="3V?=X4E$F[p_}A,]^JYa"><value name="count"><block type="math_number" id="d]+pq[e4QUP0]F*ZKy4i"><field name="NUM">4</field></block></value><statement name="block"><block type="procedures_callnoreturnnoparams" id="j3~0A:6o#l~#Riurr~sU"><mutation name="Agregar pelota si hace falta"></mutation><next><block type="procedures_callnoreturnnoparams" id="i#L2!W$k^y{5;By7+cnX"><mutation name="Ir a la siguiente posición a controlar"></mutation></block></next></block></statement><next><block type="procedures_callnoreturnnoparams" id="q}KS0ivpnZLpZBqsM0ig"><mutation name="Agregar pelota si hace falta"></mutation></block></next></block></statement></block><block type="procedures_defnoreturnnoparams" id="U}`3~U)f)g;8JsyCQnPR" x="375" y="109"><field name="NAME">Ir a la siguiente posición a controlar</field><statement name="STACK"><block type="Mover" id=",r8Jz=y_dna5{yYeR;}j"><value name="DIRECCION"><block type="DireccionSelector" id="~,cnsiC[]q,g7-Ab3Z$]"><field name="DireccionDropdown">Sur</field></block></value></block></statement></block><block type="procedures_defnoreturnnoparams" id="C~!-{SP3LsjY]0]OIINq" x="37" y="313"><field name="NAME">Agregar pelota si hace falta</field><statement name="STACK"><shadow type="ComandoCompletar" id="|buEBLX/B%n4XiUa9W{c"></shadow></statement></block></xml>
+vestimenta:
+  nombre: Fútbol de robots
+  activa: true
+  reglas:
+    - imagen: jr/vestimentas/2aa41d7de41899cd.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/d596ae317000e1a9.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/1a311a6850ba4131.png
+      cuando:
+        negro: 0
+        azul: 2
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/ce3dd8d1da553962.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/787e28756432cdaf.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 1
+    - imagen: jr/vestimentas/3bc09ef1a9f00a8b.png
+      cuando:
+        negro: 1
+        azul: 1
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/62e362ee967d22c5.png
+      cuando:
+        negro: 1
+        azul: 2
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/c78ee4a78d460a10.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 0
+        rojo: 1
+tests:
+  - nombre: Tablero 1
+    inicial: *a1
+    esperado:
+      celdas:
+        6,0:
+          negro: 1
+        9,0:
+          rojo: 1
+        6,1:
+          negro: 1
+        9,1:
+          rojo: 1
+        6,2:
+          negro: 1
+        9,2:
+          rojo: 1
+        6,3:
+          negro: 1
+        9,3:
+          rojo: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+      cabezal: ignorar
+  - nombre: Tablero 2
+    inicial:
+      ancho: 10
+      alto: 5
+      cabezal:
+        - 6
+        - 4
+      celdas:
+        6,0:
+          negro: 1
+        6,3:
+          negro: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+        9,3:
+          rojo: 1
+        9,2:
+          rojo: 1
+        9,1:
+          rojo: 1
+        9,0:
+          rojo: 1
+    esperado:
+      celdas:
+        6,0:
+          negro: 1
+        9,0:
+          rojo: 1
+        6,1:
+          negro: 1
+        9,1:
+          rojo: 1
+        6,2:
+          negro: 1
+        9,2:
+          rojo: 1
+        6,3:
+          negro: 1
+        9,3:
+          rojo: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+      cabezal: ignorar
+  - nombre: Tablero 3
+    inicial:
+      ancho: 10
+      alto: 5
+      cabezal:
+        - 6
+        - 4
+      celdas:
+        6,1:
+          negro: 1
+        6,3:
+          negro: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+        9,3:
+          rojo: 1
+        9,2:
+          rojo: 1
+        9,1:
+          rojo: 1
+        9,0:
+          rojo: 1
+    esperado:
+      celdas:
+        6,0:
+          negro: 1
+        9,0:
+          rojo: 1
+        6,1:
+          negro: 1
+        9,1:
+          rojo: 1
+        6,2:
+          negro: 1
+        9,2:
+          rojo: 1
+        6,3:
+          negro: 1
+        9,3:
+          rojo: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+      cabezal: ignorar
+  - nombre: Tablero 4
+    inicial:
+      ancho: 10
+      alto: 5
+      cabezal:
+        - 6
+        - 4
+      celdas:
+        6,1:
+          negro: 1
+        6,3:
+          negro: 1
+        9,4:
+          rojo: 1
+        9,3:
+          rojo: 1
+        9,2:
+          rojo: 1
+        9,1:
+          rojo: 1
+        9,0:
+          rojo: 1
+    esperado:
+      celdas:
+        6,0:
+          negro: 1
+        9,0:
+          rojo: 1
+        6,1:
+          negro: 1
+        9,1:
+          rojo: 1
+        6,2:
+          negro: 1
+        9,2:
+          rojo: 1
+        6,3:
+          negro: 1
+        9,3:
+          rojo: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 5
+    inicial:
+      ancho: 10
+      alto: 5
+      cabezal:
+        - 6
+        - 4
+      celdas:
+        6,0:
+          negro: 1
+        6,1:
+          negro: 1
+        6,3:
+          negro: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+        9,3:
+          rojo: 1
+        9,2:
+          rojo: 1
+        9,1:
+          rojo: 1
+        9,0:
+          rojo: 1
+    esperado:
+      celdas:
+        6,0:
+          negro: 1
+        9,0:
+          rojo: 1
+        6,1:
+          negro: 1
+        9,1:
+          rojo: 1
+        6,2:
+          negro: 1
+        9,2:
+          rojo: 1
+        6,3:
+          negro: 1
+        9,3:
+          rojo: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 6
+    inicial:
+      ancho: 10
+      alto: 5
+      cabezal:
+        - 6
+        - 4
+      celdas:
+        6,2:
+          negro: 1
+        6,3:
+          negro: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+        9,3:
+          rojo: 1
+        9,2:
+          rojo: 1
+        9,1:
+          rojo: 1
+        9,0:
+          rojo: 1
+    esperado:
+      celdas:
+        6,0:
+          negro: 1
+        9,0:
+          rojo: 1
+        6,1:
+          negro: 1
+        9,1:
+          rojo: 1
+        6,2:
+          negro: 1
+        9,2:
+          rojo: 1
+        6,3:
+          negro: 1
+        9,3:
+          rojo: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 7
+    inicial:
+      ancho: 10
+      alto: 5
+      cabezal:
+        - 6
+        - 4
+      celdas:
+        6,0:
+          negro: 1
+        6,2:
+          negro: 1
+        6,3:
+          negro: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+        9,3:
+          rojo: 1
+        9,2:
+          rojo: 1
+        9,1:
+          rojo: 1
+        9,0:
+          rojo: 1
+    esperado:
+      celdas:
+        6,0:
+          negro: 1
+        9,0:
+          rojo: 1
+        6,1:
+          negro: 1
+        9,1:
+          rojo: 1
+        6,2:
+          negro: 1
+        9,2:
+          rojo: 1
+        6,3:
+          negro: 1
+        9,3:
+          rojo: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 8
+    inicial:
+      ancho: 10
+      alto: 5
+      cabezal:
+        - 6
+        - 4
+      celdas:
+        6,0:
+          negro: 1
+        6,1:
+          negro: 1
+        9,4:
+          rojo: 1
+        9,3:
+          rojo: 1
+        9,2:
+          rojo: 1
+        9,1:
+          rojo: 1
+        9,0:
+          rojo: 1
+    esperado:
+      celdas:
+        6,0:
+          negro: 1
+        9,0:
+          rojo: 1
+        6,1:
+          negro: 1
+        9,1:
+          rojo: 1
+        6,2:
+          negro: 1
+        9,2:
+          rojo: 1
+        6,3:
+          negro: 1
+        9,3:
+          rojo: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 9
+    inicial:
+      ancho: 10
+      alto: 5
+      cabezal:
+        - 6
+        - 4
+      celdas:
+        6,1:
+          negro: 1
+        6,2:
+          negro: 1
+        6,3:
+          negro: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+        9,3:
+          rojo: 1
+        9,2:
+          rojo: 1
+        9,1:
+          rojo: 1
+        9,0:
+          rojo: 1
+    esperado:
+      celdas:
+        6,0:
+          negro: 1
+        9,0:
+          rojo: 1
+        6,1:
+          negro: 1
+        9,1:
+          rojo: 1
+        6,2:
+          negro: 1
+        9,2:
+          rojo: 1
+        6,3:
+          negro: 1
+        9,3:
+          rojo: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 10
+    inicial:
+      ancho: 10
+      alto: 5
+      cabezal:
+        - 6
+        - 4
+      celdas:
+        6,0:
+          negro: 1
+        9,0:
+          rojo: 1
+        9,1:
+          rojo: 1
+        9,2:
+          rojo: 1
+        6,3:
+          negro: 1
+        9,3:
+          rojo: 1
+        9,4:
+          rojo: 1
+    esperado:
+      celdas:
+        6,0:
+          negro: 1
+        9,0:
+          rojo: 1
+        6,1:
+          negro: 1
+        9,1:
+          rojo: 1
+        6,2:
+          negro: 1
+        9,2:
+          rojo: 1
+        6,3:
+          negro: 1
+        9,3:
+          rojo: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 11
+    inicial:
+      ancho: 10
+      alto: 5
+      cabezal:
+        - 6
+        - 4
+      celdas:
+        9,0:
+          rojo: 1
+        9,1:
+          rojo: 1
+        6,2:
+          negro: 1
+        9,2:
+          rojo: 1
+        6,3:
+          negro: 1
+        9,3:
+          rojo: 1
+        9,4:
+          rojo: 1
+    esperado:
+      celdas:
+        6,0:
+          negro: 1
+        9,0:
+          rojo: 1
+        6,1:
+          negro: 1
+        9,1:
+          rojo: 1
+        6,2:
+          negro: 1
+        9,2:
+          rojo: 1
+        6,3:
+          negro: 1
+        9,3:
+          rojo: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 12
+    inicial:
+      ancho: 10
+      alto: 5
+      cabezal:
+        - 6
+        - 4
+      celdas:
+        6,0:
+          negro: 1
+        9,0:
+          rojo: 1
+        9,1:
+          rojo: 1
+        9,2:
+          rojo: 1
+        6,3:
+          negro: 1
+        9,3:
+          rojo: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+    esperado:
+      celdas:
+        6,0:
+          negro: 1
+        9,0:
+          rojo: 1
+        6,1:
+          negro: 1
+        9,1:
+          rojo: 1
+        6,2:
+          negro: 1
+        9,2:
+          rojo: 1
+        6,3:
+          negro: 1
+        9,3:
+          rojo: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 13
+    inicial:
+      ancho: 10
+      alto: 5
+      cabezal:
+        - 6
+        - 4
+      celdas:
+        6,0:
+          negro: 1
+        9,0:
+          rojo: 1
+        9,1:
+          rojo: 1
+        6,2:
+          negro: 1
+        9,2:
+          rojo: 1
+        6,3:
+          negro: 1
+        9,3:
+          rojo: 1
+        9,4:
+          rojo: 1
+    esperado:
+      celdas:
+        6,0:
+          negro: 1
+        9,0:
+          rojo: 1
+        6,1:
+          negro: 1
+        9,1:
+          rojo: 1
+        6,2:
+          negro: 1
+        9,2:
+          rojo: 1
+        6,3:
+          negro: 1
+        9,3:
+          rojo: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 14
+    inicial:
+      ancho: 10
+      alto: 5
+      cabezal:
+        - 6
+        - 4
+      celdas:
+        9,0:
+          rojo: 1
+        6,1:
+          negro: 1
+        9,1:
+          rojo: 1
+        6,2:
+          negro: 1
+        9,2:
+          rojo: 1
+        6,3:
+          negro: 1
+        9,3:
+          rojo: 1
+        9,4:
+          rojo: 1
+    esperado:
+      celdas:
+        6,0:
+          negro: 1
+        9,0:
+          rojo: 1
+        6,1:
+          negro: 1
+        9,1:
+          rojo: 1
+        6,2:
+          negro: 1
+        9,2:
+          rojo: 1
+        6,3:
+          negro: 1
+        9,3:
+          rojo: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 15
+    inicial:
+      ancho: 10
+      alto: 5
+      cabezal:
+        - 6
+        - 4
+      celdas:
+        6,0:
+          negro: 1
+        9,0:
+          rojo: 1
+        6,1:
+          negro: 1
+        9,1:
+          rojo: 1
+        6,2:
+          negro: 1
+        9,2:
+          rojo: 1
+        6,3:
+          negro: 1
+        9,3:
+          rojo: 1
+        9,4:
+          rojo: 1
+    esperado:
+      celdas:
+        6,0:
+          negro: 1
+        9,0:
+          rojo: 1
+        6,1:
+          negro: 1
+        9,1:
+          rojo: 1
+        6,2:
+          negro: 1
+        9,2:
+          rojo: 1
+        6,3:
+          negro: 1
+        9,3:
+          rojo: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 16
+    inicial:
+      ancho: 10
+      alto: 5
+      cabezal:
+        - 6
+        - 4
+      celdas:
+        6,0:
+          negro: 1
+        9,0:
+          rojo: 1
+        6,1:
+          negro: 1
+        9,1:
+          rojo: 1
+        9,2:
+          rojo: 1
+        9,3:
+          rojo: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+    esperado:
+      celdas:
+        6,0:
+          negro: 1
+        9,0:
+          rojo: 1
+        6,1:
+          negro: 1
+        9,1:
+          rojo: 1
+        6,2:
+          negro: 1
+        9,2:
+          rojo: 1
+        6,3:
+          negro: 1
+        9,3:
+          rojo: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 17
+    inicial:
+      ancho: 10
+      alto: 5
+      cabezal:
+        - 6
+        - 4
+      celdas:
+        9,0:
+          rojo: 1
+        9,1:
+          rojo: 1
+        9,2:
+          rojo: 1
+        9,3:
+          rojo: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+    esperado:
+      celdas:
+        6,0:
+          negro: 1
+        9,0:
+          rojo: 1
+        6,1:
+          negro: 1
+        9,1:
+          rojo: 1
+        6,2:
+          negro: 1
+        9,2:
+          rojo: 1
+        6,3:
+          negro: 1
+        9,3:
+          rojo: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 18
+    inicial:
+      ancho: 10
+      alto: 5
+      cabezal:
+        - 6
+        - 4
+      celdas:
+        6,0:
+          negro: 1
+        9,0:
+          rojo: 1
+        9,1:
+          rojo: 1
+        9,2:
+          rojo: 1
+        9,3:
+          rojo: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+    esperado:
+      celdas:
+        6,0:
+          negro: 1
+        9,0:
+          rojo: 1
+        6,1:
+          negro: 1
+        9,1:
+          rojo: 1
+        6,2:
+          negro: 1
+        9,2:
+          rojo: 1
+        6,3:
+          negro: 1
+        9,3:
+          rojo: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 19
+    inicial:
+      ancho: 10
+      alto: 5
+      cabezal:
+        - 6
+        - 4
+      celdas:
+        9,0:
+          rojo: 1
+        6,1:
+          negro: 1
+        9,1:
+          rojo: 1
+        9,2:
+          rojo: 1
+        9,3:
+          rojo: 1
+        9,4:
+          rojo: 1
+    esperado:
+      celdas:
+        6,0:
+          negro: 1
+        9,0:
+          rojo: 1
+        6,1:
+          negro: 1
+        9,1:
+          rojo: 1
+        6,2:
+          negro: 1
+        9,2:
+          rojo: 1
+        6,3:
+          negro: 1
+        9,3:
+          rojo: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 20
+    inicial:
+      ancho: 10
+      alto: 5
+      cabezal:
+        - 6
+        - 4
+      celdas:
+        9,0:
+          rojo: 1
+        9,1:
+          rojo: 1
+        6,2:
+          negro: 1
+        9,2:
+          rojo: 1
+        9,3:
+          rojo: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+    esperado:
+      celdas:
+        6,0:
+          negro: 1
+        9,0:
+          rojo: 1
+        6,1:
+          negro: 1
+        9,1:
+          rojo: 1
+        6,2:
+          negro: 1
+        9,2:
+          rojo: 1
+        6,3:
+          negro: 1
+        9,3:
+          rojo: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 21
+    inicial:
+      ancho: 10
+      alto: 5
+      cabezal:
+        - 6
+        - 4
+      celdas:
+        6,0:
+          negro: 1
+        9,0:
+          rojo: 1
+        9,1:
+          rojo: 1
+        6,2:
+          negro: 1
+        9,2:
+          rojo: 1
+        9,3:
+          rojo: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+    esperado:
+      celdas:
+        6,0:
+          negro: 1
+        9,0:
+          rojo: 1
+        6,1:
+          negro: 1
+        9,1:
+          rojo: 1
+        6,2:
+          negro: 1
+        9,2:
+          rojo: 1
+        6,3:
+          negro: 1
+        9,3:
+          rojo: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 22
+    inicial:
+      ancho: 10
+      alto: 5
+      cabezal:
+        - 6
+        - 4
+      celdas:
+        9,0:
+          rojo: 1
+        6,1:
+          negro: 1
+        9,1:
+          rojo: 1
+        6,2:
+          negro: 1
+        9,2:
+          rojo: 1
+        9,3:
+          rojo: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+    esperado:
+      celdas:
+        6,0:
+          negro: 1
+        9,0:
+          rojo: 1
+        6,1:
+          negro: 1
+        9,1:
+          rojo: 1
+        6,2:
+          negro: 1
+        9,2:
+          rojo: 1
+        6,3:
+          negro: 1
+        9,3:
+          rojo: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 23
+    inicial:
+      ancho: 10
+      alto: 5
+      cabezal:
+        - 6
+        - 4
+      celdas:
+        9,0:
+          rojo: 1
+        6,1:
+          negro: 1
+        9,1:
+          rojo: 1
+        9,2:
+          rojo: 1
+        6,3:
+          negro: 1
+        9,3:
+          rojo: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+    esperado:
+      celdas:
+        6,0:
+          negro: 1
+        9,0:
+          rojo: 1
+        6,1:
+          negro: 1
+        9,1:
+          rojo: 1
+        6,2:
+          negro: 1
+        9,2:
+          rojo: 1
+        6,3:
+          negro: 1
+        9,3:
+          rojo: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 24
+    inicial:
+      ancho: 10
+      alto: 5
+      cabezal:
+        - 6
+        - 4
+      celdas:
+        6,0:
+          negro: 1
+        9,0:
+          rojo: 1
+        6,1:
+          negro: 1
+        9,1:
+          rojo: 1
+        6,2:
+          negro: 1
+        9,2:
+          rojo: 1
+        9,3:
+          rojo: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+    esperado:
+      celdas:
+        6,0:
+          negro: 1
+        9,0:
+          rojo: 1
+        6,1:
+          negro: 1
+        9,1:
+          rojo: 1
+        6,2:
+          negro: 1
+        9,2:
+          rojo: 1
+        6,3:
+          negro: 1
+        9,3:
+          rojo: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 25
+    inicial:
+      ancho: 10
+      alto: 5
+      cabezal:
+        - 6
+        - 4
+      celdas:
+        9,0:
+          rojo: 1
+        9,1:
+          rojo: 1
+        9,2:
+          rojo: 1
+        6,3:
+          negro: 1
+        9,3:
+          rojo: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+    esperado:
+      celdas:
+        6,0:
+          negro: 1
+        9,0:
+          rojo: 1
+        6,1:
+          negro: 1
+        9,1:
+          rojo: 1
+        6,2:
+          negro: 1
+        9,2:
+          rojo: 1
+        6,3:
+          negro: 1
+        9,3:
+          rojo: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 26
+    inicial:
+      ancho: 10
+      alto: 5
+      cabezal:
+        - 6
+        - 4
+      celdas:
+        9,0:
+          rojo: 1
+        9,1:
+          rojo: 1
+        9,2:
+          rojo: 1
+        9,3:
+          rojo: 1
+        9,4:
+          rojo: 1
+    esperado:
+      celdas:
+        6,0:
+          negro: 1
+        9,0:
+          rojo: 1
+        6,1:
+          negro: 1
+        9,1:
+          rojo: 1
+        6,2:
+          negro: 1
+        9,2:
+          rojo: 1
+        6,3:
+          negro: 1
+        9,3:
+          rojo: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 27
+    inicial:
+      ancho: 10
+      alto: 5
+      cabezal:
+        - 6
+        - 4
+      celdas:
+        9,0:
+          rojo: 1
+        6,1:
+          negro: 1
+        9,1:
+          rojo: 1
+        9,2:
+          rojo: 1
+        6,3:
+          negro: 1
+        9,3:
+          rojo: 1
+        9,4:
+          rojo: 1
+    esperado:
+      celdas:
+        6,0:
+          negro: 1
+        9,0:
+          rojo: 1
+        6,1:
+          negro: 1
+        9,1:
+          rojo: 1
+        6,2:
+          negro: 1
+        9,2:
+          rojo: 1
+        6,3:
+          negro: 1
+        9,3:
+          rojo: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 28
+    inicial:
+      ancho: 10
+      alto: 5
+      cabezal:
+        - 6
+        - 4
+      celdas:
+        6,0:
+          negro: 1
+        9,0:
+          rojo: 1
+        6,1:
+          negro: 1
+        9,1:
+          rojo: 1
+        9,2:
+          rojo: 1
+        6,3:
+          negro: 1
+        9,3:
+          rojo: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+    esperado:
+      celdas:
+        6,0:
+          negro: 1
+        9,0:
+          rojo: 1
+        6,1:
+          negro: 1
+        9,1:
+          rojo: 1
+        6,2:
+          negro: 1
+        9,2:
+          rojo: 1
+        6,3:
+          negro: 1
+        9,3:
+          rojo: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 29
+    inicial:
+      ancho: 10
+      alto: 5
+      cabezal:
+        - 6
+        - 4
+      celdas:
+        9,0:
+          rojo: 1
+        9,1:
+          rojo: 1
+        6,2:
+          negro: 1
+        9,2:
+          rojo: 1
+        6,3:
+          negro: 1
+        9,3:
+          rojo: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+    esperado:
+      celdas:
+        6,0:
+          negro: 1
+        9,0:
+          rojo: 1
+        6,1:
+          negro: 1
+        9,1:
+          rojo: 1
+        6,2:
+          negro: 1
+        9,2:
+          rojo: 1
+        6,3:
+          negro: 1
+        9,3:
+          rojo: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 30
+    inicial:
+      ancho: 10
+      alto: 5
+      cabezal:
+        - 6
+        - 4
+      celdas:
+        6,0:
+          negro: 1
+        9,0:
+          rojo: 1
+        9,1:
+          rojo: 1
+        6,2:
+          negro: 1
+        9,2:
+          rojo: 1
+        6,3:
+          negro: 1
+        9,3:
+          rojo: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+    esperado:
+      celdas:
+        6,0:
+          negro: 1
+        9,0:
+          rojo: 1
+        6,1:
+          negro: 1
+        9,1:
+          rojo: 1
+        6,2:
+          negro: 1
+        9,2:
+          rojo: 1
+        6,3:
+          negro: 1
+        9,3:
+          rojo: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 31
+    inicial:
+      ancho: 10
+      alto: 5
+      cabezal:
+        - 6
+        - 4
+      celdas:
+        6,0:
+          negro: 1
+        9,0:
+          rojo: 1
+        6,1:
+          negro: 1
+        9,1:
+          rojo: 1
+        9,2:
+          rojo: 1
+        9,3:
+          rojo: 1
+        9,4:
+          rojo: 1
+    esperado:
+      celdas:
+        6,0:
+          negro: 1
+        9,0:
+          rojo: 1
+        6,1:
+          negro: 1
+        9,1:
+          rojo: 1
+        6,2:
+          negro: 1
+        9,2:
+          rojo: 1
+        6,3:
+          negro: 1
+        9,3:
+          rojo: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 32
+    inicial:
+      ancho: 10
+      alto: 5
+      cabezal:
+        - 6
+        - 4
+      celdas:
+        9,0:
+          rojo: 1
+        6,1:
+          negro: 1
+        9,1:
+          rojo: 1
+        6,2:
+          negro: 1
+        9,2:
+          rojo: 1
+        6,3:
+          negro: 1
+        9,3:
+          rojo: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+    esperado:
+      celdas:
+        6,0:
+          negro: 1
+        9,0:
+          rojo: 1
+        6,1:
+          negro: 1
+        9,1:
+          rojo: 1
+        6,2:
+          negro: 1
+        9,2:
+          rojo: 1
+        6,3:
+          negro: 1
+        9,3:
+          rojo: 1
+        6,4:
+          negro: 1
+        9,4:
+          rojo: 1
+      cabezal: ignorar
+    oculto: true
+borrador: false

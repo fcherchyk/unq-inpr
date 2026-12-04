@@ -1,0 +1,115 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-2-2-1-el-alien-toca-boton
+titulo: El alien toca botón
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 2.2.1
+modo: bloques
+enunciado: |
+  En esta actividad no vamos a trabajar con bolitas… directamente. 
+  La idea es que en el tablero hay un alien que para poder activar su nave tiene que 
+  apretar un botón, para lo cual primero tiene que llegar hasta él. 
+  Entonces, tu trabajo es fácil: escribí un programa que haga que el alien apriete el botón. 
+  Fijate que no vas a poder usar los comandos primitivos, sino **procedimientos primitivos** que hablan 
+  del alien y el botón. Investigá un poco el entorno para encontrarlos.
+
+  ![Tablero inicial](/media/jr/jr-2-2-1-el-alien-toca-boton/imagen-1.png)
+
+  > **El dato**
+  >
+  > ¿En qué se diferencian los comandos primitivos y los procedimientos primitivos? 
+  > Los comandos primitivos, como `Poner`, `Sacar` y `Mover` vienen con Gobstones. 
+  > En cambio, los **procedimientos primitivos** son _procedimientos_ hechos ad hoc para algunos proyectos, 
+  > pero no forman parte del lenguaje. De hecho, ¡alguien los programó usando Gobstones!
+contratos: ninguno
+limite_pasos: 500000
+api: |-
+  /*@ATTRIBUTE@block_name@Mover Alien al Este@*/
+  procedure MoverAlienAlEste() {
+    if (not hayBolitas(Verde)) { BOOM("No estoy sobre el alien") }
+    if (not puedeMover(Este))  { BOOM("El alien se estampó contra la pared del botón") }
+    Sacar(Verde) 
+    Mover(Este)
+    Poner(Verde)
+  }
+
+  procedure TocarBotón() { 
+    if (not hayBolitas(Rojo)) { BOOM("No estoy en el botón") }
+    Sacar(Rojo) 
+  }
+tablero: &a1
+  ancho: 4
+  alto: 1
+  cabezal:
+    - 0
+    - 0
+  celdas:
+    0,0:
+      verde: 1
+    3,0:
+      rojo: 2
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - Procedimientos primitivos
+    - Mis procedimientos
+    - EXPRESIONES
+    - Color
+    - Direccion
+    - DEFINICIONES
+    - procedures_defnoreturnnoparams
+  deshabilitados:
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - Color
+    - Direccion
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><block type="Program" id="0f(v#b{b691CVfHEA(fl" deletable="false" movable="false" editable="false" x="30" y="30"></block></xml>
+vestimenta:
+  nombre: El alien toca botón
+  activa: true
+  reglas:
+    - imagen: jr/vestimentas/9059091855626c01.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/8eb834259a342cc8.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 1
+        rojo: 0
+    - imagen: jr/vestimentas/3d1e12fe83b9efad.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 2
+    - imagen: jr/vestimentas/dfd1fd045466ab2d.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 1
+        rojo: 2
+    - imagen: jr/vestimentas/2657493f9ebabb94.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 1
+        rojo: 1
+tests:
+  - nombre: Tablero del proyecto
+    inicial: *a1
+    esperado:
+      celdas:
+        3,0:
+          rojo: 1
+          verde: 1
+      cabezal: ignorar
+borrador: false

@@ -1,0 +1,396 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-9-2-2-a-que-distancia-esta-el-borde
+titulo: A qué distancia está el borde
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 9.2.2
+modo: bloques
+enunciado: |
+  El propósito del programa en esta actividad es sencillo: hay que informar 
+  en la celda actual cuál es la distancia hasta cada uno de los 4 bordes: 
+  bolitas azules para el Norte, negras para el Este, verdes para el Sur y rojas para el Oeste. 
+  El desafío es hacerlo sin que el cabezal salga de la celda inicial. 
+  Te mostramos algunos tableros finales.
+
+  ![Un posible tablero final](/media/jr/jr-9-2-2-a-que-distancia-esta-el-borde/imagen-1.png)
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  ![Otro posible tablero final](/media/jr/jr-9-2-2-a-que-distancia-esta-el-borde/imagen-2.png)
+
+  Una buena idea es hacer un recorrido moviéndose hacia el borde, y acumulando la cantidad 
+  de pasos dados, como hicimos con Super Lucho en la actividad anterior. 
+  Pero si no podemos movernos, ¿cómo hacemos? 
+  Podríamos utilizar una función que informe la cantidad, por ejemplo `distanciaHastaElBorde(direcciónAMedir)`. 
+  Para eso, fijate en la caja de herramientas, que hay una forma nueva de funciones: las **funciones con procesamiento**. 
+  El truco es utilizar una característica de estas funciones: al ejecutar una función con procesamiento 
+  el cabezal _se imagina que se mueve_, pero no lo hace realmente, como si enviase a una copia fantasma de 
+  sí mismo, con la única excepción de que si explota la función, explota todo el programa. 
+  Experimentá con las funciones con procesamiento, y fijate cómo definir un recorrido dentro de una función. 
+  Acordate que la función debe retornar el valor pedido al terminar.
+
+  > **Nomenclatura**
+  >
+  > Las funciones que realizan acciones antes de devolver el valor se denominan **funciones con procesamiento**. 
+  > Pero como el propósito de una función es devolver un valor, ese procesamiento no es real, sino imaginario: 
+  > el que usa la función no lo ve, ni se entera de que existió, salvo que la función explote.
+contratos: ninguno
+limite_pasos: 500000
+api: procedure Poner__Veces(color,cantidad) { repeat(cantidad) { Poner(color) } }
+tablero: &a1
+  ancho: 5
+  alto: 4
+  cabezal:
+    - 2
+    - 0
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - Procedimientos primitivos
+    - Mis procedimientos
+    - RepeticionSimple
+    - RepeticionCondicional
+    - AlternativaCompleta
+    - AlternativaSimple
+    - Asignación
+    - EXPRESIONES
+    - Color
+    - Direccion
+    - Numero
+    - nroBolitas
+    - hayBolitas
+    - puedeMover
+    - FuncionesPrimitivas
+    - Mis funciones
+    - OperadorNumerico
+    - OperadorDeComparacion
+    - OperadorDeNegacion
+    - OperadorLogico
+    - siguiente
+    - previo
+    - opuesto
+    - DEFINICIONES
+    - procedures_defnoreturn
+    - DefinicionDeFuncionSimpleConParametrosDeclarativa
+    - DefinicionDeFuncionDeclarativa
+  deshabilitados:
+    - Poner
+    - Sacar
+    - IrAlBorde
+    - RepeticionSimple
+    - AlternativaCompleta
+    - nroBolitas
+    - hayBolitas
+    - OperadorDeComparacion
+    - OperadorLogico
+    - siguiente
+    - previo
+    - opuesto
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><variables><variable type="" id="a`}{YZll7v8`{eUBa`jm">dir</variable><variable type="" id="NR:e7Dmue,U7,Zhr[wj6">dirección a medir</variable><variable type="" id="qJxx^MFmp1f3L~Q5cX)#">dirección a mover</variable><variable type="" id="tQplX1Sx^c|CIH+plWlB">dirección</variable></variables><block type="Program" id="3=]GN-LufHxZN`w8.?67" deletable="false" x="199" y="51"><mutation timestamp="1537110181416"></mutation></block><block type="procedures_defnoreturnnoparams" id="39_X9B]wo.Y~)ZMEeOkm" x="204" y="135"><field name="NAME">Informar distancia al borde</field><statement name="STACK"><block type="Poner__Veces" id="]:o$9aHD^uUD9icC`Jcu"><value name="arg1"><shadow type="ExpresionCompletar" id="~LUg05Wws|.S$aXR2[dq"></shadow></value><value name="arg2"><block type="procedures_callreturndeclarative" id=":nE`a5dv=1uOmb$jT=gS" inline="true"><mutation name="distancia hasta el borde"><arg name="dirección a medir"></arg></mutation><value name="ARG0"><block type="DireccionSelector" id="j7,m30x!py4_bl,YdYAm"><field name="DireccionDropdown">Norte</field></block></value></block></value><next><block type="Poner__Veces" id="7ZutpxEYW^Z~fXg{cg(2"><value name="arg1"><block type="ColorSelector" id="508E)ZEY+YM/~4n![V#j"><field name="ColorDropdown">Negro</field></block></value><value name="arg2"><shadow type="ExpresionCompletar" id="n%nMkPFl3~*r2qOEX2BF"></shadow></value><next><shadow type="ComandoCompletar" id="~QkmX~DK/(U?lQYdPi]5"></shadow></next></block></next></block></statement></block><block type="DefinicionDeFuncionDeclarativa" id="bQ#YIil~RuD0gp^jDtc{" x="203" y="386"><mutation><arg name="dirección a medir"></arg></mutation><field name="NAME">distancia hasta el borde</field><field name="ARG0">dirección a medir</field><statement name="STACK"><shadow type="ComandoCompletar" id="2q^=eCv0Ekghgb#YO19{"></shadow></statement><value name="RETURN"><shadow type="ExpresionCompletar" id="Y]WYY;gZ9;g;w]5SqmzC"></shadow></value></block><block type="procedures_defnoreturn" id="3!FZ*;5~i{iDygYPS_+d" x="925" y="377"><mutation><arg name="dirección a mover"></arg></mutation><field name="NAME">Pasar a la siguiente celda</field><field name="ARG0">dirección a mover</field><statement name="STACK"><block type="AlternativaSimple" id="Yr?)x.7auMxaa7jM[[Rq"><value name="condicion"><block type="puedeMover" id="N^z[!H_qzR%PceYIhVC]"><value name="VALUE"><block type="variables_get" id="FG20+eTBAaT.#]S4s^YR"><mutation var="dirección a mover"></mutation><field name="VAR">dirección a mover</field></block></value></block></value><statement name="block"><block type="Mover" id=")X`CHqv8aifIT[|.q-lA"><value name="DIRECCION"><block type="variables_get" id="W5A.[*EjM_nnh48gh}j8"><mutation var="dirección a mover"></mutation><field name="VAR">dirección a mover</field></block></value></block></statement></block></statement></block><block type="DefinicionDeFuncionSimpleConParametrosDeclarativa" id="SO(G;?aN{b^n3_LNs^ks" x="926" y="562"><mutation statements="false"><arg name="dirección"></arg></mutation><field name="NAME">es la última celda</field><field name="ARG0">dirección</field><value name="RETURN"><block type="not" id="+!a+^,-_mnnBA*utX*!Q"><value name="VALUE"><block type="puedeMover" id="dZp*$L56D(F(43}+/:|a"><value name="VALUE"><block type="variables_get" id="7QsEaO#VLV0lyd.}I^Pi"><mutation var="dirección"></mutation><field name="VAR">dirección</field></block></value></block></value></block></value></block></xml>
+tests:
+  - nombre: Tablero 1
+    inicial: *a1
+    esperado:
+      celdas:
+        2,0:
+          azul: 3
+          negro: 2
+          rojo: 2
+      cabezal: ignorar
+  - nombre: Tablero 2
+    inicial:
+      ancho: 5
+      alto: 3
+      cabezal:
+        - 0
+        - 1
+    esperado:
+      celdas:
+        0,1:
+          azul: 1
+          negro: 4
+          verde: 1
+      cabezal: ignorar
+  - nombre: Tablero 3
+    inicial:
+      ancho: 5
+      alto: 5
+      cabezal:
+        - 1
+        - 1
+    esperado:
+      celdas:
+        1,1:
+          azul: 3
+          negro: 3
+          rojo: 1
+          verde: 1
+      cabezal: ignorar
+  - nombre: Tablero 4
+    inicial:
+      ancho: 7
+      alto: 6
+      cabezal:
+        - 5
+        - 2
+    esperado:
+      celdas:
+        5,2:
+          azul: 3
+          negro: 1
+          rojo: 5
+          verde: 2
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 5
+    inicial:
+      ancho: 6
+      alto: 4
+      cabezal:
+        - 2
+        - 3
+    esperado:
+      celdas:
+        2,3:
+          negro: 3
+          rojo: 2
+          verde: 3
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 6
+    inicial:
+      ancho: 6
+      alto: 5
+      cabezal:
+        - 3
+        - 2
+    esperado:
+      celdas:
+        3,2:
+          azul: 2
+          negro: 2
+          rojo: 3
+          verde: 2
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 7
+    inicial:
+      ancho: 6
+      alto: 6
+      cabezal:
+        - 5
+        - 4
+    esperado:
+      celdas:
+        5,4:
+          azul: 1
+          rojo: 5
+          verde: 4
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 8
+    inicial:
+      ancho: 7
+      alto: 7
+      cabezal:
+        - 3
+        - 6
+    esperado:
+      celdas:
+        3,6:
+          negro: 3
+          rojo: 3
+          verde: 6
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 9
+    inicial:
+      ancho: 1
+      alto: 1
+      cabezal:
+        - 0
+        - 0
+    esperado:
+      celdas: {}
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 10
+    inicial:
+      ancho: 9
+      alto: 9
+      cabezal:
+        - 3
+        - 2
+    esperado:
+      celdas:
+        3,2:
+          azul: 6
+          negro: 5
+          rojo: 3
+          verde: 2
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 11
+    inicial:
+      ancho: 5
+      alto: 4
+      cabezal:
+        - 3
+        - 1
+    esperado:
+      celdas:
+        3,1:
+          azul: 2
+          negro: 1
+          rojo: 3
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 12
+    inicial:
+      ancho: 5
+      alto: 3
+      cabezal:
+        - 3
+        - 1
+    esperado:
+      celdas:
+        3,1:
+          azul: 1
+          negro: 1
+          rojo: 3
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 13
+    inicial:
+      ancho: 5
+      alto: 5
+      cabezal:
+        - 3
+        - 3
+    esperado:
+      celdas:
+        3,3:
+          azul: 1
+          negro: 1
+          rojo: 3
+          verde: 3
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 14
+    inicial:
+      ancho: 7
+      alto: 6
+      cabezal:
+        - 2
+        - 4
+    esperado:
+      celdas:
+        2,4:
+          azul: 1
+          negro: 4
+          rojo: 2
+          verde: 4
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 15
+    inicial:
+      ancho: 6
+      alto: 4
+      cabezal:
+        - 4
+        - 2
+    esperado:
+      celdas:
+        4,2:
+          azul: 1
+          negro: 1
+          rojo: 4
+          verde: 2
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 16
+    inicial:
+      ancho: 6
+      alto: 5
+      cabezal:
+        - 1
+        - 3
+    esperado:
+      celdas:
+        1,3:
+          azul: 1
+          negro: 4
+          rojo: 1
+          verde: 3
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 17
+    inicial:
+      ancho: 6
+      alto: 6
+      cabezal:
+        - 2
+        - 4
+    esperado:
+      celdas:
+        2,4:
+          azul: 1
+          negro: 3
+          rojo: 2
+          verde: 4
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 18
+    inicial:
+      ancho: 7
+      alto: 7
+      cabezal:
+        - 5
+        - 1
+    esperado:
+      celdas:
+        5,1:
+          azul: 5
+          negro: 1
+          rojo: 5
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 19
+    inicial:
+      ancho: 10
+      alto: 10
+      cabezal:
+        - 4
+        - 5
+    esperado:
+      celdas:
+        4,5:
+          azul: 4
+          negro: 5
+          rojo: 4
+          verde: 5
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 20
+    inicial:
+      ancho: 9
+      alto: 9
+      cabezal:
+        - 4
+        - 7
+    esperado:
+      celdas:
+        4,7:
+          azul: 1
+          negro: 4
+          rojo: 4
+          verde: 7
+      cabezal: ignorar
+    oculto: true
+borrador: false

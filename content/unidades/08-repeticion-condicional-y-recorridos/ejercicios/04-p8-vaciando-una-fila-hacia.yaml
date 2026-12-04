@@ -1,0 +1,15 @@
+slug: p8-vaciando-una-fila-hacia
+titulo: Vaciando una fila hacia...
+seccion: Recorridos por celdas de la fila o columna
+fuente: Guía P8
+borrador: true
+enunciado: |-
+  Defina ahora el procedimiento SacarTodasLasDeColor_HaciaEl_(color, dirección), que debe quitar todas las bolitas del color dado por el parámetro color de cada una de las celdas de la fila actual, desde la celda en donde se encuentra el cabezal (incluyendo esta) hacia el final de la fila en la dirección dada por dirección.
+
+  ACLARACIÓN: no se está pidiendo que se vacíe la fila entera en el orden dado por el parámetro dirección. Este parámetro no determina el orden de ejecución sino cuáles son las celdas que hay que vaciar: las que están entre la celda actual y el borde dirección, pero no se está imponiendo el orden en que se procesan (bien podrían ir al borde y empezar a vaciar hacia atrás hasta llegar a la que era originalmente la celda actual). Si el cabezal inicia en el borde dirección sólo hay que vaciar la celda actual. Si empieza en el borde opuesto, hay que vaciar toda la fila. Si empieza en el medio, hay que vaciar todas las celdas de la fila que estén entre la celda actual y el borde dirección pero no las que estén desde la celda actual hacia la dirección opuesta a dirección.
+
+  Tras definir el código y el contrato considere:
+
+  a. ¿Qué valores puede tomar el parámetro dirección para que el propósito sea consistente con su nombre?
+
+  a. ¿Qué nombre podría recibir el procedimiento para que sea correcto utilizarlo con cualquier dirección?

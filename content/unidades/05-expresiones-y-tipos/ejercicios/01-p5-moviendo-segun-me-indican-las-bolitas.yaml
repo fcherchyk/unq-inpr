@@ -1,0 +1,27 @@
+slug: p5-moviendo-segun-me-indican-las-bolitas
+titulo: Moviendo según me indican las bolitas
+seccion: Expresiones y tipos
+fuente: Guía P5
+borrador: true
+enunciado: |-
+  Escribir el procedimiento Mover_SegúnColor_(dirección,color), que mueve el cabezal en la dirección dada tantas celdas como bolitas de color dado hay en la celda actual. Como ejemplos se ofrecen los resultados de evaluar el comando Mover_SegúnColor_(Este, Negro), en diferentes tableros  iniciales.
+
+  ![](media/P5/image11.png)
+
+  ![](media/P5/image1.jpg)
+
+  ![](media/P5/image12.png)
+
+  ![](media/P5/image7.png)
+
+  ![](media/P5/image1.jpg)
+
+  ![](media/P5/image9.png)
+
+  ![](media/P5/image14.png)
+
+  ![](media/P5/image1.jpg)
+
+  ![](media/P5/image14.png)
+
+  Importante: En el último caso, como la celda no tiene bolitas negras (o sea tiene 0 bolitas negras), entonces el cabezal se mueve 0 celdas hacia el Este (O sea, no se mueve). Para probar correctamente su código, pruebe pasando como argumento otras direcciones y colores.

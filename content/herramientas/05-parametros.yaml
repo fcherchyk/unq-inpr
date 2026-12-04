@@ -1,0 +1,5 @@
+slug: parametros
+nombre: Parámetros
+descripcion: >-
+  Procedimientos con agujeros: los parámetros se completan con argumentos al invocar.
+habilita: [parametros]

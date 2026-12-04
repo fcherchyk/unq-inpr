@@ -1,0 +1,17 @@
+slug: p11-algo-de-listas-de-listas
+titulo: Algo de listas de listas
+seccion: Otros ejercicios complejos sobre listas
+fuente: Guía P11
+borrador: true
+enunciado: |-
+  Podemos también trabajar con listas dentro de listas. Los dos primeros nos pueden ayudar en algunas soluciones que impliquen esto, y los siguientes trabajan listas de listas:
+
+  1. Escriba la función losPrimeros_De_ que dado un número y una lista de elementos, describe la lista que contiene los primeros N elementos de la lista dada, donde N es el número dado.Ejemplo: losPrimeros_De_(3, [2, 15, 9, 7, 21]) describe la lista [2, 15, 9].
+
+  2. Escriba la función lista_SinLosPrimeros_ que dada una lista de elementos y un número, describe la lista original sin los primeros N elementos, donde N es el número dado.Ejemplo: lista_SinLosPrimeros_([2, 15, 9, 7, 21], 3) describe la lista [7, 21].
+
+  3. Escriba la función lista_AgrupadaDeA_ que dada una lista de elementos y un número, describe una lista de listas en donde cada lista interna es un grupo de los siguientes N elementos de la lista original, donde N es el número dado. La última lista contiene los elementos restantes, incluso si no forman un grupo de N elementos.Ejemplo: lista_AgrupadaDeA_([2, 15, 9, 7, 21, 3, 10], 3) describe la lista de listas [[2, 15, 9], [7, 21, 3], [10]].
+
+  4. Escriba la función lista_Desagrupada que dada una lista de listas de elementos, donde cada lista interna es un grupo, describe la lista que contiene a todos los elementos de cada uno de los grupos, en el orden dado por el grupo, y su posición dentro del grupo.Ejemplo: lista_Desagrpada([[2, 15, 9], [7, 21, 3], [10]]) describe la lista [2, 15, 9, 7, 21, 3, 10].
+
+  5. Escriba la función combinarCadaElementoDe_Con_ que dadas dos lista de elementos del mismo tipo, describe la lista de listas que resulta de agrupar el primer elemento de la primera lista con el primer elemento de la segunda lista, el segundo de la primera lista con el segundo de la segunda lista, etc.Ejemplo: combinarCadaElementoDe_Con_([2, 15, 9], [7, 21, 3]) describe la lista de listas [[2, 7], [15, 21], [9, 3]].

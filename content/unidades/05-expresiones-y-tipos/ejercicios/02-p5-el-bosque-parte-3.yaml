@@ -1,0 +1,19 @@
+slug: p5-el-bosque-parte-3
+titulo: El bosque, parte 3
+seccion: Expresiones y tipos
+fuente: Guía P5
+borrador: true
+enunciado: |-
+  En este ejercicio continuaremos con nuestro bosque, esta vez colocando semillas y árboles en la celda lindante hacia alguna dirección, y dejando el cabezal en la celda inicial.
+
+  Poner_SemillasAl_(cantidadDeSemillas, direcciónAPoner) // deja el cabezal en la celda inicial
+
+  Sacar_ÁrbolesAl_(cantidadDeÁrboles, direcciónASacar) // deja el cabezal en la celda inicial
+
+  Sacar_SemillasEnDiagonalAl_Y_(cantidadDeSemillas, primeraDirDiagonal, segundaDirDiagonal) // deja el cabezal en la celda inicial
+
+  Sacar_ÁrbolesEnDiagonalHorariaAl_(cantidadDeÁrboles, direcciónDiagonal) // la diagonal horaria de una dirección es aquella dada por la dirección y su dirección siguiente.
+
+  // Ej. la diagonal horaria de Norte es Norte-Este, la de Sur es Sur-Oeste.
+
+  // deja el cabezal en la celda inicial

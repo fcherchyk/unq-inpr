@@ -1,0 +1,47 @@
+slug: p1-poniendo-en-vecinas
+titulo: Poniendo en vecinas
+seccion: Primeros programas
+fuente: Guía P1
+enunciado: Escribir un programa que ponga una bolita de color Azul en la celda vecina al Norte de la actual.
+contratos: ninguno
+plantilla: |
+  program {
+    
+  }
+tablero:
+  ancho: 3
+  alto: 3
+  cabezal:
+    - 1
+    - 1
+tests:
+  - nombre: En el centro
+    inicial:
+      ancho: 3
+      alto: 3
+      cabezal:
+        - 1
+        - 1
+    esperado:
+      celdas:
+        1,2:
+          azul: 1
+      cabezal: ignorar
+  - nombre: Con bolitas previas
+    inicial:
+      ancho: 2
+      alto: 2
+      cabezal:
+        - 0
+        - 0
+      celdas:
+        0,1:
+          azul: 2
+    esperado:
+      celdas:
+        0,1:
+          azul: 3
+      cabezal: ignorar
+hints:
+  - "La bolita va en la celda vecina al Norte: primero hay que llegar ahí."
+  - Mover(Norte) y después Poner(Azul).

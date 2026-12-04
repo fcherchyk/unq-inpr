@@ -1,0 +1,604 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-9-3-2-contar-las-baldosas-rajadas
+titulo: Contar las baldosas rajadas
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 9.3.2
+modo: bloques
+enunciado: |
+  Construí un programa que cuente las baldosas rajadas que hay en el patio. 
+  Una baldosa está rajada si tiene al menos una bolita verde. 
+  La idea es que modifiques el programa de la parte anterior para que no cuente 
+  todas, sino solamente las rajadas. 
+  Te mostramos algunos tableros finales, sin vestimenta y con ella.
+
+  ![Tableros finales sin vestimenta y con ella](/media/jr/jr-9-3-2-contar-las-baldosas-rajadas/imagen-1.png)
+
+  ¡No te olvides de definir procedimientos y funciones para que tus programas sean legibles!
+contratos: ninguno
+limite_pasos: 500000
+api: procedure Poner__Veces(color,cantidad) { repeat(cantidad) { Poner(color) } }
+tablero: &a1
+  ancho: 5
+  alto: 4
+  cabezal:
+    - 2
+    - 3
+  celdas:
+    0,2:
+      verde: 1
+    1,1:
+      verde: 3
+    1,3:
+      verde: 2
+    3,1:
+      verde: 3
+    3,3:
+      verde: 1
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - Mover
+    - Sacar
+    - IrAlBorde
+    - Procedimientos primitivos
+    - Mis procedimientos
+    - RepeticionSimple
+    - RepeticionCondicional
+    - AlternativaCompleta
+    - AlternativaSimple
+    - Asignación
+    - EXPRESIONES
+    - Color
+    - Direccion
+    - Numero
+    - nroBolitas
+    - hayBolitas
+    - puedeMover
+    - FuncionesPrimitivas
+    - Mis funciones
+    - OperadorNumerico
+    - OperadorDeComparacion
+    - OperadorDeNegacion
+    - OperadorLogico
+    - siguiente
+    - previo
+    - opuesto
+    - DEFINICIONES
+    - procedures_defnoreturn
+    - DefinicionDeFuncionSimpleConParametrosDeclarativa
+    - DefinicionDeFuncionDeclarativa
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><variables><variable type="" id="A*q~DZ-t.N5(}FUNKERV">n</variable><variable type="" id="l-BVb]*5o9K031u-G*+X">col</variable><variable type="" id="]}2ndnpbvD-guJ`VjlY~">color a poner</variable><variable type="" id="bdu`kJ6t6uf}nJ28Ri_8">cantidad a poner</variable></variables><block type="Program" id="3It*:T1|AetYg;~fSaQ*" deletable="false" x="115" y="42"><mutation timestamp="1537128819027"></mutation><statement name="program"><block type="procedures_callnoreturn" id="E2aGdH8hr_r.b5?rx:wH"><mutation name="Informar la cantidad de baldosas rajadas"></mutation></block></statement></block><block type="procedures_defnoreturn" id="~o2Y]nUFMoT#OuaO?;/g" x="117" y="128"><field name="NAME">Informar la cantidad de baldosas rajadas</field><statement name="STACK"><block type="procedures_callnoreturn" id="X($F]J6KXtU!k!W4txk."><mutation name="Ir a la esquina suroeste"></mutation><next><block type="Poner__Veces" id="^r:T%+nsUKjPRW4^+K;z"><value name="arg1"><block type="ColorSelector" id="*bQnnZcg}]cL.xn2XV17"><field name="ColorDropdown">Negro</field></block></value><value name="arg2"><shadow type="ExpresionCompletar" id="8*]#elvA)Q)[os,~^Nha"></shadow><block type="procedures_callreturndeclarative" id="r8ID[ITl.jW2/9eZ0(3C"><mutation name="cantidad de baldosas rajadas"></mutation></block></value></block></next></block></statement></block><block type="procedures_defnoreturn" id="GwVQa0Z864way{{V?YkT" x="659" y="127"><field name="NAME">Ir a la esquina suroeste</field><statement name="STACK"><block type="IrAlBorde" id="U~3DF]ef=S2$==HG-v7Q"><value name="DIRECCION"><block type="DireccionSelector" id="l6;jOZ[%]y2c[n:B2m|O"><field name="DireccionDropdown">Oeste</field></block></value><next><block type="IrAlBorde" id="6Phql7a1JvyiX0KYQD;T"><value name="DIRECCION"><block type="DireccionSelector" id="JVaLTFljedwS0cuO8xr?"><field name="DireccionDropdown">Sur</field></block></value></block></next></block></statement></block><block type="DefinicionDeFuncionDeclarativa" id="[SfdIw1Ih{kYjwUw~;Q2" x="121" y="248"><field name="NAME">cantidad de baldosas rajadas</field><statement name="STACK"><shadow type="ComandoCompletar" id="SKa|$?.}Ta(i9,t}TfY5"></shadow></statement><value name="RETURN"><shadow type="ExpresionCompletar" id=")ViEz+YIP/B2s+=zvCxa"></shadow></value></block></xml>
+vestimenta:
+  nombre: Baldosas
+  activa: true
+  reglas:
+    - imagen: jr/vestimentas/f9e3d0e10690f818.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/59192059f9dd6e82.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 1
+        rojo: 0
+    - imagen: jr/vestimentas/47475249c7da2559.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 2
+        rojo: 0
+    - imagen: jr/vestimentas/b54e7c97b75ee57d.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 3
+        rojo: 0
+    - imagen: jr/vestimentas/4c06d2a49c97d097.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 4
+        rojo: 0
+    - imagen: jr/vestimentas/af70c970769b257e.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 5
+        rojo: 0
+    - imagen: jr/vestimentas/4c06d2a49c97d097.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: "*"
+        rojo: 0
+    - imagen: jr/vestimentas/45f4f0e62530ba23.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/efd5953d7ba62c22.png
+      cuando:
+        negro: 2
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/aa148c07f762d86c.png
+      cuando:
+        negro: 3
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/9fa7ec77c030f503.png
+      cuando:
+        negro: 4
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/d16c4cfc7d4ab533.png
+      cuando:
+        negro: 5
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/ae3bc755643f2178.png
+      cuando:
+        negro: 6
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/22f90f5c5c6f712c.png
+      cuando:
+        negro: 7
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/f9ffe019d3a3f356.png
+      cuando:
+        negro: 8
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/f9bf4caa15511ebb.png
+      cuando:
+        negro: 9
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/4dd29a4432732e22.png
+      cuando:
+        negro: 10
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/84cf05ef88cc5e1f.png
+      cuando:
+        negro: 11
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/6015149fe6ddc17c.png
+      cuando:
+        negro: 12
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/ff1e68c0cdaa0561.png
+      cuando:
+        negro: 13
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/7100d08e37f2ba9c.png
+      cuando:
+        negro: 14
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/2f719e058d9e1531.png
+      cuando:
+        negro: 15
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/43c1d4fed42b57b9.png
+      cuando:
+        negro: 16
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/bdd1e865ece86b71.png
+      cuando:
+        negro: 17
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/9bf5da999bcb1818.png
+      cuando:
+        negro: 18
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/3611d7389a726f17.png
+      cuando:
+        negro: 19
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/bf52d54d94c55bbe.png
+      cuando:
+        negro: 20
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/27f99947d12fcef4.png
+      cuando:
+        negro: 21
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/d90d19cd7745d4d0.png
+      cuando:
+        negro: 22
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/12b9fab28fb91d1a.png
+      cuando:
+        negro: 23
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/b3f0359252a6ec25.png
+      cuando:
+        negro: 24
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/4cc8505947d881fa.png
+      cuando:
+        negro: 25
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/04ed7efd626ddc3f.png
+      cuando:
+        negro: 26
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/142b286da2acb4dd.png
+      cuando:
+        negro: 27
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/7e557f1c1e6662f9.png
+      cuando:
+        negro: 28
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/021661303275096b.png
+      cuando:
+        negro: 29
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/bc13df12398863b7.png
+      cuando:
+        negro: 30
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/dffa034c1289eab9.png
+      cuando:
+        negro: 31
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/6a081099b17412bd.png
+      cuando:
+        negro: 32
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/cbf8e834bdabcc24.png
+      cuando:
+        negro: 33
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/28fcd9fb39d947e8.png
+      cuando:
+        negro: 34
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/0dfec9bd891c0bd1.png
+      cuando:
+        negro: 35
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/10cd8abe36815f28.png
+      cuando:
+        negro: 36
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/36f05522c863c96f.png
+      cuando:
+        negro: 37
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/36f1bdd68717fc79.png
+      cuando:
+        negro: 38
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/ddc6d5a91343712d.png
+      cuando:
+        negro: 39
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/bf216ba3983bed0b.png
+      cuando:
+        negro: 40
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/2490ab6f6a233381.png
+      cuando:
+        negro: 41
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/7646971e8342e4ce.png
+      cuando:
+        negro: 42
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/7034d7bc5239fe0b.png
+      cuando:
+        negro: 43
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/d3e8fa1de05eb668.png
+      cuando:
+        negro: 44
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/244c4af4f76b2f2c.png
+      cuando:
+        negro: 45
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/5d8bad4fd9977b55.png
+      cuando:
+        negro: 46
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/eb877b94b118c0d3.png
+      cuando:
+        negro: 47
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/a0903cdc822b43ea.png
+      cuando:
+        negro: 48
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/76316388d303d302.png
+      cuando:
+        negro: 49
+        azul: 0
+        verde: 0
+        rojo: 0
+tests:
+  - nombre: Tablero 1
+    inicial: *a1
+    esperado:
+      celdas:
+        0,0:
+          negro: 5
+        1,1:
+          verde: 3
+        3,1:
+          verde: 3
+        0,2:
+          verde: 1
+        1,3:
+          verde: 2
+        3,3:
+          verde: 1
+      cabezal: ignorar
+  - nombre: Tablero 2
+    inicial:
+      ancho: 5
+      alto: 3
+      cabezal:
+        - 1
+        - 2
+      celdas:
+        0,2:
+          verde: 2
+        1,0:
+          verde: 2
+        1,1:
+          verde: 3
+        1,2:
+          verde: 2
+        3,0:
+          verde: 4
+        4,1:
+          verde: 2
+        4,2:
+          verde: 5
+    esperado:
+      celdas:
+        0,0:
+          negro: 7
+        1,0:
+          verde: 2
+        3,0:
+          verde: 4
+        1,1:
+          verde: 3
+        4,1:
+          verde: 2
+        0,2:
+          verde: 2
+        1,2:
+          verde: 2
+        4,2:
+          verde: 5
+      cabezal: ignorar
+  - nombre: Tablero 3
+    inicial:
+      ancho: 5
+      alto: 5
+      cabezal:
+        - 1
+        - 1
+      celdas:
+        0,1:
+          verde: 5
+        0,3:
+          verde: 1
+        1,2:
+          verde: 2
+        1,4:
+          verde: 2
+        2,0:
+          verde: 4
+        2,1:
+          verde: 1
+        2,2:
+          verde: 3
+        3,2:
+          verde: 1
+        4,2:
+          verde: 3
+        4,4:
+          verde: 1
+    esperado:
+      celdas:
+        0,0:
+          negro: 10
+        2,0:
+          verde: 4
+        0,1:
+          verde: 5
+        2,1:
+          verde: 1
+        1,2:
+          verde: 2
+        2,2:
+          verde: 3
+        3,2:
+          verde: 1
+        4,2:
+          verde: 3
+        0,3:
+          verde: 1
+        1,4:
+          verde: 2
+        4,4:
+          verde: 1
+      cabezal: ignorar
+  - nombre: Tablero 4
+    inicial:
+      ancho: 7
+      alto: 6
+      cabezal:
+        - 5
+        - 2
+      celdas:
+        1,0:
+          verde: 1
+        2,1:
+          verde: 2
+        2,4:
+          verde: 2
+        4,0:
+          verde: 4
+        4,5:
+          verde: 1
+        5,3:
+          verde: 3
+    esperado:
+      celdas:
+        0,0:
+          negro: 6
+        1,0:
+          verde: 1
+        4,0:
+          verde: 4
+        2,1:
+          verde: 2
+        5,3:
+          verde: 3
+        2,4:
+          verde: 2
+        4,5:
+          verde: 1
+      cabezal: ignorar
+    oculto: true
+  - nombre: Tablero 5
+    inicial:
+      ancho: 6
+      alto: 4
+      cabezal:
+        - 2
+        - 3
+      celdas:
+        0,2:
+          verde: 2
+        1,3:
+          verde: 1
+        2,2:
+          verde: 1
+        3,1:
+          verde: 3
+        4,0:
+          verde: 2
+        5,1:
+          verde: 4
+        5,3:
+          verde: 3
+    esperado:
+      celdas:
+        0,0:
+          negro: 7
+        4,0:
+          verde: 2
+        3,1:
+          verde: 3
+        5,1:
+          verde: 4
+        0,2:
+          verde: 2
+        2,2:
+          verde: 1
+        1,3:
+          verde: 1
+        5,3:
+          verde: 3
+      cabezal: ignorar
+    oculto: true
+borrador: false

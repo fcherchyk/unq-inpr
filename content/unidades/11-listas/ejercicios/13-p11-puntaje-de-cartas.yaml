@@ -1,0 +1,11 @@
+slug: p11-puntaje-de-cartas
+titulo: Puntaje de cartas
+seccion: Recorriendo listas y acumulando
+fuente: Guía P11
+borrador: true
+enunciado: |-
+  Escribir la función puntosEn_, que dada una mano (lista de Carta) describe la cantidad de puntos que el jugador tiene en su mano, donde:
+
+  1. Cada carta otorga tantos puntos como el número de la carta
+
+  2. Las cartas que son figuras otorgan todas 20 puntos.

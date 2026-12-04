@@ -1,0 +1,42 @@
+procedure PonerGuardaDe5Azulejos()
+  /*
+    PROPÓSITO: Poner una guarda horizontal de 5 azulejos desde la celda actual hacia el Este.
+    PRECONDICIONES:
+      * Hay al menos 4 celdas al Este de la celda actual.
+  */
+{
+  PonerAzulejo() Mover(Este)
+  PonerAzulejo() Mover(Este)
+  PonerAzulejo() Mover(Este)
+  PonerAzulejo() Mover(Este)
+  PonerAzulejo()
+}
+
+procedure PonerAzulejo()
+  /*
+    PROPÓSITO: Poner un azulejo (1 verde, 5 negras y 9 rojas) en la celda actual.
+    PRECONDICIONES: Ninguna.
+  */
+{
+  Poner(Verde)
+  PonerCincoNegras()
+  PonerCincoRojas() Poner(Rojo) Poner(Rojo) Poner(Rojo) Poner(Rojo)
+}
+
+procedure PonerCincoNegras()
+  /*
+    PROPÓSITO: Poner 5 bolitas negras en la celda actual.
+    PRECONDICIONES: Ninguna.
+  */
+{
+  Poner(Negro) Poner(Negro) Poner(Negro) Poner(Negro) Poner(Negro)
+}
+
+procedure PonerCincoRojas()
+  /*
+    PROPÓSITO: Poner 5 bolitas rojas en la celda actual.
+    PRECONDICIONES: Ninguna.
+  */
+{
+  Poner(Rojo) Poner(Rojo) Poner(Rojo) Poner(Rojo) Poner(Rojo)
+}

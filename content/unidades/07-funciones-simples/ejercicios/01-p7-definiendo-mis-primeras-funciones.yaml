@@ -1,0 +1,23 @@
+slug: p7-definiendo-mis-primeras-funciones
+titulo: Definiendo mis primeras funciones
+seccion: Funciones simples
+fuente: Guía P7
+borrador: true
+enunciado: |-
+  Definir funciones totales que describen cada uno de las siguientes casos:
+
+  Atención: Es conveniente utilizar funciones para expresar subtareas, de forma que las expresiones utilizadas resulten fáciles de entender. Recordar además escribir los contratos.
+
+  a. La cantidad total de bolitas de la celda actual.
+
+  b. Si hay más de 5 bolitas en total en la celda actual.
+
+  c. Si hay exactamente 5 bolitas en la celda actual.
+
+  d. Si hay al menos 5 bolitas en la celda actual.
+
+  e. Si hay bolitas de todos los colores en la celda actual.
+
+  f. Si la celda actual está vacía.
+
+  g. Si a la celda actual le faltan bolitas de alguno de los colores y no está vacía.

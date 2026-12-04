@@ -1,0 +1,6 @@
+slug: p11-listas-como-conjuntos
+titulo: Listas como conjuntos
+seccion: Otros ejercicios complejos sobre listas
+fuente: Guía P11
+borrador: true
+enunciado: "BIBLIOTECA Con listas podemos modelar conjuntos matemáticos. Podemos para ello crear un registro que “envuelva” a la lista en cuestión, y pensar operaciones para ese registro. Usaremos el siguiente tipo de datos:"

@@ -1,0 +1,9 @@
+slug: p9-mis-coordenadas-son
+titulo: Mis coordenadas son...
+seccion: Variables y acumulaciones
+fuente: Guía P9
+borrador: true
+enunciado: |-
+  BIBLIOTECA Escribir las funciones coordenadaX y coordenadaY que retornen la coordenada de la columna y la coordenada de la ﬁla de la celda actual, respectivamente. Suponer que 0 es la coordenada de la primera ﬁla y columna.
+
+  a. ¿Es necesario escribir un recorrido para estas funciones, o puede reutilizarse alguna otra función ya hecha?

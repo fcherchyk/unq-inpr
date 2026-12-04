@@ -1,0 +1,15 @@
+slug: p11-ordenando
+titulo: Ordenando
+seccion: Otros ejercicios complejos sobre listas
+fuente: Guía P11
+borrador: true
+enunciado: |-
+  BIBLIOTECA Escribir la función laLista_Ordenada, que dada una lista de números, describe la misma lista con los elementos ordenados.Ejemplo: laLista_Ordenada([2, 15, 9, 7]) describe la lista [2, 7, 9, 15].
+
+  Ayuda: Se sugiere la siguiente estrategia:
+
+  a. Busque el elemento más chico en la lista y agrégalo al resultado
+
+  b. Borre el elemento más chico de la lista original.
+
+  c. Repita a y b hasta que la lista original esté vacía.

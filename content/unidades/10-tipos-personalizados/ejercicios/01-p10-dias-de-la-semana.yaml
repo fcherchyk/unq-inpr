@@ -1,0 +1,15 @@
+slug: p10-dias-de-la-semana
+titulo: Días de la semana
+seccion: Variantes
+fuente: Guía P10
+borrador: true
+enunciado: |-
+  Declarar un tipo variante llamado DíaDeLaSemana, que sirva para identificar los días de la semana. Luego implementar las siguientes funciones (sin olvidar sus contratos):
+
+  a. díaSiguienteA_ que dado un día de la semana, devuelve el día siguiente.
+
+  b. díaPrevioA_ que dado un día de la semana, devuelve el día previo.
+
+  c. es_DíaDeFinDeSemana, que indica si el día dado es uno del fin de semana.
+
+  Reflexionamos: ¿De qué tipo es el parámetro dado a cada una de estas funciones? ¿Cuál sería un buen nombre para el mismo? ¿Por qué las funciones siguiente y previo no pueden utilizarse para solucionar este problema? ¿Qué beneficios trae tener ahora díaSiguiente y díaPrevio sí necesito saber algo cómo “en qué día ocurrió un suceso”?

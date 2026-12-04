@@ -1,0 +1,46 @@
+procedure PonerUnaDeCada()
+  /*
+    PROPÓSITO: Poner una bolita de cada color en la celda actual.
+    PRECONDICIONES: Ninguna.
+  */
+{
+  Poner(Azul) Poner(Negro) Poner(Rojo) Poner(Verde)
+}
+
+procedure Mover3VecesAlOeste()
+  /*
+    PROPÓSITO: Mover el cabezal 3 celdas al Oeste.
+    PRECONDICIONES:
+      * Hay al menos 3 celdas al Oeste de la celda actual.
+  */
+{
+  Mover(Oeste) Mover(Oeste) Mover(Oeste)
+}
+
+procedure DibujarLíneaMulticolorDeLargo4()
+  /*
+    PROPÓSITO: Poner una bolita de cada color en 4 celdas hacia el Este, dejando el cabezal en la celda inicial.
+    PRECONDICIONES:
+      * Hay al menos 3 celdas al Este de la celda actual.
+  */
+{
+  PonerUnaDeCada() Mover(Este)
+  PonerUnaDeCada() Mover(Este)
+  PonerUnaDeCada() Mover(Este)
+  PonerUnaDeCada()
+  Mover3VecesAlOeste()
+}
+
+procedure DibujarCuadradoMulticolorDeLado4()
+  /*
+    PROPÓSITO: Poner un cuadrado sólido de 4x4 con una bolita de cada color, hacia el Este y el Norte, dejando el cabezal en la celda inicial.
+    PRECONDICIONES:
+      * Hay al menos 3 celdas al Este y 3 al Norte de la celda actual.
+  */
+{
+  DibujarLíneaMulticolorDeLargo4() Mover(Norte)
+  DibujarLíneaMulticolorDeLargo4() Mover(Norte)
+  DibujarLíneaMulticolorDeLargo4() Mover(Norte)
+  DibujarLíneaMulticolorDeLargo4()
+  Mover(Sur) Mover(Sur) Mover(Sur)
+}

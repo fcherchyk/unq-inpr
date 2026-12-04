@@ -1,0 +1,80 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-1-4-2-limpiar-la-cruz-roja
+titulo: Limpiar la cruz roja
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 1.4.2
+modo: bloques
+enunciado: |
+  Un dibujo de la cruz roja hecho con bolitas se manchó con ceniza; el propósito del programa 
+  que hay que hacer es limpiar la imagen de ceniza, sacando las bolitas negras. 
+  Construí ese programa. El tablero inicial y el tablero final se dan a continuación.
+
+  ![Tableros inicial y final](/media/jr/jr-1-4-2-limpiar-la-cruz-roja/imagen-1.png)
+
+  Fijate que el tablero inicial va a ser siempre el mismo, con lo cual tenés que encontrar qué 
+  comandos precisás y en qué orden. 
+  ¿Qué pasa si te equivocás en el orden de los comandos? 
+  Es complicado resolver este problema usando solamente los comandos `Mover` y `Sacar`, ¿no? 
+
+  > **El que busca, encuentra**
+  >
+  > ¿Habrá más de un programa que funcione para este problema? 
+  > Para probar, tratá de guardar el programa que hiciste en la computadora y hacer otro distinto. 
+  > Para guardar el programa, usá el ícono al lado del de seleccionar proyecto. 
+  > ¡Acordate de ponerle un nombre distinto a cada solución!
+
+  > ![Botón de guardar proyecto](/media/jr/jr-1-4-2-limpiar-la-cruz-roja/imagen-2.png)
+contratos: ninguno
+limite_pasos: 500000
+tablero: &a1
+  ancho: 3
+  alto: 3
+  cabezal:
+    - 0
+    - 0
+  celdas:
+    1,2:
+      negro: 1
+      rojo: 1
+    0,1:
+      rojo: 1
+    1,1:
+      negro: 1
+      rojo: 1
+    2,1:
+      rojo: 1
+    0,0:
+      negro: 1
+    1,0:
+      rojo: 1
+    2,0:
+      negro: 1
+bloques:
+  visibles:
+    - COMANDOS
+    - Poner
+    - Mover
+    - Sacar
+    - EXPRESIONES
+    - Color
+    - Direccion
+  deshabilitados:
+    - Poner
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><block type="Program" id="xNzh1;YBQXN0{YVlEc#S" deletable="false" movable="false" editable="false" x="30" y="30"></block></xml>
+tests:
+  - nombre: Tablero del proyecto
+    inicial: *a1
+    esperado:
+      celdas:
+        1,0:
+          rojo: 1
+        0,1:
+          rojo: 1
+        1,1:
+          rojo: 1
+        2,1:
+          rojo: 1
+        1,2:
+          rojo: 1
+      cabezal: ignorar
+borrador: false

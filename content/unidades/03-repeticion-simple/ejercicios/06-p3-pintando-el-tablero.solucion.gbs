@@ -1,0 +1,30 @@
+procedure PintarElTableroDeAzul()
+  /*
+    PROPÓSITO: Poner exactamente una bolita azul en cada celda del tablero.
+    PRECONDICIONES:
+      * El tablero tiene 10 columnas y 7 filas, y está vacío.
+  */
+{
+  IrAlBorde(Sur)
+  IrAlBorde(Oeste)
+  repeat (6) {
+    PintarFilaDeAzul()
+    Mover(Norte)
+  }
+  PintarFilaDeAzul()
+}
+
+procedure PintarFilaDeAzul()
+  /*
+    PROPÓSITO: Poner una azul en las 10 celdas de la fila desde la actual hacia el Este, y volver a la celda inicial.
+    PRECONDICIONES:
+      * Hay al menos 9 celdas al Este de la celda actual.
+  */
+{
+  repeat (9) {
+    Poner(Azul)
+    Mover(Este)
+  }
+  Poner(Azul)
+  IrAlBorde(Oeste)
+}

@@ -1,0 +1,158 @@
+# importado de https://github.com/gobstonescursos/curso-InPr-UNQ — no editar a mano: correr scripts/importar-jr.ts
+slug: jr-1-1-1-la-simulacion-de-le-docente-robot
+titulo: La simulación de le docente robot
+seccion: Indagación con bloques
+fuente: Gobstones Jr · curso InPr UNQ · proyecto 1.1.1
+modo: bloques
+enunciado: |
+  La idea de este proyecto es simplemente ver una simulación usando Gobstones. 
+  Para eso, tenés que ejecutar el programa que viene construido.
+  En la simulación se verá a une docente con sus estudiantes que irá visitando a 
+  cada une y dándole un caramelo; luego volverá al escritorio y repetirá la acción 
+  de visitarles pero retirando los papeles de caramelos.
+
+  ![Tablero de 'La simulación de le docente robot'](/media/jr/jr-1-1-1-la-simulacion-de-le-docente-robot/imagen-1.png)
+
+  Al finalizar la ejecución reflexionar sobre cómo los problemas del mundo real 
+  pueden simularse virtualmente. 
+  ¿Cómo creés, en este caso, que se dieron las instrucciones a le docente? 
+  ¡Mediante un programa!
+
+  > Es una actividad de exploración: no tiene una solución para comparar.
+contratos: ninguno
+limite_pasos: 500000
+api: |-
+  procedure IrASiguienteEstudiante() 
+   {
+     AuxSacarDocente()
+     AuxPasarASiguienteCelda() 
+     AuxPonerDocente()
+   }
+
+  procedure DarUnCaramelo() 
+      { if (nroBolitas(Negro) == 2) { Poner(Verde) } else { BOOM("No hay estudiante para darle un caramelo") } }
+
+  procedure TomarElEnvoltorio() 
+      { if (hayBolitas(Rojo)) { Sacar(Rojo) } else { BOOM("No hay papel de caramelo en este lugar") } }
+
+  procedure ComerLosCaramelos() {
+      while (auxHaySiguienteCelda()) {
+          AuxPasarASiguienteCelda()
+          AuxCambiarVerdePorAzulYRoja() 
+      }
+      IrAlBorde(Oeste); IrAlBorde(Sur)
+  }
+
+  procedure IrAlEscritorio() 
+    { 
+      AuxSacarDocente()   
+      IrAlBorde(Oeste); IrAlBorde(Sur) 
+      AuxPonerDocente()
+    }
+
+  procedure AuxSacarDocente() { 
+    if (nroBolitas(Negro) < 2) { BOOM("No hay docente en esta celda") }
+    repeat(2) { Sacar(Negro) } 
+  }
+
+  procedure AuxPonerDocente() { 
+    if (nroBolitas(Negro) >= 2) { BOOM("Ya está le docente en esta celda") }
+    repeat(2) { Poner(Negro) } 
+  }
+
+  procedure AuxCambiarVerdePorAzulYRoja() {
+      if (hayBolitas(Verde)) 
+              { Sacar(Verde); Poner(Azul); Poner(Rojo) } 
+         else { BOOM("No se pueden comer los caramelos sin repartirlos todos") } 
+  }
+
+  function auxHaySiguienteCelda() 
+      { return (puedeMover(Este) || puedeMover(Norte)) }
+
+  procedure AuxPasarASiguienteCelda() {
+      if (puedeMover(Este)) 
+           { Mover(Este) } 
+      else { if (puedeMover(Norte))
+                  { Mover(Norte) IrAlBorde(Oeste) } 
+             else { BOOM("Se terminaron les estudiantes y no hay siguiente") }
+           }
+  }
+tablero:
+  ancho: 5
+  alto: 4
+  cabezal:
+    - 0
+    - 0
+  celdas:
+    0,0:
+      negro: 3
+bloques:
+  visibles:
+    - COMANDOS
+  inicial: <xml xmlns="http://www.w3.org/1999/xhtml"><variables></variables><block type="Program" id="5LM0:d~YaB3qaEL`Iwc=" deletable="false" movable="false" editable="false" x="30" y="30"><mutation timestamp="1645890009624"></mutation><statement name="program"><block type="procedures_callnoreturnnoparams" id="[AC57Ha5,A.!p|w~=Mla"><mutation name="Repartir caramelos"></mutation><next><block type="procedures_callnoreturnnoparams" id="3NM.Nu~Id4u6?S$#uQdG"><mutation name="Recolectar envoltorios"></mutation></block></next></block></statement></block><block type="procedures_defnoreturnnoparams" id="5i.bN{b8C^tI}5?dIaSj" x="22" y="153"><field name="NAME">Repartir caramelos</field><statement name="STACK"><block type="RepeticionSimple" id="ow?y:q:b~*:tv}rp~Kmc"><value name="count"><block type="math_number" id="76D$DU{D_ejK`^1j{808"><field name="NUM">19</field></block></value><statement name="block"><block type="IrASiguienteEstudiante" id="+Ra,*])dB4oHW3WqXtNk"><next><block type="DarUnCaramelo" id="5s8jiO8lrmswWCbs.,`F"></block></next></block></statement><next><block type="IrAlEscritorio" id="!]2tQ.[~n!*Un,Jj~ojC"><next><block type="ComerLosCaramelos" id="-99zcp:/aaK~+_F9(dJQ"></block></next></block></next></block></statement></block><block type="procedures_defnoreturnnoparams" id="$Of7`$Kg]QTNGnjM[p1X" x="301" y="154"><field name="NAME">Recolectar envoltorios</field><statement name="STACK"><block type="RepeticionSimple" id="Gj^NYa`d9{NrY9Zi#6gK"><value name="count"><block type="math_number" id="Izu9b{.)^jbJM.LXm#jr"><field name="NUM">19</field></block></value><statement name="block"><block type="IrASiguienteEstudiante" id="s[|rN;E-g:+~C-T-Oo]D"><next><block type="TomarElEnvoltorio" id="36^Y+l-sosf#[}=qQP}i"></block></next></block></statement><next><block type="IrAlEscritorio" id="aaY;4:K1==t=bWZ/hG/a"></block></next></block></statement></block></xml>
+vestimenta:
+  nombre: Repartiendo caramelos
+  activa: true
+  reglas:
+    - imagen: jr/vestimentas/73cb9b1bf5ed15b3.png
+      cuando:
+        negro: 2
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/076b9529100935b7.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/61bae00940e66971.png
+      cuando:
+        negro: 2
+        azul: 0
+        verde: 1
+        rojo: 0
+    - imagen: jr/vestimentas/fe83cbb69845a84b.png
+      cuando:
+        negro: 0
+        azul: 0
+        verde: 1
+        rojo: 0
+    - imagen: jr/vestimentas/f0702310a0e1b491.png
+      cuando:
+        negro: 2
+        azul: 1
+        verde: 0
+        rojo: 1
+    - imagen: jr/vestimentas/a4e95e3eb28c056e.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 0
+        rojo: 1
+    - imagen: jr/vestimentas/87f051bc32ac1b19.png
+      cuando:
+        negro: 2
+        azul: 1
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/0e210a3b1997b729.png
+      cuando:
+        negro: 0
+        azul: 1
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/4915d812561cad3c.png
+      cuando:
+        negro: 3
+        azul: 0
+        verde: 0
+        rojo: 0
+    - imagen: jr/vestimentas/29bf79366ebce035.png
+      cuando:
+        negro: 1
+        azul: 0
+        verde: 0
+        rojo: 0
+tests: []
+borrador: true

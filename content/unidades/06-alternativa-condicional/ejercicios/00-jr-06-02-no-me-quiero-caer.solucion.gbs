@@ -1,0 +1,20 @@
+program {
+  DibujaLaVíbora()
+}
+
+procedure DibujaLaVíbora() {
+  repeat(10) {
+    DibujarSegmentoDeVíboraYAvanzar()
+  }
+}
+
+procedure DibujarSegmentoDeVíboraYAvanzar() {
+  if (puedeMover(Este)) {
+    Poner(Verde)
+    Mover(Este)
+  }
+  else {
+    Poner(Verde)
+    Mover(Norte)
+  }
+}
