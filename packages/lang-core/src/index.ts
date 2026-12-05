@@ -4,6 +4,7 @@ export * from './contracts.ts';
 export * from './corrector.ts';
 export * from './definiciones.ts';
 export * from './errors.ts';
+export * from './estilo.ts';
 export * from './features.ts';
 export * from './interpreter.ts';
 export { tokenize, type Token, type Comment } from './lexer.ts';

@@ -19,12 +19,16 @@ export type ErrorCode =
   | 'STEP_LIMIT'
   | 'TEST_FAILED'
   | 'UNEXPECTED_BOOM'
-  | 'EXPECTED_BOOM';
+  | 'EXPECTED_BOOM'
+  | 'STYLE_INDENT'
+  | 'STYLE_NESTING';
 
 export interface Diagnostic {
   code: ErrorCode;
   message: string;
   loc?: Loc;
+  /** "warning": a style suggestion, never blocks (default: error) */
+  severity?: 'error' | 'warning';
 }
 
 export class GobstonesError extends Error {

@@ -1,3 +1,4 @@
+import { avisosEstilo } from './estilo.ts';
 import { COLORS, DIRS, type FuncDecl, type ProcDecl, type SourceFile } from './ast.ts';
 import { boardToSpec, createBoard, type BoardSpec } from './board.ts';
 import { checkContracts, type ContractLevel } from './contracts.ts';
@@ -81,6 +82,8 @@ export interface CheckResult {
   };
   diagnostics: Diagnostic[];
   tests: TestResult[];
+  /** style warnings (indentation, nested blocks): suggestions that never change `passed` */
+  avisos?: Diagnostic[];
 }
 
 export function toolForFeature(tools: ToolInfo[], f: FeatureId): ToolInfo | undefined {
@@ -114,8 +117,11 @@ export function quickCheck(code: string, ctx: CheckContext, api?: string, biblio
     if (e instanceof GobstonesError) return [e.toDiagnostic()];
     throw e;
   }
-  return lockedTools(file, ctx, dadosPara(file, api, biblioteca));
+  return [...lockedTools(file, ctx, dadosPara(file, api, biblioteca)), ...avisosEstilo(code, opcionesEstilo(ctx))];
 }
+
+/** nested blocks suggest a subtask only once procedures are unlocked */
+const opcionesEstilo = (ctx: CheckContext) => ({ subtareas: ctx.enabled.has('procedimientos') });
 
 function lockedTools(file: SourceFile, ctx: CheckContext, dados: ReadonlySet<string>): Diagnostic[] {
   const out: Diagnostic[] = [];
@@ -305,6 +311,7 @@ export function corregir(code: string, ex: ExerciseSpec, ctx: CheckContext, opts
     return result;
   }
   result.steps.sintaxis = 'ok';
+  result.avisos = avisosEstilo(code, opcionesEstilo(ctx));
 
   const dados = dadosPara(file, ex.api, ex.codigoBiblioteca);
   const locked = lockedTools(file, ctx, dados);

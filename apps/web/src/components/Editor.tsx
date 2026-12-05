@@ -119,7 +119,7 @@ export function Editor({ valor, onChange, soloLectura, diagnosticos, resaltar, o
         return f(doc.toString()).map((d): CmDiagnostic => {
           const line = d.loc ? doc.line(Math.min(Math.max(1, d.loc.line), doc.lines)) : doc.line(1);
           const from = d.loc ? Math.min(line.from + Math.max(0, d.loc.col - 1), line.to) : 0;
-          return { from, to: Math.max(from + 1, Math.min(line.to, from + 1)), severity: 'error', message: d.message };
+          return { from, to: Math.max(from + 1, Math.min(line.to, from + 1)), severity: d.severity === 'warning' ? 'warning' : 'error', message: d.message };
         });
       },
       { delay: 400 },

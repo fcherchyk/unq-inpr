@@ -168,6 +168,16 @@ describe('progression', () => {
     let g = (await ana('GET', '/api/guia')).json();
     expect(g.unidades[1].ejercicios[0].estado).toBe('bloqueado');
 
+    // staff profiles have no locks: every unit open (but they see it is closed for students) and every tool
+    const docente = await login('docente@x.test');
+    await docente('POST', '/api/auth/perfil', { rol: 'docente' });
+    const gd = (await docente('GET', '/api/guia')).json();
+    expect(gd.unidades[1].abierta).toBe(true);
+    expect(gd.unidades[1].abiertaAlumnos).toBe(false);
+    const ultimo = gd.unidades.at(-1).ejercicios.at(-1).slug;
+    const ej = (await docente('GET', `/api/ejercicios/${ultimo}`)).json();
+    expect(ej.contexto.enabled).toEqual(expect.arrayContaining(['procedimientos', 'repeticion', 'alternativa', 'funciones']));
+
     const admin = await login('admin@x.test');
     expect((await admin('PUT', '/api/admin/herramientas/procedimientos', { habilitada: true })).statusCode).toBe(200);
     g = (await ana('GET', '/api/guia')).json();

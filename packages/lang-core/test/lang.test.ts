@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { corregir, definicionesFuente, ejecutar, FEATURES, parse, quickCheck, soloFirma, type CheckContext, type ExerciseSpec, type FeatureId } from '../src/index.ts';
+import { avisosEstilo, corregir, definicionesFuente, reindentar, ejecutar, FEATURES, parse, quickCheck, soloFirma, type CheckContext, type ExerciseSpec, type FeatureId } from '../src/index.ts';
 
 const ALL: CheckContext = { enabled: new Set(Object.keys(FEATURES) as FeatureId[]), tools: [] };
 
@@ -279,5 +279,38 @@ describe('always enabled', () => {
     expect(quickCheck('program { }', nada)).toEqual([]);
     // the commands still need their tool
     expect(quickCheck('program { Poner(Rojo) }', nada).map((d) => d.code)).toEqual(['TOOL_LOCKED']);
+  });
+});
+
+describe('avisos de estilo', () => {
+  const mal = 'program {\n  repeat(3) {\n    if (hayBolitas(Rojo)) {\n    Poner(Rojo)\n      }\n   }\n}';
+
+  it('warns about indentation and nested blocks, as warnings', () => {
+    const a = avisosEstilo(mal);
+    expect(a.every((d) => d.severity === 'warning')).toBe(true);
+    expect(a.filter((d) => d.code === 'STYLE_INDENT').map((d) => d.loc!.line)).toEqual([4, 5, 6]);
+    const n = a.find((d) => d.code === 'STYLE_NESTING')!;
+    expect(n.loc!.line).toBe(3);
+    expect(n.message).toContain('"if" adentro de un "repeat"');
+    expect(avisosEstilo(mal, { subtareas: false }).some((d) => d.code === 'STYLE_NESTING')).toBe(false);
+  });
+
+  it('accepts the guide style (contract between the signature and "{") and any consistent unit', () => {
+    const guia = 'procedure PonerDos(color)\n  /*\n    PROPÓSITO: pone dos.\n  */\n{\n  Poner(color)\n  Poner(color)\n}\n';
+    expect(avisosEstilo(guia)).toEqual([]);
+    expect(avisosEstilo('program {\n    Poner(Rojo)\n    if (True) {\n        Mover(Norte)\n    }\n}')).toEqual([]);
+  });
+
+  it('re-indents without touching the contracts', () => {
+    const fijo = reindentar(mal);
+    expect(fijo).toBe('program {\n  repeat(3) {\n    if (hayBolitas(Rojo)) {\n      Poner(Rojo)\n    }\n  }\n}');
+    expect(avisosEstilo(fijo).map((d) => d.code)).toEqual(['STYLE_NESTING']);
+  });
+
+  it('never changes whether a submission passes', () => {
+    const ex: ExerciseSpec = { contratos: 'ninguno', tests: [{ nombre: 't', inicial: { ancho: 1, alto: 1 }, ejecutar: 'program', esperado: { celdas: { '0,0': { rojo: 1 } } } }] };
+    const r = corregir('program {\nPoner(Rojo)\n}', ex, ALL);
+    expect(r.passed).toBe(true);
+    expect(r.avisos!.map((d) => d.code)).toEqual(['STYLE_INDENT']);
   });
 });

@@ -1,4 +1,4 @@
-import { SIEMPRE_HABILITADAS, quickCheck, type BoardSpec, type CheckResult, type Diagnostic, type FeatureId, type TestResult, type ToolInfo } from '@pg/lang-core';
+import { SIEMPRE_HABILITADAS, avisosEstilo, quickCheck, reindentar, type BoardSpec, type CheckResult, type Diagnostic, type FeatureId, type TestResult, type ToolInfo } from '@pg/lang-core';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ApiError, ESTADO_TXT, OfflineError, REVISION_TXT, fecha, get, post, put, type Estado, type Revision } from '../api.ts';
@@ -47,6 +47,18 @@ function esperadoComoTablero(t: { inicial?: BoardSpec; esperado?: Test['esperado
   return { ancho: t.inicial.ancho, alto: t.inicial.alto, celdas: t.esperado.celdas, cabezal: Array.isArray(cab) ? cab : t.inicial.cabezal };
 }
 
+/** when the indentation is uneven: a one-click fix (it only moves spaces, the code does the same) */
+function ArreglarIndentacion({ codigo, onArreglar }: { codigo: string; onArreglar: (c: string) => void }) {
+  const n = useMemo(() => avisosEstilo(codigo, { subtareas: false }).length, [codigo]);
+  if (!n) return null;
+  return (
+    <p className="aviso-indent small">
+      Hay {n === 1 ? 'una línea' : `${n} líneas`} con la indentación despareja.{' '}
+      <button className="link" onClick={() => onArreglar(reindentar(codigo))}>Arreglar indentación</button>
+    </p>
+  );
+}
+
 export function Resultados({ r, onVer }: { r: CheckResult; onVer?: (t: TestResult) => void }) {
   return (
     <div className="resultados">
@@ -65,6 +77,18 @@ export function Resultados({ r, onVer }: { r: CheckResult; onVer?: (t: TestResul
             </li>
           ))}
         </ul>
+      )}
+      {(r.avisos?.length ?? 0) > 0 && (
+        <details className="avisos-estilo">
+          <summary>Sugerencias de estilo ({r.avisos!.length}) · no afectan la entrega</summary>
+          <ul>
+            {r.avisos!.map((d, i) => (
+              <li key={i}>
+                {d.loc && <span className="linea">línea {d.loc.line}</span>} {d.message}
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
       {r.tests.length > 0 ? (
         <>
@@ -540,10 +564,14 @@ export function Ejercicio() {
             {e.modo === 'bloques' ? (
               <>
                 {!aMano && bloques?.error && <p className="aviso small">Los bloques están incompletos ({bloques.error.mensaje}), por eso no hay código todavía. Podés escribirlo acá.</p>}
+                <ArreglarIndentacion codigo={textoCodigo} onArreglar={onCambioTexto} />
                 <Editor valor={textoCodigo} onChange={onCambioTexto} diagnosticos={diagnosticos} resaltar={resaltar} primitivas={primitivas} palabras={palabras} onIrAPrimitiva={irAPrimitiva} onAviso={setAviso} />
               </>
             ) : (
-              <Editor valor={codigo} onChange={onChange} diagnosticos={diagnosticos} resaltar={resaltar} primitivas={primitivas} palabras={palabras} onIrAPrimitiva={irAPrimitiva} onAviso={setAviso} />
+              <>
+                <ArreglarIndentacion codigo={codigo} onArreglar={onChange} />
+                <Editor valor={codigo} onChange={onChange} diagnosticos={diagnosticos} resaltar={resaltar} primitivas={primitivas} palabras={palabras} onIrAPrimitiva={irAPrimitiva} onAviso={setAviso} />
+              </>
             )}
           </div>
           {staff && vista === 'tests' && <EditorTests slug={slug} onGuardado={recargar} />}

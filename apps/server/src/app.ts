@@ -398,7 +398,9 @@ export async function buildApp(opts: AppOptions) {
         resumen: un.resumen,
         guia: un.guia,
         herramientas: un.herramientas,
-        abierta: un.herramientas.every((h) => habilitadas.has(h)),
+        // staff can open everything; abiertaAlumnos says whether the unit is open for students
+        abierta: !alumno || un.herramientas.every((h) => habilitadas.has(h)),
+        abiertaAlumnos: un.herramientas.every((h) => habilitadas.has(h)),
         videos: un.videos,
         actividades_papel: un.actividades_papel,
         ejercicios: un.ejercicios.map((e) => ({
@@ -415,7 +417,8 @@ export async function buildApp(opts: AppOptions) {
   const abrirEjercicio = async (u: SessionUser, slug: string) => {
     const e = contenido.ejercicio(slug) ?? fail(404, 'No existe ese ejercicio.');
     const habilitadas = await herramientasHabilitadas(db);
-    if (u.rol !== 'alumno') return { e, habilitadas, estado: null };
+    // staff profiles have no locks: every exercise, with every tool
+    if (u.rol !== 'alumno') return { e, habilitadas: new Set(contenido.guia.herramientas.map((t) => t.slug)), estado: null };
     const estado = calcularEstados(contenido, habilitadas, await filasDe(db, u.id)).get(slug)!;
     if (estado.estado === 'bloqueado') fail(403, 'Este ejercicio todavía está bloqueado: resolvé primero los anteriores.', 'BLOQUEADO');
     return { e, habilitadas, estado };

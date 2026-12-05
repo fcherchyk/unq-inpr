@@ -10,7 +10,7 @@ interface Slide { titulo: string; puntos: string[]; codigo?: string }
 interface Video { youtube: string; titulo: string; duracion?: string; capitulos: { t: string; titulo: string }[]; diapositivas: Slide[] }
 interface EjItem { slug: string; titulo: string; seccion?: string; borrador: boolean; estado: Estado; revision: Revision | null; entregas: number }
 interface Unidad {
-  slug: string; numero: number; titulo: string; resumen: string; guia?: string; herramientas: string[]; abierta: boolean;
+  slug: string; numero: number; titulo: string; resumen: string; guia?: string; herramientas: string[]; abierta: boolean; abiertaAlumnos?: boolean;
   videos: Video[]; actividades_papel: { titulo: string; enunciado: string }[]; ejercicios: EjItem[];
 }
 interface GuiaResp { titulo: string; herramientas: { slug: string; nombre: string; descripcion: string; habilitada: boolean }[]; unidades: Unidad[] }
@@ -98,6 +98,7 @@ export function Guia() {
               <span className="num">{u.numero}</span>
               <span className="tit">{u.titulo}</span>
               {!u.abierta && <span className="tag"><Icono n="candado" /> Bloqueada</span>}
+              {u.abierta && u.abiertaAlumnos === false && <span className="tag" title="Como staff la podés abrir igual"><Icono n="candado" /> Cerrada para alumnos</span>}
               {alumno && u.ejercicios.length > 0 && <span className="prog">{hechos}/{u.ejercicios.length}</span>}
             </button>
             {open && (
