@@ -10,6 +10,7 @@ import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import {
   ES_ALUMNO,
+  INACTIVIDAD_MIN,
   RANK,
   createSession,
   hashPassword,
@@ -169,7 +170,8 @@ export async function buildApp(opts: AppOptions) {
     return u;
   };
   const setCookie = (reply: FastifyReply, token: string) =>
-    reply.setCookie(COOKIE, token, { path: '/', httpOnly: true, sameSite: 'lax', secure: !!opts.secureCookies, maxAge: 7 * 24 * 3600 });
+    // session cookie (no maxAge): the browser forgets it when it closes; the server ends it after INACTIVIDAD_MIN idle minutes
+    reply.setCookie(COOKIE, token, { path: '/', httpOnly: true, sameSite: 'lax', secure: !!opts.secureCookies });
 
   const estadosDe = async (userId: number) =>
     calcularEstados(contenido, await herramientasHabilitadas(db), await filasDe(db, userId));
@@ -209,17 +211,21 @@ export async function buildApp(opts: AppOptions) {
 
   // ───────────── auth ─────────────
   app.post('/api/auth/login', async (req, reply) => {
-    const { email, password } = body(z.object({ email: z.string().trim().toLowerCase(), password: z.string() }), req);
+    // "usuario" is a username or an email (usernames never contain "@"); "email" is the older name of the field
+    const b = body(z.object({ usuario: z.string().optional(), email: z.string().optional(), password: z.string() }), req);
+    const id = (b.usuario ?? b.email ?? '').trim().toLowerCase();
+    const password = b.password;
     const { rows } = await db.query<{ id: number; password_hash: string | null; password_temporal: boolean; vencida: boolean; activo: boolean }>(
-      `SELECT id, password_hash, password_temporal, activo, (password_temporal AND password_expira < now()) AS vencida FROM usuarios WHERE email = $1`,
-      [email],
+      `SELECT id, password_hash, password_temporal, activo, (password_temporal AND password_expira < now()) AS vencida
+         FROM usuarios WHERE ${id.includes('@') ? 'email' : 'usuario'} = $1`,
+      [id],
     );
     const u = rows[0];
-    if (!u || !u.activo || !(await verifyPassword(password, u.password_hash))) fail(401, 'Email o contraseña incorrectos.');
+    if (!u || !u.activo || !(await verifyPassword(password, u.password_hash))) fail(401, 'Usuario o contraseña incorrectos.');
     if (u!.vencida) fail(401, 'Tu contraseña temporal venció. Pedile a la cátedra que te reenvíe el acceso.', 'PASSWORD_VENCIDA');
     const token = await createSession(db, u!.id);
     setCookie(reply, token);
-    return { usuario: await sessionUser(db, token) };
+    return { usuario: await sessionUser(db, token), inactividadMin: INACTIVIDAD_MIN };
   });
 
   app.post('/api/auth/logout', async (req, reply) => {
@@ -231,7 +237,7 @@ export async function buildApp(opts: AppOptions) {
 
   app.get('/api/auth/me', async (req) => {
     if (!req.user) fail(401, 'Tenés que iniciar sesión.', 'NO_AUTH');
-    return { usuario: req.user };
+    return { usuario: req.user, inactividadMin: INACTIVIDAD_MIN };
   });
 
   /** Switches the active profile; it is remembered for the next login. */
@@ -265,7 +271,11 @@ export async function buildApp(opts: AppOptions) {
    */
   app.post('/api/auth/olvide', async (req) => {
     const { email } = body(z.object({ email: z.string().trim().toLowerCase() }), req);
-    const u = (await db.query<{ id: number; nombre: string; email: string }>('SELECT id, nombre, email FROM usuarios WHERE email = $1 AND activo', [email])).rows[0];
+    // accepts the email or the username; a user without an email cannot get the link
+    const u = (await db.query<{ id: number; nombre: string; email: string }>(
+      `SELECT id, nombre, email FROM usuarios WHERE (email = $1 OR usuario = $1) AND email IS NOT NULL AND activo`,
+      [email],
+    )).rows[0];
     if (u) {
       const reciente = await db.query(`SELECT 1 FROM restablecer_password WHERE usuario_id = $1 AND creado > now() - interval '1 minute'`, [u.id]);
       if (!reciente.rows.length) {
@@ -686,7 +696,7 @@ export async function buildApp(opts: AppOptions) {
   app.get('/api/admin/usuarios', async (req) => {
     need(req, 'admin');
     const { rows } = await db.query(
-      `SELECT u.id, u.email, u.nombre, u.perfil_actual, u.activo, u.password_temporal, u.password_expira, u.creado,
+      `SELECT u.id, u.email, u.usuario, u.nombre, u.perfil_actual, u.activo, u.password_temporal, u.password_expira, u.creado,
               coalesce((SELECT array_agg(p.rol) FROM perfiles p WHERE p.usuario_id = u.id), '{}') AS perfiles,
               coalesce((SELECT array_agg(ac.curso_id) FROM alumnos_cursos ac WHERE ac.usuario_id = u.id), '{}') AS cursos
          FROM usuarios u ORDER BY u.nombre`,
@@ -778,6 +788,7 @@ export async function buildApp(opts: AppOptions) {
     need(req, 'admin');
     const { rows } = await db.query<{ id: number; email: string; nombre: string }>('SELECT id, email, nombre FROM usuarios WHERE id = $1', [Number(req.params.id)]);
     const u = rows[0] ?? fail(404, 'No existe ese usuario.');
+    if (!u.email) fail(400, 'Ese usuario no tiene email: no se le puede mandar un acceso.');
     const pw = await issueTempPassword(db, u.id);
     await db.query('UPDATE usuarios SET activo = true WHERE id = $1', [u.id]);
     await mailer.send(accessMail(u.email, u.nombre, pw, appUrl));

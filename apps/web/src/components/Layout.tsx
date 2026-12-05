@@ -23,7 +23,7 @@ export function Layout() {
           <NavLink to="/perfil" title="Mi perfil">
             {usuario.nombre} <span className="rol">{ROL_TXT[r]}{usuario.perfiles.length > 1 ? ' ▾' : ''}</span>
           </NavLink>
-          <button className="link" onClick={salir}>Salir</button>
+          <button className="link" onClick={() => salir()}>Salir</button>
         </div>
       </header>
       <OfflineBanner />

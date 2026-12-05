@@ -164,6 +164,11 @@ const MIGRATIONS: string[] = [
     creado timestamptz NOT NULL DEFAULT now()
   );
   `,
+  /* 005: nombre de usuario opcional para entrar (además del email); el email deja de ser obligatorio */ `
+  ALTER TABLE usuarios ADD COLUMN usuario text UNIQUE;
+  ALTER TABLE usuarios ALTER COLUMN email DROP NOT NULL;
+  ALTER TABLE usuarios ADD CONSTRAINT usuarios_identificable CHECK (email IS NOT NULL OR usuario IS NOT NULL);
+  `,
 ];
 
 export async function migrate(db: Db): Promise<void> {

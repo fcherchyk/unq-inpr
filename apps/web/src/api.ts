@@ -43,7 +43,8 @@ export const del = <T = any>(url: string) => api<T>('DELETE', url);
 export type Rol = 'alumno' | 'ayudante' | 'docente' | 'admin';
 export interface Usuario {
   id: number;
-  email: string;
+  email: string | null;
+  usuario: string | null;
   nombre: string;
   /** active profile */
   rol: Rol;

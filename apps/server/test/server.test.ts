@@ -6,6 +6,7 @@ import { buildApp, sincronizarContenido } from '../src/app.ts';
 import { hashPassword } from '../src/auth.ts';
 import { migrate, openPglite, openPostgres, type Db } from '../src/db.ts';
 import { memoryMailer } from '../src/mailer.ts';
+import { upsertUser } from '../src/seed.ts';
 
 const root = resolve(import.meta.dirname, '../../..');
 const contenidoReal = join(root, 'content');
@@ -286,6 +287,36 @@ describe('courses (they only group students)', () => {
     expect((await ayu('POST', '/api/admin/cursos', { nombre: 'X' })).statusCode).toBe(403);
     await admin('DELETE', `/api/admin/cursos/${c1}`);
     expect((await admin('GET', '/api/admin/usuarios')).json().usuarios.find((u: { email: string }) => u.email === 'dani@x.test').cursos).toEqual([]);
+  });
+});
+
+describe('usernames and inactivity', () => {
+  it('logs in with username or email; the cookie is not persistent; 30 idle minutes end the session; activity extends it', async () => {
+    await upsertUser(db, { usuario: 'Tester', nombre: 'Tester', perfiles: ['admin', 'docente', 'alumno'], password: 'otra-clave-9' }, mailer, 'http://x');
+    const r = await app.inject({ method: 'POST', url: '/api/auth/login', payload: { usuario: 'tester', password: 'otra-clave-9' } });
+    expect(r.statusCode, r.body).toBe(200);
+    expect(r.json().usuario).toMatchObject({ usuario: 'tester', email: null, perfiles: ['alumno', 'docente', 'admin'] });
+    expect(r.json().inactividadMin).toBe(30);
+    const c = r.cookies.find((x) => x.name === 'sid')!;
+    expect(c.maxAge).toBeUndefined();
+    expect(c.expires).toBeUndefined();
+    expect((await app.inject({ method: 'POST', url: '/api/auth/login', payload: { usuario: 'PABLOTE ', password: 'mal' } })).statusCode).toBe(401);
+    // the old field name still works, and an email logs in too
+    expect((await app.inject({ method: 'POST', url: '/api/auth/login', payload: { email: 'tester', password: 'otra-clave-9' } })).statusCode).toBe(200);
+    expect((await app.inject({ method: 'POST', url: '/api/auth/login', payload: { usuario: 'admin@x.test', password: 'clave-1234' } })).statusCode).toBe(200);
+
+    const me = () => app.inject({ method: 'GET', url: '/api/auth/me', cookies: { sid: c.value } });
+    // 29 minutes idle: still alive, and the request extends it to 30 more minutes
+    await db.query(`UPDATE sesiones SET expira = now() + interval '1 minute' WHERE token = $1`, [c.value]);
+    expect((await me()).statusCode).toBe(200);
+    const { rows } = await db.query<{ min: number }>(`SELECT extract(epoch FROM expira - now()) / 60 AS min FROM sesiones WHERE token = $1`, [c.value]);
+    expect(Number(rows[0]!.min)).toBeGreaterThan(29);
+    // 30 minutes without requests: gone
+    await db.query(`UPDATE sesiones SET expira = now() - interval '1 second' WHERE token = $1`, [c.value]);
+    expect((await me()).json().code).toBe('NO_AUTH');
+
+    // invalid usernames are refused
+    await expect(upsertUser(db, { usuario: 'con@arroba', nombre: 'X', password: 'otra-clave-9' }, mailer, 'http://x')).rejects.toThrow(/inválido/);
   });
 });
 

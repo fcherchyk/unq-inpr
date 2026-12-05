@@ -33,7 +33,7 @@ export function Perfil() {
       <h1>Mi perfil</h1>
       <div className="card">
         <p><b>{usuario.nombre}</b></p>
-        <p className="muted">{usuario.email}</p>
+        <p className="muted">{[usuario.usuario, usuario.email].filter(Boolean).join(' · ')}</p>
         <Link to="/cambiar-password">Cambiar contraseña</Link>
       </div>
       <div className="card">

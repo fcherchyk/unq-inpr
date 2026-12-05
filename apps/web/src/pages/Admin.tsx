@@ -4,7 +4,7 @@ import { FiltroCurso, type Curso } from '../components/FiltroCurso.tsx';
 
 const ROLES: Rol[] = ['alumno', 'ayudante', 'docente', 'admin'];
 
-interface U { id: number; email: string; nombre: string; perfiles: Rol[]; cursos: number[]; activo: boolean; password_temporal: boolean; password_expira: string | null }
+interface U { id: number; email: string | null; usuario: string | null; nombre: string; perfiles: Rol[]; cursos: number[]; activo: boolean; password_temporal: boolean; password_expira: string | null }
 interface H { slug: string; nombre: string; descripcion: string; habilita: string[]; habilitada: boolean; unidades: number[] }
 
 export function Admin() {
@@ -90,12 +90,12 @@ function Usuarios() {
       {msg && <p className="aviso">{msg}</p>}
       <FiltroCurso cursos={cursos} valor={filtro} onCambio={setFiltro} />
       <table className="tabla">
-        <thead><tr><th>Nombre</th><th>Email</th><th>Perfiles</th><th>Cursos</th><th>Acceso</th><th /></tr></thead>
+        <thead><tr><th>Nombre</th><th>Usuario / email</th><th>Perfiles</th><th>Cursos</th><th>Acceso</th><th /></tr></thead>
         <tbody>
           {visibles.map((u) => (
             <tr key={u.id} className={u.activo ? '' : 'inactivo'}>
               <td>{u.nombre}</td>
-              <td>{u.email}</td>
+              <td>{u.usuario && <b>{u.usuario}</b>}{u.usuario && u.email && <br />}{u.email && <span className="small">{u.email}</span>}</td>
               <td>
                 <div className="chips">
                   {u.perfiles.map((r) => (
@@ -132,7 +132,7 @@ function Usuarios() {
               </td>
               <td className="small">{!u.activo ? 'Dado de baja' : u.password_temporal ? `Temporal, vence ${fecha(u.password_expira)}` : 'Activo'}</td>
               <td className="acciones">
-                <button onClick={() => accion(u, 'reenviar')}>Reenviar acceso</button>
+                {u.email && <button onClick={() => accion(u, 'reenviar')}>Reenviar acceso</button>}
                 {u.activo ? <button className="peligro" onClick={() => accion(u, 'baja')}>Dar de baja</button> : <button onClick={() => accion(u, 'alta')}>Reactivar</button>}
               </td>
             </tr>

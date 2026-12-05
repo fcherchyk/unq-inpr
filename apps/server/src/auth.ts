@@ -8,7 +8,11 @@ export type Rol = 'alumno' | 'ayudante' | 'docente' | 'admin';
 export const RANK: Record<Rol, number> = { alumno: 0, ayudante: 1, docente: 2, admin: 3 };
 
 export const TEMP_PASSWORD_DAYS = 14;
-export const SESSION_DAYS = 7;
+/** A session ends after this many minutes without requests (each request extends it). */
+export const INACTIVIDAD_MIN = Number(process.env.INACTIVIDAD_MIN ?? 30);
+
+/** Usernames: 3–30 lowercase letters, digits, dot, dash or underscore (never "@", so they cannot look like an email). */
+export const RE_USUARIO = /^[a-z0-9._-]{3,30}$/;
 
 export async function hashPassword(pw: string): Promise<string> {
   const salt = randomBytes(16);
@@ -41,7 +45,8 @@ export function passwordProblem(pw: string): string | null {
 
 export interface SessionUser {
   id: number;
-  email: string;
+  email: string | null;
+  usuario: string | null;
   nombre: string;
   /** active profile: the last one the user selected (if they still have it), else their highest */
   rol: Rol;
@@ -61,22 +66,25 @@ export const ES_ALUMNO = (alias: string) => `EXISTS (SELECT 1 FROM perfiles pf W
 
 export async function createSession(db: Db, userId: number): Promise<string> {
   const token = randomBytes(32).toString('base64url');
-  await db.query(`INSERT INTO sesiones (token, usuario_id, expira) VALUES ($1, $2, now() + interval '${SESSION_DAYS} days')`, [token, userId]);
+  await db.query(`INSERT INTO sesiones (token, usuario_id, expira) VALUES ($1, $2, now() + make_interval(mins => $3))`, [token, userId, INACTIVIDAD_MIN]);
+  // housekeeping: sessions that expired long ago
+  await db.query(`DELETE FROM sesiones WHERE expira < now() - interval '1 day'`);
   return token;
 }
 
 export async function sessionUser(db: Db, token: string | undefined): Promise<SessionUser | null> {
   if (!token) return null;
-  const { rows } = await db.query<{ id: number }>(
-    `SELECT u.id FROM sesiones s JOIN usuarios u ON u.id = s.usuario_id WHERE s.token = $1 AND s.expira > now() AND u.activo`,
-    [token],
+  // a live session is extended on every request: it only ends after INACTIVIDAD_MIN minutes without activity
+  const { rows } = await db.query<{ usuario_id: number }>(
+    `UPDATE sesiones SET expira = now() + make_interval(mins => $2) WHERE token = $1 AND expira > now() RETURNING usuario_id`,
+    [token, INACTIVIDAD_MIN],
   );
-  return rows[0] ? usuarioPorId(db, rows[0].id) : null;
+  return rows[0] ? usuarioPorId(db, rows[0].usuario_id) : null;
 }
 
 export async function usuarioPorId(db: Pick<Db, 'query'>, id: number): Promise<SessionUser | null> {
-  const { rows } = await db.query<{ id: number; email: string; nombre: string; perfil_actual: string | null; password_temporal: boolean; perfiles: Rol[] | null }>(
-    `SELECT u.id, u.email, u.nombre, u.perfil_actual, u.password_temporal,
+  const { rows } = await db.query<{ id: number; email: string | null; usuario: string | null; nombre: string; perfil_actual: string | null; password_temporal: boolean; perfiles: Rol[] | null }>(
+    `SELECT u.id, u.email, u.usuario, u.nombre, u.perfil_actual, u.password_temporal,
             (SELECT array_agg(p.rol ORDER BY p.rol) FROM perfiles p WHERE p.usuario_id = u.id) AS perfiles
        FROM usuarios u WHERE u.id = $1 AND u.activo`,
     [id],
@@ -84,7 +92,7 @@ export async function usuarioPorId(db: Pick<Db, 'query'>, id: number): Promise<S
   const r = rows[0];
   if (!r || !r.perfiles?.length) return null;
   const perfiles = [...r.perfiles].sort((a, b) => RANK[a] - RANK[b]);
-  return { id: r.id, email: r.email, nombre: r.nombre, password_temporal: r.password_temporal, perfiles, rol: perfilActivo(perfiles, r.perfil_actual) };
+  return { id: r.id, email: r.email, usuario: r.usuario, nombre: r.nombre, password_temporal: r.password_temporal, perfiles, rol: perfilActivo(perfiles, r.perfil_actual) };
 }
 
 /** Sets a new temporary password valid for 14 days; returns it so it can be mailed. */
