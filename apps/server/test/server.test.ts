@@ -6,7 +6,7 @@ import { buildApp, sincronizarContenido } from '../src/app.ts';
 import { hashPassword } from '../src/auth.ts';
 import { migrate, openPglite, openPostgres, type Db } from '../src/db.ts';
 import { memoryMailer } from '../src/mailer.ts';
-import { upsertUser } from '../src/seed.ts';
+import { ADMIN_INICIAL, seedAdminInicial, upsertUser } from '../src/seed.ts';
 
 const root = resolve(import.meta.dirname, '../../..');
 const contenidoReal = join(root, 'content');
@@ -487,5 +487,78 @@ describe('public exposure: attempt limits and security headers', () => {
     const app6 = await buildApp({ db, mailer, contentDir, secureCookies: true });
     expect((await app6.inject({ method: 'GET', url: '/api/salud' })).headers['strict-transport-security']).toMatch(/max-age/);
     await app6.close();
+  });
+});
+
+describe('new installation: initial admin, deleting accounts, accounts without a password', () => {
+  it('the initial admin creates their own admin (password shown without mail), who deletes the initial one', async () => {
+    const db2 = await openPglite();
+    await migrate(db2);
+    const sinMail = memoryMailer(false);
+    expect(await seedAdminInicial(db2, sinMail, 'http://x')).toBe(true);
+    expect(await seedAdminInicial(db2, sinMail, 'http://x')).toBe(false);
+    const app2 = await buildApp({ db: db2, mailer: sinMail, contentDir });
+    const entrar = async (usuario: string, password: string) => {
+      const r = await app2.inject({ method: 'POST', url: '/api/auth/login', payload: { usuario, password } });
+      expect(r.statusCode, r.body).toBe(200);
+      const sid = r.cookies.find((c) => c.name === 'sid')!.value;
+      return (method: 'GET' | 'POST' | 'DELETE', url: string, payload?: object) => app2.inject({ method, url, payload, cookies: { sid } });
+    };
+    const inicial = await entrar(ADMIN_INICIAL.usuario, ADMIN_INICIAL.password);
+    const imp = (await inicial('POST', '/api/admin/usuarios/importar', { csv: 'nueva@x.test,Nueva,admin' })).json();
+    expect(imp.creados).toEqual(['nueva@x.test']);
+    const temporal = imp.accesos[0].password as string;
+    expect(temporal).toBeTruthy();
+
+    const conTemporal = await entrar('nueva@x.test', temporal);
+    expect((await conTemporal('GET', '/api/admin/usuarios')).json().code).toBe('DEBE_CAMBIAR_PASSWORD');
+    expect((await conTemporal('POST', '/api/auth/cambiar-password', { actual: temporal, nueva: 'una-clave-buena-7' })).statusCode).toBe(200);
+    const nueva = await entrar('nueva@x.test', 'una-clave-buena-7');
+    const lista = (await nueva('GET', '/api/admin/usuarios')).json().usuarios as { id: number; usuario: string | null }[];
+    const idInicial = lista.find((u) => u.usuario === 'admin')!.id;
+    const idNueva = lista.find((u) => u.usuario === null)!.id;
+
+    expect((await nueva('DELETE', `/api/admin/usuarios/${idNueva}`)).statusCode).toBe(400);
+    expect((await nueva('DELETE', `/api/admin/usuarios/${idInicial}`)).statusCode).toBe(200);
+    expect((await app2.inject({ method: 'POST', url: '/api/auth/login', payload: { usuario: 'admin', password: 'admin1234' } })).statusCode).toBe(401);
+    // the deleted admin's open session is gone too
+    expect((await inicial('GET', '/api/auth/me')).statusCode).toBe(401);
+    // without mail, "Reenviar acceso" also shows the new temporary password
+    expect((await nueva('POST', `/api/admin/usuarios/${idNueva}/reenviar`)).json().password).toBeTruthy();
+    await app2.close();
+    await db2.close();
+  });
+
+  it('staff who commented on students\' work cannot be deleted (only deactivated); a student can, with their work', async () => {
+    const adm = await login('admin@x.test');
+    const lista = (await adm('GET', '/api/admin/usuarios')).json().usuarios as { id: number; email: string }[];
+    const ayudante = lista.find((u) => u.email === 'ayudante@x.test')!;
+    const r = await adm('DELETE', `/api/admin/usuarios/${ayudante.id}`);
+    expect(r.statusCode).toBe(409);
+    expect(r.json().error).toMatch(/dalo de baja/);
+    expect((await adm('POST', '/api/admin/usuarios/importar', { csv: 'borrable@x.test,Borrable,alumno' })).json().accesos).toEqual([]);
+    const b = (await adm('GET', '/api/admin/usuarios')).json().usuarios.find((u: { email: string }) => u.email === 'borrable@x.test');
+    expect((await adm('DELETE', `/api/admin/usuarios/${b.id}`)).statusCode).toBe(200);
+    expect((await adm('GET', '/api/admin/usuarios')).json().usuarios.some((u: { email: string }) => u.email === 'borrable@x.test')).toBe(false);
+    expect((await login('ayudante@x.test')) && true).toBe(true);
+  });
+
+  it('an account without a password cannot log in until it chooses one with "Olvidé mi contraseña"', async () => {
+    const antes = mailer.sent.length;
+    await upsertUser(db, { email: 'Sinclave@x.test', nombre: 'Sin clave', perfiles: ['docente'], sinPassword: true }, mailer, 'http://x');
+    expect(mailer.sent.length).toBe(antes);
+    await expect(upsertUser(db, { usuario: 'sinmail', nombre: 'X', sinPassword: true }, mailer, 'http://x')).rejects.toThrow(/email/);
+    const adm = await login('admin@x.test');
+    const u = (await adm('GET', '/api/admin/usuarios')).json().usuarios.find((x: { email: string }) => x.email === 'sinclave@x.test');
+    expect(u.sin_password).toBe(true);
+    expect(u.perfiles).toEqual(['docente']);
+    for (const password of ['', 'cualquiera']) expect((await app.inject({ method: 'POST', url: '/api/auth/login', payload: { usuario: 'sinclave@x.test', password } })).statusCode).toBe(401);
+
+    await app.inject({ method: 'POST', url: '/api/auth/olvide', payload: { email: 'sinclave@x.test' } });
+    const link = /restablecer\?token=(\S+)/.exec(mailer.sent.at(-1)!.text)!;
+    expect(mailer.sent.at(-1)!.to).toBe('sinclave@x.test');
+    expect((await app.inject({ method: 'POST', url: '/api/auth/restablecer', payload: { token: link[1], nueva: 'mi-clave-nueva-5' } })).statusCode).toBe(200);
+    const doc = await login('sinclave@x.test', 'mi-clave-nueva-5');
+    expect((await doc('GET', '/api/auth/me')).json().usuario.rol).toBe('docente');
   });
 });

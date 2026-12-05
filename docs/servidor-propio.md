@@ -20,16 +20,15 @@ El código de los alumnos **no** está en archivos: está en la base.
    git clone https://github.com/fcherchyk/unq-inpr.git && cd unq-inpr
    cp .env.example .env
    ```
-   Completar en `.env` por lo menos `APP_URL`, `ADMIN_EMAIL`, `ADMIN_NOMBRE` y `POSTGRES_PASSWORD` (una clave larga al azar: `openssl rand -hex 16`).
+   Completar en `.env` por lo menos `APP_URL`, `POSTGRES_PASSWORD` (una clave larga al azar: `openssl rand -hex 16`)
+   y `SMTP_URL` (sin mail nadie puede usar "Olvidé mi contraseña").
 3. Levantar:
    ```bash
    docker compose up -d --build
    ```
-4. Con la base vacía se crea el admin de `ADMIN_EMAIL` con una contraseña temporal. Llega por mail si hay
-   `SMTP_URL`; si no, queda en la bandeja de salida:
-   ```bash
-   docker compose exec app sh -c 'cat /data/outbox/*'
-   ```
+4. Con la base vacía se crea el **admin inicial**: usuario `admin`, contraseña `admin1234`. Entrar con él
+   (`http://localhost:3000`), crear tu propio admin en Administración → Usuarios, entrar con ese y borrar
+   el inicial. Hacerlo **antes** de publicar la app: esa contraseña figura en este repo.
 
 ## Backups
 

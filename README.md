@@ -55,7 +55,7 @@ Una sola imagen Docker sirve la API y la web compilada (`Dockerfile`). Para un s
 `docker-compose.yml` levanta la app con Postgres:
 
 ```bash
-cp .env.example .env   # completar APP_URL, ADMIN_EMAIL, SMTP_URL...
+cp .env.example .env   # completar APP_URL, POSTGRES_PASSWORD, SMTP_URL...
 docker compose up -d --build
 ```
 
@@ -64,8 +64,9 @@ El compose también hace un **backup diario** (base + contenido) con rotación e
 reconstruir y reiniciar). Guía completa, con Mac mini, túnel de Cloudflare y mudanza a otra máquina:
 [docs/servidor-propio.md](docs/servidor-propio.md).
 
-Con la base vacía se crea el admin de `ADMIN_EMAIL` y le llega una contraseña temporal; en
-producción no se cargan los usuarios de prueba. Sin Docker: `npm ci && npm run build && npm start`.
+Con la base vacía se crea el **admin inicial `admin` / `admin1234`**: entrá con él, creá tu propio admin
+desde Administración → Usuarios y borrá el inicial (hacelo antes de publicar la app). En producción no se
+cargan los usuarios de prueba. Sin Docker: `npm ci && npm run build && npm start`.
 
 | Variable | Para qué |
 |---|---|
@@ -73,7 +74,6 @@ producción no se cargan los usuarios de prueba. Sin Docker: `npm ci && npm run 
 | `APP_URL` | dirección pública (enlaces de los mails); con `https` las cookies son seguras |
 | `DATABASE_URL` | Postgres; sin ella usa PGlite en `DATA_DIR` |
 | `SMTP_URL`, `MAIL_FROM` | mail saliente; sin `SMTP_URL` los mails quedan en `DATA_DIR/outbox` |
-| `ADMIN_EMAIL`, `ADMIN_NOMBRE` | primer admin, si la base está vacía |
 | `PORT` / `API_PORT` | puerto (en desarrollo, `API_PORT`, por defecto 3001) |
 | `CONTENT_DIR`, `DATA_DIR`, `WEB_DIR` | carpetas de contenido, datos y web compilada |
 

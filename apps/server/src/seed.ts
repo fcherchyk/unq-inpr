@@ -3,7 +3,9 @@ import { RE_USUARIO, hashPassword, issueTempPassword, type Rol } from './auth.ts
 import type { Db } from './db.ts';
 import { accessMail, type Mailer } from './mailer.ts';
 
-export interface SeedUser { email?: string; usuario?: string; nombre: string; rol?: Rol; perfiles?: Rol[]; password?: string; temporal?: boolean }
+export interface SeedUser { email?: string; usuario?: string; nombre: string; rol?: Rol; perfiles?: Rol[]; password?: string; temporal?: boolean;
+  /** no valid password: the person chooses one with "Olvidé mi contraseña" (needs an email) */
+  sinPassword?: boolean }
 interface SeedFile {
   usuarios: SeedUser[];
   herramientas_habilitadas?: string[];
@@ -24,7 +26,9 @@ export async function upsertUser(db: Db, u: SeedUser, mailer: Mailer, appUrl: st
   let cambio = false;
   if (!id) {
     id = (await db.query<{ id: number }>('INSERT INTO usuarios (email, usuario, nombre, perfil_actual) VALUES ($1, $2, $3, $4) RETURNING id', [email, usuario, u.nombre, perfiles[0]])).rows[0]!.id;
-    if (u.password && !u.temporal) {
+    if (u.sinPassword) {
+      if (!email) throw new Error(`"${usuario}" no tiene email: sin contraseña no podría entrar nunca.`);
+    } else if (u.password && !u.temporal) {
       await db.query('UPDATE usuarios SET password_hash = $2, password_temporal = false WHERE id = $1', [id, await hashPassword(u.password)]);
     } else if (email) {
       const pw = await issueTempPassword(db, id);
@@ -64,13 +68,13 @@ export async function seedIfEmpty(db: Db, seedPath: string, mailer: Mailer, appU
   return true;
 }
 
-/**
- * Production bootstrap: with an empty database, creates the first admin (ADMIN_EMAIL / ADMIN_NOMBRE) and mails
- * them a temporary password. Everything else is loaded from the app.
- */
-export async function seedAdmin(db: Db, email: string, nombre: string, mailer: Mailer, appUrl: string): Promise<boolean> {
+/** Known account of a new installation: whoever installs it logs in, creates their own admin and deletes this one. */
+export const ADMIN_INICIAL = { usuario: 'admin', password: 'admin1234' } as const;
+
+/** Production bootstrap: with an empty database, creates the initial admin (ADMIN_INICIAL). */
+export async function seedAdminInicial(db: Db, mailer: Mailer, appUrl: string): Promise<boolean> {
   const { rows } = await db.query<{ n: number }>('SELECT count(*)::int AS n FROM usuarios');
   if (rows[0]!.n > 0) return false;
-  await upsertUser(db, { email, nombre, perfiles: ['admin', 'docente'] }, mailer, appUrl);
+  await upsertUser(db, { ...ADMIN_INICIAL, nombre: 'Administrador inicial', perfiles: ['admin'] }, mailer, appUrl);
   return true;
 }

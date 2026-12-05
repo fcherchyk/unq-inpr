@@ -727,6 +727,7 @@ export async function buildApp(opts: AppOptions) {
     need(req, 'admin');
     const { rows } = await db.query(
       `SELECT u.id, u.email, u.usuario, u.nombre, u.perfil_actual, u.activo, u.password_temporal, u.password_expira, u.creado,
+              u.password_hash IS NULL AS sin_password,
               coalesce((SELECT array_agg(p.rol) FROM perfiles p WHERE p.usuario_id = u.id), '{}') AS perfiles,
               coalesce((SELECT array_agg(ac.curso_id) FROM alumnos_cursos ac WHERE ac.usuario_id = u.id), '{}') AS cursos
          FROM usuarios u ORDER BY u.nombre`,
@@ -738,12 +739,13 @@ export async function buildApp(opts: AppOptions) {
    * Creates the user (and mails a temporary password), or — if the email already exists —
    * adds the profile to that user. Returns what happened.
    */
-  const crearUsuario = async (email: string, nombre: string, rol: Rol, curso?: string): Promise<{ id: number; resultado: 'creado' | 'perfil_agregado' | 'ya_existia' }> => {
+  type Alta = { id: number; resultado: 'creado' | 'perfil_agregado' | 'ya_existia'; password?: string };
+  const crearUsuario = async (email: string, nombre: string, rol: Rol, curso?: string): Promise<Alta> => {
     const r = await crearUsuarioSinCurso(email, nombre, rol);
     if (curso && rol === 'alumno') await db.query('INSERT INTO alumnos_cursos (usuario_id, curso_id) VALUES ($1, $2) ON CONFLICT DO NOTHING', [r.id, await cursoPorNombre(curso)]);
     return r;
   };
-  const crearUsuarioSinCurso = async (email: string, nombre: string, rol: Rol): Promise<{ id: number; resultado: 'creado' | 'perfil_agregado' | 'ya_existia' }> => {
+  const crearUsuarioSinCurso = async (email: string, nombre: string, rol: Rol): Promise<Alta> => {
     const prev = (await db.query<{ id: number }>('SELECT id FROM usuarios WHERE email = $1', [email])).rows[0];
     if (prev) {
       const { rows } = await db.query('INSERT INTO perfiles (usuario_id, rol) VALUES ($1, $2) ON CONFLICT DO NOTHING RETURNING 1', [prev.id, rol]);
@@ -754,7 +756,8 @@ export async function buildApp(opts: AppOptions) {
     await db.query('INSERT INTO perfiles (usuario_id, rol) VALUES ($1, $2)', [id, rol]);
     const pw = await issueTempPassword(db, id);
     await mailer.send(accessMail(email, nombre, pw, appUrl));
-    return { id, resultado: 'creado' };
+    // without real mail nobody would get it: the admin sees it and hands it over
+    return { id, resultado: 'creado', ...(mailer.entrega ? {} : { password: pw }) };
   };
 
   const ROLES = ['alumno', 'ayudante', 'docente', 'admin'] as const;
@@ -778,6 +781,7 @@ export async function buildApp(opts: AppOptions) {
     const perfilesAgregados: string[] = [];
     const existentes: string[] = [];
     const errores: { linea: number; error: string }[] = [];
+    const accesos: { email: string; password: string }[] = [];
     const lines = csv.split(/\r?\n/);
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i]!.trim();
@@ -791,8 +795,9 @@ export async function buildApp(opts: AppOptions) {
       if (!(ROLES as readonly string[]).includes(rol)) { errores.push({ linea: i + 1, error: `rol desconocido: "${rolRaw}"` }); continue; }
       const r = await crearUsuario(email, nombreRaw, rol as Rol, cursoRaw || undefined);
       (r.resultado === 'creado' ? creados : r.resultado === 'perfil_agregado' ? perfilesAgregados : existentes).push(email);
+      if (r.password) accesos.push({ email, password: r.password });
     }
-    return { creados, perfilesAgregados, existentes, errores };
+    return { creados, perfilesAgregados, existentes, errores, accesos, mailReal: mailer.entrega };
   });
 
   app.post<{ Params: { id: string } }>('/api/admin/usuarios/:id/perfiles', async (req) => {
@@ -822,6 +827,31 @@ export async function buildApp(opts: AppOptions) {
     const pw = await issueTempPassword(db, u.id);
     await db.query('UPDATE usuarios SET activo = true WHERE id = $1', [u.id]);
     await mailer.send(accessMail(u.email, u.nombre, pw, appUrl));
+    return { ok: true, ...(mailer.entrega ? {} : { password: pw }) };
+  });
+
+  /**
+   * Deletes an account for good (with a student's code and progress). Not allowed for yourself, nor for staff
+   * who already commented or reviewed students' work: those are deactivated instead, so the history stays.
+   */
+  app.delete<{ Params: { id: string } }>('/api/admin/usuarios/:id', async (req) => {
+    const me = need(req, 'admin');
+    const id = Number(req.params.id);
+    if (id === me.id) fail(400, 'No te podés borrar a vos mismo: pedíselo a otro admin.');
+    const u = (await db.query<{ nombre: string }>('SELECT nombre FROM usuarios WHERE id = $1', [id])).rows[0] ?? fail(404, 'No existe ese usuario.');
+    const { rows } = await db.query<{ n: number }>(
+      `SELECT ((SELECT count(*) FROM comentarios WHERE autor_id = $1 AND alumno_id <> $1)
+             + (SELECT count(*) FROM historial_revision WHERE por = $1 AND usuario_id <> $1))::int AS n`,
+      [id],
+    );
+    if (rows[0]!.n > 0) fail(409, `${u.nombre} ya comentó o revisó trabajos de alumnos: para no perder ese historial, dalo de baja en vez de borrarlo.`);
+    await db.transaction(async (tx) => {
+      await tx.query('DELETE FROM comentarios WHERE autor_id = $1', [id]);
+      await tx.query('DELETE FROM historial_revision WHERE por = $1', [id]);
+      await tx.query('UPDATE contenido_versiones SET creado_por = NULL WHERE creado_por = $1', [id]);
+      await tx.query('UPDATE herramientas_habilitadas SET habilitada_por = NULL WHERE habilitada_por = $1', [id]);
+      await tx.query('DELETE FROM usuarios WHERE id = $1', [id]);
+    });
     return { ok: true };
   });
 

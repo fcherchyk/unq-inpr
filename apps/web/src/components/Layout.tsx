@@ -27,6 +27,13 @@ export function Layout() {
         </div>
       </header>
       <OfflineBanner />
+      {usuario.usuario === 'admin' && (
+        <div className="banner-admin-inicial">
+          Estás usando la cuenta inicial <b>admin</b>, cuya contraseña es pública. En{' '}
+          <NavLink to="/admin">Administración → Usuarios</NavLink> importá tu propia cuenta como admin (<code>tu@email,Tu nombre,admin</code>),
+          entrá con ella y borrá esta.
+        </div>
+      )}
       <main>
         <Outlet />
       </main>

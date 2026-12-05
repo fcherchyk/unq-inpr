@@ -10,11 +10,14 @@ export interface Mail {
 
 export interface Mailer {
   send(mail: Mail): Promise<void>;
+  /** false when mails stay on disk (no SMTP): the admin screen then shows temporary passwords to hand over */
+  entrega: boolean;
 }
 
 /** Development mailer: writes each mail as a text file in the outbox directory. */
 export function outboxMailer(dir: string): Mailer {
   return {
+    entrega: false,
     async send(mail) {
       mkdirSync(dir, { recursive: true });
       const name = `${new Date().toISOString().replace(/[:.]/g, '-')}-${mail.to.replace(/[^\w@.-]/g, '_')}.txt`;
@@ -30,6 +33,7 @@ export function outboxMailer(dir: string): Mailer {
 export function smtpMailer(url: string, from: string): Mailer {
   const t = nodemailer.createTransport(url);
   return {
+    entrega: true,
     async send(mail) {
       await t.sendMail({ from, to: mail.to, subject: mail.subject, text: mail.text });
     },
@@ -37,9 +41,9 @@ export function smtpMailer(url: string, from: string): Mailer {
 }
 
 /** Collects mails in memory (tests). */
-export function memoryMailer(): Mailer & { sent: Mail[] } {
+export function memoryMailer(entrega = true): Mailer & { sent: Mail[] } {
   const sent: Mail[] = [];
-  return { sent, async send(m) { sent.push(m); } };
+  return { sent, entrega, async send(m) { sent.push(m); } };
 }
 
 export function resetMail(to: string, nombre: string, link: string): Mail {

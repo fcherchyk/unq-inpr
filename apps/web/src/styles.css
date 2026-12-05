@@ -49,6 +49,8 @@ pre { background: var(--subtle); border: 1px solid var(--line); padding: .6rem .
 .top .who button.link { color: var(--top-link, #9ecbff); }
 main { padding: 1.2rem; max-width: 1500px; margin: 0 auto; }
 .offline { background: var(--bad); color: #fff; padding: .5rem 1.2rem; text-align: center; }
+.banner-admin-inicial { background: var(--warn-soft); border-bottom: 1px solid #d4a72c66; padding: .5rem 1.2rem; text-align: center; font-size: .92rem; }
+.card.accesos code { font-size: 1rem; user-select: all; }
 
 /* auth */
 .auth { min-height: 100vh; display: grid; place-items: center; padding: 1rem; }
@@ -155,7 +157,8 @@ main { padding: 1.2rem; max-width: 1500px; margin: 0 auto; }
 .tabla th, .tabla td { padding: .5rem .7rem; border-bottom: 1px solid var(--neutral-soft); text-align: left; vertical-align: top; }
 .tabla th { background: var(--subtle); font-size: .85rem; }
 .tabla tr.inactivo td { color: var(--muted); text-decoration: line-through; }
-.tabla .acciones { display: flex; gap: .4rem; }
+.tabla .acciones { display: flex; flex-wrap: wrap; gap: .4rem; }
+.tabla .acciones button { white-space: nowrap; }
 .rev-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 1rem; align-items: start; }
 .rev-grid .editor { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; }
 .botones { display: flex; flex-wrap: wrap; gap: .4rem; }

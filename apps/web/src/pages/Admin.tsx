@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
 import { ROL_TXT, del, fecha, get, post, put, type Rol } from '../api.ts';
+import { useAuth } from '../auth.tsx';
 import { FiltroCurso, type Curso } from '../components/FiltroCurso.tsx';
 
 const ROLES: Rol[] = ['alumno', 'ayudante', 'docente', 'admin'];
 
-interface U { id: number; email: string | null; usuario: string | null; nombre: string; perfiles: Rol[]; cursos: number[]; activo: boolean; password_temporal: boolean; password_expira: string | null }
+interface U { id: number; email: string | null; usuario: string | null; nombre: string; perfiles: Rol[]; cursos: number[]; activo: boolean; password_temporal: boolean; password_expira: string | null; sin_password: boolean }
+/** temporary passwords to hand over in person, when the server has no mail configured */
+type Acceso = { email: string; password: string };
 interface H { slug: string; nombre: string; descripcion: string; habilita: string[]; habilitada: boolean; unidades: number[] }
 
 export function Admin() {
@@ -27,7 +30,9 @@ export function Admin() {
 }
 
 function Usuarios() {
+  const { usuario: yo } = useAuth();
   const [us, setUs] = useState<U[]>([]);
+  const [accesos, setAccesos] = useState<Acceso[]>([]);
   const [csv, setCsv] = useState('');
   const [msg, setMsg] = useState('');
   const [cursos, setCursos] = useState<Curso[]>([]);
@@ -52,8 +57,22 @@ function Usuarios() {
   const accion = async (u: U, a: 'reenviar' | 'baja' | 'alta') => {
     if (a === 'baja' && !confirm(`¿Dar de baja a ${u.nombre}? No va a poder entrar; su progreso se conserva.`)) return;
     try {
-      await post(`/api/admin/usuarios/${u.id}/${a}`);
-      setMsg(a === 'reenviar' ? `Se envió un acceso nuevo a ${u.email}.` : a === 'baja' ? `${u.nombre} quedó dado de baja.` : `${u.nombre} quedó activo.`);
+      const r = await post<{ password?: string }>(`/api/admin/usuarios/${u.id}/${a}`);
+      if (r.password) {
+        setAccesos([{ email: u.email!, password: r.password }]);
+        setMsg(`Se generó una contraseña temporal para ${u.nombre}.`);
+      } else setMsg(a === 'reenviar' ? `Se envió un acceso nuevo a ${u.email}.` : a === 'baja' ? `${u.nombre} quedó dado de baja.` : `${u.nombre} quedó activo.`);
+      cargar();
+    } catch (e) {
+      setMsg((e as Error).message);
+    }
+  };
+  const borrar = async (u: U) => {
+    const alumno = u.perfiles.includes('alumno');
+    if (!confirm(`¿Borrar la cuenta de ${u.nombre} para siempre?${alumno ? ' También se borran su código, entregas y progreso.' : ''} No se puede deshacer. (Para que solo no pueda entrar, usá "Dar de baja".)`)) return;
+    try {
+      await del(`/api/admin/usuarios/${u.id}`);
+      setMsg(`Se borró la cuenta de ${u.nombre}.`);
       cargar();
     } catch (e) {
       setMsg((e as Error).message);
@@ -71,7 +90,8 @@ function Usuarios() {
   };
   const importar = async () => {
     try {
-      const r = await post<{ creados: string[]; perfilesAgregados: string[]; existentes: string[]; errores: { linea: number; error: string }[] }>('/api/admin/usuarios/importar', { csv });
+      const r = await post<{ creados: string[]; perfilesAgregados: string[]; existentes: string[]; errores: { linea: number; error: string }[]; accesos: Acceso[] }>('/api/admin/usuarios/importar', { csv });
+      setAccesos(r.accesos);
       setMsg(`Creados: ${r.creados.length}. Perfil agregado a usuarios existentes: ${r.perfilesAgregados.length}. Sin cambios: ${r.existentes.length}.` + (r.errores.length ? ' Errores: ' + r.errores.map((e) => `línea ${e.linea}: ${e.error}`).join('; ') : ''));
       if (!r.errores.length) setCsv('');
       cargar();
@@ -88,6 +108,16 @@ function Usuarios() {
         <button className="primary" onClick={importar} disabled={!csv.trim()}>Importar y enviar accesos</button>
       </div>
       {msg && <p className="aviso">{msg}</p>}
+      {accesos.length > 0 && (
+        <div className="card accesos">
+          <h3>Contraseñas temporales</h3>
+          <p className="muted small">El servidor no tiene mail configurado (<code>SMTP_URL</code>), así que no le llegó a nadie: pasáselas a cada persona. Valen 14 días y al entrar tienen que elegir una nueva. No se vuelven a mostrar.</p>
+          <table className="tabla">
+            <tbody>{accesos.map((a) => <tr key={a.email}><td>{a.email}</td><td><code>{a.password}</code></td></tr>)}</tbody>
+          </table>
+          <button onClick={() => setAccesos([])}>Ya las copié</button>
+        </div>
+      )}
       <FiltroCurso cursos={cursos} valor={filtro} onCambio={setFiltro} />
       <table className="tabla">
         <thead><tr><th>Nombre</th><th>Usuario / email</th><th>Perfiles</th><th>Cursos</th><th>Acceso</th><th /></tr></thead>
@@ -130,10 +160,11 @@ function Usuarios() {
                   </div>
                 ) : <span className="muted small">—</span>}
               </td>
-              <td className="small">{!u.activo ? 'Dado de baja' : u.password_temporal ? `Temporal, vence ${fecha(u.password_expira)}` : 'Activo'}</td>
+              <td className="small">{!u.activo ? 'Dado de baja' : u.sin_password ? 'Sin contraseña: la elige con "Olvidé mi contraseña"' : u.password_temporal ? `Temporal, vence ${fecha(u.password_expira)}` : 'Activo'}</td>
               <td className="acciones">
                 {u.email && <button onClick={() => accion(u, 'reenviar')}>Reenviar acceso</button>}
-                {u.activo ? <button className="peligro" onClick={() => accion(u, 'baja')}>Dar de baja</button> : <button onClick={() => accion(u, 'alta')}>Reactivar</button>}
+                {u.id !== yo?.id && (u.activo ? <button className="peligro" onClick={() => accion(u, 'baja')}>Dar de baja</button> : <button onClick={() => accion(u, 'alta')}>Reactivar</button>)}
+                {u.id !== yo?.id && <button className="peligro" onClick={() => borrar(u)}>Borrar</button>}
               </td>
             </tr>
           ))}

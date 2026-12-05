@@ -4,15 +4,15 @@ import { fileURLToPath } from 'node:url';
 import { buildApp } from './app.ts';
 import { migrate, openPglite, openPostgres } from './db.ts';
 import { outboxMailer, smtpMailer } from './mailer.ts';
-import { seedAdmin, seedIfEmpty, seedLocal } from './seed.ts';
+import { ADMIN_INICIAL, seedAdminInicial, seedIfEmpty, seedLocal } from './seed.ts';
 
 /**
  * Configuration (environment variables):
- *   NODE_ENV=production   no development users; binds 0.0.0.0; secure cookies when APP_URL is https
+ *   NODE_ENV=production   no development users (an empty database gets the initial admin, see ADMIN_INICIAL);
+ *                         binds 0.0.0.0; secure cookies when APP_URL is https
  *   DATABASE_URL          Postgres; without it, PGlite in DATA_DIR (development)
  *   SMTP_URL, MAIL_FROM   real mail; without SMTP_URL, mails are written to DATA_DIR/outbox
  *   APP_URL               public address, used in mailed links (default http://localhost:5173)
- *   ADMIN_EMAIL, ADMIN_NOMBRE   first admin, created when the database has no users (production)
  *   CONTENT_DIR, WEB_DIR, API_PORT (or PORT in production, as hosting platforms set it), HOST, DATA_DIR
  */
 const here = dirname(fileURLToPath(import.meta.url));
@@ -35,8 +35,8 @@ await migrate(db);
 const mailer = process.env.SMTP_URL ? smtpMailer(process.env.SMTP_URL, process.env.MAIL_FROM ?? 'Plataforma de programación <no-responder@localhost>') : outboxMailer(join(dataDir, 'outbox'));
 
 if (prod) {
-  if (process.env.ADMIN_EMAIL && (await seedAdmin(db, process.env.ADMIN_EMAIL.toLowerCase(), process.env.ADMIN_NOMBRE ?? 'Admin', mailer, appUrl)))
-    console.log(`Base vacía: se creó el admin ${process.env.ADMIN_EMAIL} y se le mandó una contraseña temporal.`);
+  if (await seedAdminInicial(db, mailer, appUrl))
+    console.log(`Base vacía: se creó el admin inicial "${ADMIN_INICIAL.usuario}". Entrá con él, creá tu propio admin y borralo.`);
 } else {
   if (await seedIfEmpty(db, process.env.SEED_FILE ?? join(here, '../dev-seed.json'), mailer, appUrl))
     console.log('Base vacía: se cargaron los usuarios de apps/server/dev-seed.json (los mails quedan en data/outbox).');
