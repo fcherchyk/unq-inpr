@@ -46,13 +46,17 @@ client_secret=$(printf %s "$client_secret" | tr -d '[:space:]')
 
 echo
 echo "2) Frase de cifrado de los backups."
-echo "   Apretá Enter para generar una nueva (lo normal). Solo si estás reinstalando y tenés la frase de antes, pegala."
+echo "   Apretá SOLO Enter para generar una nueva (lo normal; no pegues nada acá)."
+echo "   Únicamente si estás reinstalando y tenés la frase de antes, pegala."
 read -rsp "   Frase: " frase
 echo
 nueva=no
 if [ -z "$frase" ]; then
   frase=$(openssl rand -base64 33 | tr -d '/+=\n' | cut -c1-32)
   nueva=si
+elif [ "$frase" = "$client_secret" ]; then
+  echo "   Eso es el secreto de cliente, no una frase. No cambié nada: volvé a correr el script y en la frase apretá solo Enter."
+  exit 1
 else
   read -rsp "   Pegala de nuevo para confirmar: " otra
   echo
@@ -65,8 +69,9 @@ echo "3) Abrí en el navegador el enlace http://127.0.0.1:53682/auth?... que apa
 echo "   de Google donde van los backups. (El aviso \"Failed to open browser automatically\" es normal.)"
 echo
 rm -f rclone/rclone.conf
-# el enlace sale por stderr; stdout se descarta porque rclone imprime ahí la configuración, token incluido
-if ! docker run --rm -it --network host --user "$(id -u):$(id -g)" -v "$PWD/rclone:/config/rclone" $IMG \
+# el enlace sale por stderr; stdout se descarta porque rclone imprime ahí la configuración, token incluido.
+# Sin -t: con una terminal Docker junta stderr y stdout, y el enlace tampoco se vería.
+if ! docker run --rm -i --network host --user "$(id -u):$(id -g)" -v "$PWD/rclone:/config/rclone" $IMG \
   config create gdrive drive scope=drive.file client_id="$client_id" client_secret="$client_secret" config_is_local=true > /dev/null ||
   ! grep -q '^token = ' rclone/rclone.conf; then
   rm -f rclone/rclone.conf
@@ -75,7 +80,6 @@ if ! docker run --rm -it --network host --user "$(id -u):$(id -g)" -v "$PWD/rclo
   echo "\"Continuar\" y, si aparece, tildar el permiso de Drive. Volvé a correr scripts/configurar-drive.sh."
   exit 1
 fi
-unset client_secret
 obscura=$(printf %s "$frase" | rcl $IMG obscure -)
 rcl $IMG config create cifrado crypt remote="gdrive:$CARPETA" password="$obscura" --no-obscure > /dev/null
 unset obscura
@@ -92,6 +96,7 @@ else
   printf '\n# servicios opcionales de docker-compose que se levantan siempre\nCOMPOSE_PROFILES=drive\n' >> .env
 fi
 rm -f .env.bak backups/.subido-a-drive
+unset client_secret
 docker compose up -d --force-recreate drive > /dev/null 2>&1
 echo "   Listo: el contenedor \"drive\" sube el último backup ahora y después de cada backup nuevo (docker compose logs drive)."
 
