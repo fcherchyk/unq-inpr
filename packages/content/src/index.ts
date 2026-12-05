@@ -1,9 +1,9 @@
-import { corregir, parse, type FeatureId } from '@pg/lang-core';
+import { corregir, definicionesFuente, parse, type FeatureId } from '@pg/lang-core';
 import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { parse as parseYaml } from 'yaml';
 import { z } from 'zod';
-import { Exercise, Tool, Unit, type ExerciseT, type Guide } from './schema.ts';
+import { Exercise, Tool, Unit, type BibliotecaRef, type ExerciseT, type Guide } from './schema.ts';
 
 export * from './schema.ts';
 export * from './editar.ts';
@@ -70,6 +70,11 @@ export function loadGuide(dir: string, opts: { verificarSoluciones?: boolean } =
         continue;
       }
       const ex = er.data;
+      // the guide marks library exercises with "BIBLIOTECA" in the statement (the word is dropped when it opens it)
+      if (ex.biblioteca === undefined && /\bBIBLIOTECA\b/.test(ex.enunciado)) {
+        ex.biblioteca = true;
+        ex.enunciado = ex.enunciado.replace(/^\s*BIBLIOTECA\s*/, '');
+      }
       if (seenSlugs.has(ex.slug)) errors.push({ file: rel(ef), message: `slug: "${ex.slug}" está repetido.` });
       seenSlugs.add(ex.slug);
       errors.push(...checkCode(rel(ef), ex));
@@ -83,13 +88,23 @@ export function loadGuide(dir: string, opts: { verificarSoluciones?: boolean } =
           }
         }
       }
-      if (!ex.oculto) ejercicios.push({ ...ex, unidad: unit.slug, orden: ++orden });
+      const solFile = ef.replace(/\.yaml$/, '.solucion.gbs');
+      const bibliotecaRef = ex.biblioteca ? referenciaBiblioteca(ex, existsSync(solFile) ? readFileSync(solFile, 'utf8') : undefined) : undefined;
+      if (!ex.oculto) ejercicios.push({ ...ex, unidad: unit.slug, orden: ++orden, ...(bibliotecaRef ? { bibliotecaRef } : {}) });
     }
     unidades.push({ ...unit, ejercicios });
   }
   unidades.sort((a, b) => a.numero - b.numero);
   if (errors.length) return { errors };
   return { guide: { titulo: guia.data.titulo, herramientas: tools, unidades }, errors };
+}
+
+function referenciaBiblioteca(ex: ExerciseT, solucion: string | undefined): BibliotecaRef {
+  const pedidos = ex.estructura.flatMap((c) => ('define_procedimiento' in c ? [c.define_procedimiento] : 'define_funcion' in c ? [c.define_funcion] : []));
+  const nombres = Array.isArray(ex.biblioteca) ? ex.biblioteca : pedidos.length ? pedidos : null;
+  // every definition of the solution goes in (helpers too, so the primitives work); only "nombres" are shown
+  const defs = solucion ? definicionesFuente(solucion) : [];
+  return { nombres, ...(defs.length ? { codigo: defs.map((d) => d.codigo).join('\n\n') } : {}) };
 }
 
 function listYaml(d: string): string[] {

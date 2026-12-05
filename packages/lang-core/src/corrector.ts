@@ -30,6 +30,11 @@ export interface TestCase {
 export interface ExerciseSpec {
   /** code given to the student (read-only), may define procedures and functions */
   api?: string;
+  /**
+   * the student's library: procedures and functions of library exercises they already solved. Used like
+   * the given code, but the student may define one with the same name (theirs wins).
+   */
+  codigoBiblioteca?: string;
   estructura?: StructureCheck[];
   /** ninguno | proposito | completo (default: completo) */
   contratos?: ContractLevel;
@@ -94,7 +99,14 @@ export function nombresDados(api: string | undefined): Set<string> {
   }
 }
 
-export function quickCheck(code: string, ctx: CheckContext, api?: string): Diagnostic[] {
+/** given names (exercise code + library) that behave as primitives, minus the ones the student defines */
+function dadosPara(file: SourceFile, api: string | undefined, biblioteca: string | undefined): Set<string> {
+  const propios = new Set([...file.procs.map((p) => p.name), ...file.funcs.map((f) => f.name)]);
+  const bib = [...nombresDados(biblioteca)].filter((n) => !propios.has(n));
+  return new Set([...nombresDados(api), ...bib]);
+}
+
+export function quickCheck(code: string, ctx: CheckContext, api?: string, biblioteca?: string): Diagnostic[] {
   let file: SourceFile;
   try {
     file = parse(code);
@@ -102,7 +114,7 @@ export function quickCheck(code: string, ctx: CheckContext, api?: string): Diagn
     if (e instanceof GobstonesError) return [e.toDiagnostic()];
     throw e;
   }
-  return lockedTools(file, ctx, nombresDados(api));
+  return lockedTools(file, ctx, dadosPara(file, api, biblioteca));
 }
 
 function lockedTools(file: SourceFile, ctx: CheckContext, dados: ReadonlySet<string>): Diagnostic[] {
@@ -143,14 +155,30 @@ function structure(file: SourceFile, checks: StructureCheck[], dados: ReadonlySe
   return out;
 }
 
-function definitions(student: SourceFile, api: SourceFile | null): { defs: Definitions; errors: Diagnostic[] } {
+/** a library that does not parse is left out (it is the student's own old code, or stale content) */
+function parseBiblioteca(src: string | undefined): SourceFile | null {
+  if (!src?.trim()) return null;
+  try {
+    return parse(src);
+  } catch {
+    return null;
+  }
+}
+
+function definitions(student: SourceFile, api: SourceFile | null, biblioteca: SourceFile | null = null): { defs: Definitions; errors: Diagnostic[] } {
   const procs = new Map<string, ProcDecl>();
   const funcs = new Map<string, FuncDecl>();
   const errors: Diagnostic[] = [];
+  // library first: the exercise's code and the student's own definitions replace it without complaint
+  for (const p of biblioteca?.procs ?? []) procs.set(p.name, p);
+  for (const f of biblioteca?.funcs ?? []) funcs.set(f.name, f);
+  const deBiblioteca = new Set([...procs.keys(), ...funcs.keys()]);
   for (const p of api?.procs ?? []) procs.set(p.name, p);
   for (const f of api?.funcs ?? []) funcs.set(f.name, f);
+  for (const p of api?.procs ?? []) deBiblioteca.delete(p.name);
+  for (const f of api?.funcs ?? []) deBiblioteca.delete(f.name);
   for (const p of student.procs) {
-    if (procs.has(p.name))
+    if (procs.has(p.name) && !deBiblioteca.has(p.name))
       errors.push({
         code: api?.procs.some((a) => a.name === p.name) ? 'API_REDEFINED' : 'SYNTAX',
         message: api?.procs.some((a) => a.name === p.name)
@@ -161,7 +189,7 @@ function definitions(student: SourceFile, api: SourceFile | null): { defs: Defin
     procs.set(p.name, p);
   }
   for (const f of student.funcs) {
-    if (funcs.has(f.name))
+    if (funcs.has(f.name) && !deBiblioteca.has(f.name))
       errors.push({
         code: api?.funcs.some((a) => a.name === f.name) ? 'API_REDEFINED' : 'SYNTAX',
         message: api?.funcs.some((a) => a.name === f.name)
@@ -270,7 +298,7 @@ export function corregir(code: string, ex: ExerciseSpec, ctx: CheckContext, opts
   }
   let api: SourceFile | null = null;
   if (ex.api?.trim()) api = parse(ex.api); // API errors are authoring errors: let them throw
-  const { defs, errors } = definitions(file, api);
+  const { defs, errors } = definitions(file, api, parseBiblioteca(ex.codigoBiblioteca));
   if (errors.length) {
     result.steps.sintaxis = 'error';
     result.diagnostics.push(...errors);
@@ -278,7 +306,7 @@ export function corregir(code: string, ex: ExerciseSpec, ctx: CheckContext, opts
   }
   result.steps.sintaxis = 'ok';
 
-  const dados = nombresDados(ex.api);
+  const dados = dadosPara(file, ex.api, ex.codigoBiblioteca);
   const locked = lockedTools(file, ctx, dados);
   result.steps.herramientas = locked.length ? 'error' : 'ok';
   result.diagnostics.push(...locked);
@@ -308,6 +336,7 @@ export function ejecutar(
   board: BoardSpec,
   invocation = 'program',
   maxSteps = 10_000,
+  biblioteca?: string,
 ): { ok: boolean; final?: BoardSpec; error?: Diagnostic; retorno?: string; trace: { line: number; board: BoardSpec }[] } {
   let file: SourceFile;
   try {
@@ -316,9 +345,9 @@ export function ejecutar(
     if (e instanceof GobstonesError) return { ok: false, error: e.toDiagnostic(), trace: [] };
     throw e;
   }
-  const { defs, errors } = definitions(file, api?.trim() ? parse(api) : null);
+  const { defs, errors } = definitions(file, api?.trim() ? parse(api) : null, parseBiblioteca(biblioteca));
   if (errors.length) return { ok: false, error: errors[0], trace: [] };
-  const interp = new Interpreter(defs, createBoard(board), { maxSteps, maxTrace: 2000, dados: api ? nombresDados(api) : undefined });
+  const interp = new Interpreter(defs, createBoard(board), { maxSteps, maxTrace: 2000, dados: dadosPara(file, api, biblioteca) });
   const trace = () => interp.trace.map((s) => ({ line: s.loc.line, board: boardToSpec(s.board) }));
   try {
     const inv = parseInvocation(invocation);

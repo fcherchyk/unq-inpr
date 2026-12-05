@@ -20,7 +20,7 @@ export function resaltarGobstones(code: string): string {
     const [t, com, str, num, id, op, punct] = m;
     if (com) {
       // contract section names stand out inside comments
-      out += `<span class="tk-com">${com.split('\n').map((l) => esc(l).replace(CONTRACT, '$1<span class="tk-contrato">$2$4</span>')).join('\n')}</span>`;
+      out += `<span class="tk-com">${com.split('\n').map((l) => esc(l).replace(CONTRACT, '$1<span class="tk-contrato">$2$5</span>')).join('\n')}</span>`;
     } else if (str) out += `<span class="tk-str">${esc(str)}</span>`;
     else if (num) out += `<span class="tk-num">${num}</span>`;
     else if (id) {

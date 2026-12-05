@@ -360,3 +360,18 @@ ul.avisos .cuando { white-space: nowrap; }
 .tabla.equipo td:first-child { white-space: nowrap; }
 .tabla.equipo .col-barra { min-width: 16rem; }
 .tabla.equipo .col-barra .apilada { margin-right: 0; }
+
+/* ───── primitivas ───── */
+.panel-primitivas section { margin-bottom: 1rem; }
+.panel-primitivas h4 { margin: .8rem 0 .3rem; }
+.archivo-firmas .firma { border-top: 1px solid var(--line); padding: .1rem 0; transition: background .3s; }
+.archivo-firmas .firma:first-of-type { border-top: 0; }
+.archivo-firmas .firma pre { margin: 0; border: 0; background: transparent; }
+.archivo-firmas .firma.sel { background: rgba(255, 255, 255, .09); box-shadow: inset 4px 0 0 var(--accent-line); }
+.archivo-firmas .nota { font-size: .72rem; color: var(--muted); padding: .3rem .8rem 0; }
+.panel-primitivas .valores { display: grid; gap: .3rem; margin: .6rem 0; }
+.panel-primitivas .valores div { display: flex; gap: .6rem; align-items: baseline; }
+.panel-primitivas .valores dt { min-width: 5.5rem; color: var(--muted); }
+.panel-primitivas .valores dd { margin: 0; display: flex; flex-wrap: wrap; gap: .3rem; }
+.panel-primitivas .valores code.sel { outline: 2px solid var(--accent); }
+.tag-biblioteca { display: inline-block; margin-bottom: .5rem; }

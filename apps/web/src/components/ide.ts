@@ -8,6 +8,7 @@ import { indentLess, indentMore } from '@codemirror/commands';
 import { indentUnit } from '@codemirror/language';
 import { EditorSelection, EditorState, Prec, type Extension } from '@codemirror/state';
 import { EditorView, hoverTooltip, keymap, type Command } from '@codemirror/view';
+import { TODAS_GOBSTONES, type PrimitivaDisp } from '../primitivas.ts';
 
 export interface Definicion {
   nombre: string;
@@ -39,8 +40,9 @@ export function definiciones(texto: string, dada = false): Definicion[] {
     const desde = m.index! + m[0].indexOf(m[2]!, m[1]!.length);
     // contract: block comment just before the definition, or the first thing inside its body
     const antes = /(\/\*[\s\S]*?\*\/|\{-[\s\S]*?-\})\s*$/.exec(texto.slice(Math.max(0, m.index! - 2000), m.index!));
-    const despues = /^\s*\{\s*(\/\*[\s\S]*?\*\/|\{-[\s\S]*?-\})/.exec(texto.slice(m.index! + m[0].length));
-    const c = despues?.[1] ?? antes?.[1];
+    // after the signature: before the "{" (the guide's style) or first thing inside the body
+    const despues = /^\s*(\/\*[\s\S]*?\*\/|\{-[\s\S]*?-\})\s*\{|^\s*\{\s*(\/\*[\s\S]*?\*\/|\{-[\s\S]*?-\})/.exec(texto.slice(m.index! + m[0].length));
+    const c = despues?.[1] ?? despues?.[2] ?? antes?.[1];
     out.push({
       nombre: m[2]!,
       tipo: m[1] as Definicion['tipo'],
@@ -52,27 +54,6 @@ export function definiciones(texto: string, dada = false): Definicion[] {
   }
   return out;
 }
-
-/** Built-in commands, expressions and values, with a one-line description. */
-const PRIMITIVAS: { nombre: string; firma: string; desc: string; tipo: 'comando' | 'expresion' | 'valor' }[] = [
-  { nombre: 'Poner', firma: 'Poner(color)', desc: 'Pone una bolita del color en la celda actual.', tipo: 'comando' },
-  { nombre: 'Sacar', firma: 'Sacar(color)', desc: 'Saca una bolita del color de la celda actual. Falla si no hay.', tipo: 'comando' },
-  { nombre: 'Mover', firma: 'Mover(dirección)', desc: 'Mueve el cabezal una celda. Falla si se cae del tablero.', tipo: 'comando' },
-  { nombre: 'IrAlBorde', firma: 'IrAlBorde(dirección)', desc: 'Lleva el cabezal al borde del tablero en esa dirección.', tipo: 'comando' },
-  { nombre: 'VaciarTablero', firma: 'VaciarTablero()', desc: 'Saca todas las bolitas del tablero.', tipo: 'comando' },
-  { nombre: 'BOOM', firma: 'BOOM("mensaje")', desc: 'Hace fallar el programa con ese mensaje.', tipo: 'comando' },
-  { nombre: 'hayBolitas', firma: 'hayBolitas(color)', desc: 'Si hay al menos una bolita de ese color en la celda actual.', tipo: 'expresion' },
-  { nombre: 'nroBolitas', firma: 'nroBolitas(color)', desc: 'Cuántas bolitas de ese color hay en la celda actual.', tipo: 'expresion' },
-  { nombre: 'puedeMover', firma: 'puedeMover(dirección)', desc: 'Si el cabezal se puede mover en esa dirección sin caerse.', tipo: 'expresion' },
-  { nombre: 'siguiente', firma: 'siguiente(valor)', desc: 'El siguiente color, dirección o número.', tipo: 'expresion' },
-  { nombre: 'previo', firma: 'previo(valor)', desc: 'El color, dirección o número anterior.', tipo: 'expresion' },
-  { nombre: 'opuesto', firma: 'opuesto(valor)', desc: 'La dirección opuesta (o el número con el signo cambiado).', tipo: 'expresion' },
-  ...['Azul', 'Negro', 'Rojo', 'Verde'].map((c) => ({ nombre: c, firma: c, desc: 'Color.', tipo: 'valor' as const })),
-  ...['Norte', 'Este', 'Sur', 'Oeste'].map((d) => ({ nombre: d, firma: d, desc: 'Dirección.', tipo: 'valor' as const })),
-  { nombre: 'True', firma: 'True', desc: 'Booleano verdadero.', tipo: 'valor' },
-  { nombre: 'False', firma: 'False', desc: 'Booleano falso.', tipo: 'valor' },
-];
-const PALABRAS = ['program', 'procedure', 'function', 'return', 'repeat', 'while', 'if', 'elseif', 'else', 'not', 'div', 'mod'];
 
 const ES_ID = new RegExp(`^${ID}$`);
 function palabraEn(state: EditorState, pos: number): { desde: number; hasta: number; texto: string } | null {
@@ -99,34 +80,46 @@ const tab: Command = (view) => {
   return true;
 };
 
-export function ide(opts: { api: () => string | undefined; onAviso?: (msg: string) => void }): Extension {
-  const todas = (state: EditorState) => [...definiciones(state.doc.toString()), ...definiciones(opts.api() ?? '', true)];
+const ORIGEN_TXT: Record<PrimitivaDisp['origen'], string> = { gobstones: 'Primitiva de Gobstones', ejercicio: 'Primitiva del ejercicio', biblioteca: 'De tu biblioteca' };
 
-  /** go to the definition of the name under `pos` */
+export interface OpcionesIde {
+  /** what the student can use besides their own definitions (Gobstones' unlocked primitives, the exercise's, the library) */
+  primitivas: () => PrimitivaDisp[];
+  /** keywords of the unlocked tools */
+  palabras: () => string[];
+  /** Ctrl/⌘+click or F12 on a primitive: show its signature and contract */
+  onIrAPrimitiva?: (p: PrimitivaDisp) => void;
+  onAviso?: (msg: string) => void;
+}
+
+export function ide(opts: OpcionesIde): Extension {
+  const propias = (state: EditorState) => definiciones(state.doc.toString());
+  /** a primitive by name: the available ones first, then any Gobstones one (it may be locked) */
+  const primitiva = (nombre: string) => opts.primitivas().find((p) => p.nombre === nombre) ?? TODAS_GOBSTONES.get(nombre);
+
+  /** go to the definition of the name under `pos` (or to the signature of a primitive) */
   const irA = (view: EditorView, pos: number): boolean => {
     const w = palabraEn(view.state, pos);
     if (!w) return false;
-    const d = todas(view.state).find((x) => x.nombre === w.texto);
-    if (!d) {
-      const p = PRIMITIVAS.find((x) => x.nombre === w.texto);
-      opts.onAviso?.(p ? `${p.firma} es parte de Gobstones: ${p.desc}` : `No encontré la definición de "${w.texto}".`);
+    const d = propias(view.state).find((x) => x.nombre === w.texto);
+    if (d) {
+      view.dispatch({ selection: EditorSelection.range(d.desde, d.desde + d.nombre.length), effects: EditorView.scrollIntoView(d.desde, { y: 'center' }) });
+      view.focus();
       return true;
     }
-    if (d.dada) {
-      opts.onAviso?.(`${firma(d)} está en el código disponible del ejercicio (en el enunciado).`);
-      return true;
-    }
-    view.dispatch({ selection: EditorSelection.range(d.desde, d.desde + d.nombre.length), effects: EditorView.scrollIntoView(d.desde, { y: 'center' }) });
-    view.focus();
+    const p = primitiva(w.texto);
+    if (p && opts.onIrAPrimitiva) opts.onIrAPrimitiva(p);
+    else opts.onAviso?.(p ? `${p.firma}: ${p.contrato ?? ''}` : `No encontré la definición de "${w.texto}".`);
     return true;
   };
 
   const hover = hoverTooltip((view, pos) => {
     const w = palabraEn(view.state, pos);
     if (!w) return null;
-    const d = todas(view.state).find((x) => x.nombre === w.texto);
-    const p = d ? null : PRIMITIVAS.find((x) => x.nombre === w.texto);
+    const d = propias(view.state).find((x) => x.nombre === w.texto);
+    const p = d ? null : primitiva(w.texto);
     if (!d && !p) return null;
+    const tecla = /Mac/.test(navigator.platform) ? '⌘' : 'Ctrl';
     return {
       pos: w.desde,
       end: w.hasta,
@@ -135,18 +128,22 @@ export function ide(opts: { api: () => string | undefined; onAviso?: (msg: strin
         const dom = document.createElement('div');
         dom.className = 'cm-ide-tip';
         const t = document.createElement('code');
-        t.textContent = d ? firma(d) : p!.firma;
+        t.textContent = d ? firma(d) : p!.tipoValor ? `${p!.nombre}: ${p!.tipoValor}` : p!.firma;
         dom.appendChild(t);
         const cuerpo = document.createElement('div');
         cuerpo.className = 'cm-ide-contrato';
-        cuerpo.textContent = d ? (d.contrato ?? 'Sin contrato (PROPÓSITO / PRECONDICIONES).') : p!.desc;
+        cuerpo.textContent = d ? (d.contrato ?? 'Sin contrato (PROPÓSITO / PRECONDICIONES).') : (p!.contrato ?? 'Sin contrato.');
         dom.appendChild(cuerpo);
-        if (d) {
-          const pie = document.createElement('div');
-          pie.className = 'cm-ide-pie';
-          pie.textContent = d.dada ? 'Definido en el código disponible del ejercicio' : `${/Mac/.test(navigator.platform) ? '⌘' : 'Ctrl'}+clic o F12: ir a la definición`;
-          dom.appendChild(pie);
+        const pie = document.createElement('div');
+        pie.className = 'cm-ide-pie';
+        if (d) pie.textContent = `${tecla}+clic o F12: ir a la definición`;
+        else if (p!.tipo !== 'valor') {
+          const disponible = opts.primitivas().some((x) => x.nombre === p!.nombre);
+          pie.textContent = disponible
+            ? `${ORIGEN_TXT[p!.origen]}${p!.ejercicio ? ` («${p!.ejercicio.titulo}»)` : ''} · ${tecla}+clic: ver en Primitivas`
+            : 'Todavía no está habilitada en este ejercicio.';
         }
+        if (pie.textContent) dom.appendChild(pie);
         return { dom };
       },
     };
@@ -157,18 +154,28 @@ export function ide(opts: { api: () => string | undefined; onAviso?: (msg: strin
     if (!w || (w.from === w.to && !ctx.explicit)) return null;
     const vistos = new Set<string>();
     const ops: Completion[] = [];
-    for (const d of todas(ctx.state)) {
+    const conArgs = (nombre: string, params: string[]) => `${nombre}(${params.map((p) => '${' + p + '}').join(', ')})`;
+    for (const d of propias(ctx.state)) {
       if (vistos.has(d.nombre)) continue;
       vistos.add(d.nombre);
-      const args = d.params.map((p) => '${' + p + '}').join(', ');
-      ops.push(snippetCompletion(`${d.nombre}(${args})`, { label: d.nombre, detail: `(${d.params.join(', ')})`, info: d.contrato, type: d.tipo === 'procedure' ? 'method' : 'function', boost: 2 }));
+      ops.push(snippetCompletion(conArgs(d.nombre, d.params), { label: d.nombre, detail: `(${d.params.join(', ')})`, info: d.contrato, type: d.tipo === 'procedure' ? 'method' : 'function', boost: 3 }));
     }
-    for (const p of PRIMITIVAS) {
+    for (const p of opts.primitivas()) {
       if (vistos.has(p.nombre)) continue;
-      if (p.tipo === 'valor') ops.push({ label: p.nombre, info: p.desc, type: 'constant' });
-      else ops.push(snippetCompletion(p.firma.replace(/\(([^)]*)\)/, (_, a: string) => '(' + (a ? '${' + a + '}' : '') + ')'), { label: p.nombre, info: p.desc, type: p.tipo === 'comando' ? 'method' : 'function' }));
+      vistos.add(p.nombre);
+      if (p.tipo === 'valor') ops.push({ label: p.nombre, detail: p.tipoValor, info: p.contrato, type: 'enum', boost: 1 });
+      else
+        ops.push(
+          snippetCompletion(conArgs(p.nombre, p.params), {
+            label: p.nombre,
+            detail: `(${p.params.join(', ')})${p.origen === 'gobstones' ? '' : p.origen === 'biblioteca' ? ' · biblioteca' : ' · ejercicio'}`,
+            info: p.contrato,
+            type: p.tipo === 'procedure' ? 'method' : 'function',
+            boost: p.origen === 'gobstones' ? 1 : 2,
+          }),
+        );
     }
-    for (const k of PALABRAS) ops.push({ label: k, type: 'keyword', boost: -1 });
+    for (const k of opts.palabras()) ops.push({ label: k, type: 'keyword', boost: -1 });
     return { from: w.from, options: ops, validFor: new RegExp(`^${ID}?$`) };
   };
 

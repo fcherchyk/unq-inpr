@@ -2,6 +2,7 @@ slug: p2-por-abajo
 titulo: Por abajo
 seccion: Procedimientos y estrategia de solución
 fuente: Guía P2
+biblioteca: [PonerUnaDeCada]
 enunciado: |-
   En el ejercicio anterior se trabajó con una metodología conocida como top-down: se comienza desde el problema, y se lo va descomponiendo en tareas cada vez más pequeñas, hasta llegar al uso de comandos primitivos. En este ejercicio vamos a proponer la estrategia inversa, bottom-up: primero se escriben los procedimientos elementales, y luego se van armando procedimientos cada vez más complejos, hasta construir uno que resuelva el problema original.Escribir los siguientes procedimientos en el orden dado. Recuerde escribir los contratos correspondientes.
 

@@ -9,7 +9,8 @@ import { desempaquetar, empaquetar } from '../bloques/serial.ts';
 import { Icono } from '../components/Icono.tsx';
 import { EditorTests } from '../components/EditorTests.tsx';
 import { Editor, type Resaltado } from '../components/Editor.tsx';
-import { Codigo } from '../components/Codigo.tsx';
+import { PanelPrimitivas } from '../components/Primitivas.tsx';
+import { PALABRAS, primitivasEjercicio, primitivasGobstones, type PrimitivaDisp } from '../primitivas.ts';
 import { ListaComentarios, type Comentario } from '../components/Comentarios.tsx';
 import { Markdown } from '../components/Markdown.tsx';
 import { useOnline } from '../components/OfflineBanner.tsx';
@@ -18,7 +19,7 @@ import { correr } from '../runner.ts';
 
 interface Test { nombre: string; inicial?: BoardSpec; ejecutar?: string; esperado?: { celdas?: BoardSpec['celdas']; cabezal?: [number, number] | 'ignorar'; retorno?: unknown; boom?: boolean }; oculto?: boolean }
 interface EjercicioData {
-  slug: string; titulo: string; seccion?: string; enunciado: string; api?: string; contratos: string; estructura: unknown[];
+  slug: string; titulo: string; seccion?: string; enunciado: string; api?: string; biblioteca?: boolean | string[]; contratos: string; estructura: unknown[];
   limite_pasos?: number; tablero?: BoardSpec; ejecutar: string; tests: Test[]; hints: string[]; borrador: boolean; fuente?: string;
   modo?: 'texto' | 'bloques'; bloques?: { visibles?: string[]; deshabilitados?: string[]; inicial?: string }; vestimenta?: Vestimenta; tableros?: BoardSpec[];
 }
@@ -26,6 +27,8 @@ export type { Comentario };
 interface Resp {
   /** hints this student already opened (recorded on the server) */
   pistasVistas?: number;
+  /** their library: implementation (to run) and the primitives it adds (signature and contract) */
+  biblioteca?: { hay: boolean; codigo: string; primitivas: { nombre: string; tipo: 'procedure' | 'function'; params: string[]; firma: string; contrato?: string; ejercicio: { slug: string; titulo: string } }[] };
   ejercicio: EjercicioData; unidad?: string;
   estado: { estado: Estado; revision: Revision | null; entregas: number } | null;
   codigo: string; guardado: string | null;
@@ -117,8 +120,10 @@ export function Ejercicio() {
   // left side: one panel, switched by the "Enunciado" / "Comentarios" tabs
   const [verIzq, setVerIzq] = useState(false);
   const [params, setParams] = useSearchParams();
-  const [izq, setIzq] = useState<'enunciado' | 'comentarios'>('enunciado');
-  const pestañaIzq = (p: 'enunciado' | 'comentarios') => {
+  const [izq, setIzq] = useState<'enunciado' | 'comentarios' | 'primitivas'>('enunciado');
+  /** primitive to show in the "Primitivas" panel (n changes so the same name can be shown again) */
+  const [primSel, setPrimSel] = useState<{ nombre: string; n: number } | null>(null);
+  const pestañaIzq = (p: 'enunciado' | 'comentarios' | 'primitivas') => {
     if (verIzq && izq === p) return setVerIzq(false);
     setIzq(p);
     setVerIzq(true);
@@ -143,7 +148,7 @@ export function Ejercicio() {
   const uid = usuario?.id ?? 0;
 
   useEffect(() => {
-    setD(null); setError(''); setPistas(0); setRecuperado(null); setEjec(null); setResultado(null); setSiguiente(null); setAviso(''); setTableroSel('ej'); setEditados({}); setVerIzq(false); setIzq('enunciado'); setVerTablero(false); setBloques(null); setResaltadoBloque(null); setVerVestimenta(true); setAMano(false);
+    setD(null); setError(''); setPistas(0); setRecuperado(null); setEjec(null); setResultado(null); setSiguiente(null); setAviso(''); setTableroSel('ej'); setEditados({}); setVerIzq(false); setIzq('enunciado'); setPrimSel(null); setVerTablero(false); setBloques(null); setResaltadoBloque(null); setVerVestimenta(true); setAMano(false);
     get<Resp>(`/api/ejercicios/${slug}`)
       .then((r) => {
         setD(r);
@@ -278,7 +283,23 @@ export function Ejercicio() {
   }, [online]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const ctx = useMemo(() => (d ? { enabled: new Set(d.contexto.enabled), tools: d.contexto.tools } : null), [d]);
-  const diagnosticos = useCallback((c: string) => (ctx ? quickCheck(c, ctx, d?.ejercicio.api) : []), [ctx, d?.ejercicio.api]);
+  const bibCodigo = d?.biblioteca?.codigo || undefined;
+  const diagnosticos = useCallback((c: string) => (ctx ? quickCheck(c, ctx, d?.ejercicio.api, bibCodigo) : []), [ctx, d?.ejercicio.api, bibCodigo]);
+  /** what can be used without defining it: the exercise's primitives, the library and Gobstones' unlocked ones */
+  const primitivas = useMemo((): PrimitivaDisp[] => {
+    if (!d) return [];
+    return [
+      ...primitivasEjercicio(d.ejercicio.api),
+      ...(d.biblioteca?.primitivas ?? []).map((p): PrimitivaDisp => ({ ...p, origen: 'biblioteca' })),
+      ...primitivasGobstones(new Set(d.contexto.enabled)),
+    ];
+  }, [d]);
+  const palabras = useMemo(() => PALABRAS.filter((p) => d?.contexto.enabled.includes(p.feature)).map((p) => p.palabra), [d]);
+  const irAPrimitiva = useCallback((p: PrimitivaDisp) => {
+    setIzq('primitivas');
+    setVerIzq(true);
+    setPrimSel((s) => ({ nombre: p.nombre, n: (s?.n ?? 0) + 1 }));
+  }, []);
 
   const tableros = useMemo(() => {
     if (!d) return [];
@@ -302,7 +323,7 @@ export function Ejercicio() {
     setCorriendo('ejecutar');
     try {
       const r = await correr<{ ok: boolean; final?: BoardSpec; error?: Diagnostic; retorno?: string; trace: { line: number; board: BoardSpec }[] }>({
-        tipo: 'ejecutar', codigo, api: d.ejercicio.api, tablero: sel.tablero, invocacion: sel.invocacion, limite: d.ejercicio.limite_pasos,
+        tipo: 'ejecutar', codigo, api: d.ejercicio.api, biblioteca: bibCodigo, tablero: sel.tablero, invocacion: sel.invocacion, limite: d.ejercicio.limite_pasos,
       });
       const pasos = [{ line: 0, board: sel.tablero }, ...r.trace];
       if (r.final && JSON.stringify(pasos.at(-1)!.board) !== JSON.stringify(r.final)) pasos.push({ line: 0, board: r.final });
@@ -323,7 +344,7 @@ export function Ejercicio() {
     setCorriendo('probar');
     try {
       const visibles = d.ejercicio.tests.filter((t) => t.inicial && t.esperado) as Required<Pick<Test, 'inicial' | 'esperado'>>[];
-      const r = await correr<CheckResult>({ tipo: 'probar', codigo, ejercicio: { ...d.ejercicio, tests: visibles } as never, enabled: d.contexto.enabled, tools: d.contexto.tools });
+      const r = await correr<CheckResult>({ tipo: 'probar', codigo, ejercicio: { ...d.ejercicio, tests: visibles, codigoBiblioteca: bibCodigo } as never, enabled: d.contexto.enabled, tools: d.contexto.tools });
       setResultado({ r, tipo: 'prueba' });
     } catch (e) {
       setAviso((e as Error).message);
@@ -420,6 +441,11 @@ export function Ejercicio() {
             <button className={'pestaña' + (verIzq && izq === 'enunciado' ? ' activa' : '')} onClick={() => pestañaIzq('enunciado')} aria-expanded={verIzq && izq === 'enunciado'} aria-controls="panel-izq">
               Enunciado <span className="flecha">{verIzq && izq === 'enunciado' ? '◂' : '▸'}</span>
             </button>
+            {e.modo !== 'bloques' && (
+              <button className={'pestaña' + (verIzq && izq === 'primitivas' ? ' activa' : '')} onClick={() => pestañaIzq('primitivas')} aria-expanded={verIzq && izq === 'primitivas'} aria-controls="panel-izq">
+                Primitivas <span className="flecha">{verIzq && izq === 'primitivas' ? '◂' : '▸'}</span>
+              </button>
+            )}
             {d.comentarios.length > 0 && (
               <button
                 className={'pestaña pestaña-comentarios' + (verIzq && izq === 'comentarios' ? ' activa' : '')}
@@ -433,13 +459,22 @@ export function Ejercicio() {
             )}
           </div>
           <div className="acordeon-contenido" id="panel-izq" inert={!verIzq}>
-        {izq === 'comentarios' && d.comentarios.length > 0 ? (
+        {izq === 'primitivas' && e.modo !== 'bloques' ? (
+          <aside className="col-enunciado">
+            <PanelPrimitivas primitivas={primitivas} sel={primSel} hayBiblioteca={!!d.biblioteca?.hay} implementacion={alumno ? undefined : e.api} />
+          </aside>
+        ) : izq === 'comentarios' && d.comentarios.length > 0 ? (
           <aside className="col-enunciado">
             <h3>Comentarios de la cátedra</h3>
             <ListaComentarios comentarios={d.comentarios} onResponder={responder} />
           </aside>
         ) : (
         <aside className="col-enunciado">
+          {e.biblioteca && e.modo !== 'bloques' && (
+            <p className="tag tag-biblioteca" title="Lo que definas en este ejercicio queda en tu biblioteca cuando lo resuelvas, y lo podés usar en los siguientes sin volver a escribirlo.">
+              Biblioteca: lo que definas acá queda disponible en los ejercicios siguientes
+            </p>
+          )}
           <Markdown texto={e.enunciado} />
           {e.fuente && <p className="muted small">Fuente: {e.fuente}</p>}
           {e.borrador && <p className="aviso">Este ejercicio todavía no tiene tests automáticos: no se puede aprobar solo. Resolvelo y pedí revisión.</p>}
@@ -448,11 +483,14 @@ export function Ejercicio() {
               Contratos: {e.contratos === 'proposito' ? 'se pide PROPÓSITO.' : 'se piden PROPÓSITO y PRECONDICIONES (y PARÁMETROS / TIPO cuando corresponda).'}
             </p>
           )}
-          {e.api && (e.modo !== 'bloques' || !alumno) && (
-            <details>
-              <summary>Código disponible (ya definido)</summary>
-              <Codigo codigo={e.api} titulo="Código disponible" />
-            </details>
+          {e.api && e.modo !== 'bloques' && primitivas.some((p) => p.origen === 'ejercicio') && (
+            <p className="small">
+              Este ejercicio trae primitivas propias:{' '}
+              {primitivas.filter((p) => p.origen === 'ejercicio').map((p, i) => (
+                <span key={p.nombre}>{i > 0 && ', '}<button className="link" onClick={() => irAPrimitiva(p)}><code>{p.nombre}</code></button></span>
+              ))}
+              .
+            </p>
           )}
           {e.hints.length > 0 && (
             <div className="pistas">
@@ -502,10 +540,10 @@ export function Ejercicio() {
             {e.modo === 'bloques' ? (
               <>
                 {!aMano && bloques?.error && <p className="aviso small">Los bloques están incompletos ({bloques.error.mensaje}), por eso no hay código todavía. Podés escribirlo acá.</p>}
-                <Editor valor={textoCodigo} onChange={onCambioTexto} diagnosticos={diagnosticos} resaltar={resaltar} api={e.api} onAviso={setAviso} />
+                <Editor valor={textoCodigo} onChange={onCambioTexto} diagnosticos={diagnosticos} resaltar={resaltar} primitivas={primitivas} palabras={palabras} onIrAPrimitiva={irAPrimitiva} onAviso={setAviso} />
               </>
             ) : (
-              <Editor valor={codigo} onChange={onChange} diagnosticos={diagnosticos} resaltar={resaltar} api={e.api} onAviso={setAviso} />
+              <Editor valor={codigo} onChange={onChange} diagnosticos={diagnosticos} resaltar={resaltar} primitivas={primitivas} palabras={palabras} onIrAPrimitiva={irAPrimitiva} onAviso={setAviso} />
             )}
           </div>
           {staff && vista === 'tests' && <EditorTests slug={slug} onGuardado={recargar} />}

@@ -7,6 +7,7 @@ import { basicSetup } from 'codemirror';
 import { useEffect, useRef } from 'react';
 import type { Diagnostic } from '@pg/lang-core';
 import { ide } from './ide.ts';
+import { PALABRAS, primitivasGobstones, type PrimitivaDisp } from '../primitivas.ts';
 
 const KEYWORDS = /^(program|procedure|function|return|repeat|while|if|elseif|else|not|div|mod)\b/;
 const CONSTS = /^(True|False|Azul|Negro|Rojo|Verde|Norte|Este|Sur|Oeste)\b/;
@@ -92,17 +93,21 @@ interface Props {
   resaltar?: Resaltado[];
   onSeleccion?: (desde: number, hasta: number) => void;
   alto?: string;
-  /** code given by the exercise: its procedures and functions count for go to definition, hover and autocompletion */
-  api?: string;
+  /** what can be used besides the code's own definitions: for autocompletion, hover and Ctrl+click */
+  primitivas?: PrimitivaDisp[];
+  /** keywords of the unlocked tools (all of them if missing) */
+  palabras?: string[];
+  /** Ctrl/⌘+click on a primitive */
+  onIrAPrimitiva?: (p: PrimitivaDisp) => void;
   /** messages from the editor (e.g. go to a definition that is not in this code) */
   onAviso?: (msg: string) => void;
 }
 
-export function Editor({ valor, onChange, soloLectura, diagnosticos, resaltar, onSeleccion, alto = '100%', api, onAviso }: Props) {
+export function Editor({ valor, onChange, soloLectura, diagnosticos, resaltar, onSeleccion, alto = '100%', primitivas, palabras, onIrAPrimitiva, onAviso }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
-  const cb = useRef({ onChange, diagnosticos, onSeleccion, api, onAviso });
-  cb.current = { onChange, diagnosticos, onSeleccion, api, onAviso };
+  const cb = useRef({ onChange, diagnosticos, onSeleccion, primitivas, palabras, onIrAPrimitiva, onAviso });
+  cb.current = { onChange, diagnosticos, onSeleccion, primitivas, palabras, onIrAPrimitiva, onAviso };
   const ro = useRef(new Compartment());
 
   useEffect(() => {
@@ -124,7 +129,12 @@ export function Editor({ valor, onChange, soloLectura, diagnosticos, resaltar, o
       state: EditorState.create({
         doc: valor,
         extensions: [
-          ide({ api: () => cb.current.api, onAviso: (m) => cb.current.onAviso?.(m) }),
+          ide({
+            primitivas: () => cb.current.primitivas ?? primitivasGobstones(null),
+            palabras: () => cb.current.palabras ?? PALABRAS.map((p) => p.palabra),
+            onIrAPrimitiva: (p) => (cb.current.onIrAPrimitiva ? cb.current.onIrAPrimitiva(p) : cb.current.onAviso?.(`${p.firma}: ${p.contrato ?? ''}`)),
+            onAviso: (m) => cb.current.onAviso?.(m),
+          }),
           basicSetup,
           gobstones,
           syntaxHighlighting(estilo),

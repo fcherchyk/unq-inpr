@@ -760,3 +760,44 @@ describe('hints used and dashboards', () => {
     expect((await rev('GET', '/api/admin/staff')).statusCode).toBe(403);
   });
 });
+
+describe('library and primitives', () => {
+  it('a solved library exercise adds its primitives (signature and contract) to the next exercises, never its own', async () => {
+    await user('lia@x.test', 'alumno');
+    const lia = await login('lia@x.test');
+    const liaId = (await db.query<{ id: number }>(`SELECT id FROM usuarios WHERE email = 'lia@x.test'`)).rows[0]!.id;
+    const otro = 'p1-reemplazando-bolitas';
+    // before solving it: the library is empty, but the guide has one
+    let b = (await lia('GET', `/api/ejercicios/${otro}`)).json().biblioteca;
+    expect(b).toMatchObject({ hay: true, codigo: '', primitivas: [] });
+
+    await db.query(`INSERT INTO progreso (usuario_id, ejercicio, estado) VALUES ($1, 'p2-por-abajo', 'tests_ok')`, [liaId]);
+    const r = (await lia('GET', `/api/ejercicios/${otro}`)).json();
+    b = r.biblioteca;
+    // only the names the exercise puts in the library are shown; the code has everything the solution defines
+    expect(b.primitivas.map((p: { nombre: string }) => p.nombre)).toEqual(['PonerUnaDeCada']);
+    expect(b.primitivas[0]).toMatchObject({ tipo: 'procedure', firma: 'procedure PonerUnaDeCada()', ejercicio: { slug: 'p2-por-abajo', titulo: 'Por abajo' } });
+    expect(b.primitivas[0].contrato).toMatch(/^PROPÓSITO: Poner una bolita de cada color/);
+    expect(b.primitivas[0].codigo).toBeUndefined();
+    expect(b.codigo).toContain('procedure Mover3VecesAlOeste()');
+
+    // the library exercise itself: no library of its own, and its reference implementation is never sent
+    const propio = await lia('GET', '/api/ejercicios/p2-por-abajo');
+    if (propio.statusCode === 200) {
+      expect(propio.json().biblioteca.primitivas).toEqual([]);
+      expect(propio.body).not.toContain('bibliotecaRef');
+    }
+    expect(JSON.stringify(r)).not.toContain('bibliotecaRef');
+    expect(r.ejercicio.enunciado).not.toMatch(/^BIBLIOTECA/);
+  });
+
+  it('a submission can call the library', async () => {
+    const lia = await login('lia@x.test');
+    const slug = 'p1-reemplazando-bolitas';
+    const conBib = sol('01-programas-y-contratos/ejercicios/01-p1-reemplazando-bolitas').replace(/program\s*\{/, 'program {\n  PonerUnaDeCada()');
+    const r = (await lia('POST', `/api/ejercicios/${slug}/entregas`, { codigo: conBib })).json();
+    // it runs (the procedure exists); the result differs because of the extra balls
+    expect(r.resultado.steps.sintaxis).toBe('ok');
+    expect(r.resultado.diagnostics.some((d: { message: string }) => /PonerUnaDeCada/.test(d.message))).toBe(false);
+  });
+});

@@ -5,7 +5,7 @@ import { extname, join, resolve, sep } from 'node:path';
 import { archivoDeEjercicio, leerTests, loadGuide, reemplazarTests, testsComoYaml } from '@pg/content';
 import { writeFileSync } from 'node:fs';
 import type { Guide } from '@pg/content/schema';
-import { corregir } from '@pg/lang-core';
+import { corregir, definicionesFuente, type DefinicionFuente } from '@pg/lang-core';
 import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import {
@@ -94,8 +94,10 @@ export async function cargarContenido(db: Db, contentDir: string, por?: number):
 
 /** What a student may see of an exercise: hidden tests keep only their name. */
 function ejercicioPublico(e: Ejercicio, staff: boolean) {
+  // the reference implementation of a library exercise is its solution: never sent
+  const { bibliotecaRef: _ref, ...resto } = e as Ejercicio & { bibliotecaRef?: unknown };
   return {
-    ...e,
+    ...resto,
     tests: e.tests.map((t) => (t.oculto && !staff ? { nombre: t.nombre, oculto: true } : t)),
   };
 }
@@ -419,11 +421,59 @@ export async function buildApp(opts: AppOptions) {
     return { e, habilitadas, estado };
   };
 
+  /**
+   * The student's library for an exercise: what the library exercises they already solved define (passing tests,
+   * or marked OK by staff). The implementation is the reference solution's, or else their own last submission.
+   * Staff (trying exercises themselves) get every library exercise that has a reference implementation.
+   */
+  const bibliotecaDe = async (u: SessionUser, actual: Ejercicio): Promise<{ hay: boolean; codigo: string; primitivas: (Omit<DefinicionFuente, 'codigo'> & { ejercicio: { slug: string; titulo: string } })[] }> => {
+    const vacia = { hay: false, codigo: '', primitivas: [] };
+    if (actual.modo === 'bloques') return vacia;
+    type ConRef = Ejercicio & { bibliotecaRef?: { nombres: string[] | null; codigo?: string } };
+    const libs = (contenido.orden as ConRef[]).filter((x) => x.bibliotecaRef && x.slug !== actual.slug && x.modo !== 'bloques');
+    if (!libs.length) return vacia;
+    let codigoDe: (x: ConRef) => string | undefined;
+    if (u.rol !== 'alumno') codigoDe = (x) => x.bibliotecaRef!.codigo;
+    else {
+      const slugs = libs.map((x) => x.slug);
+      const [hechos, propios] = await Promise.all([
+        db.query<{ ejercicio: string }>(
+          `SELECT ejercicio FROM progreso WHERE usuario_id = $1 AND ejercicio = ANY($2::text[]) AND (estado = 'tests_ok' OR revision = 'reviewed_ok')`,
+          [u.id, slugs],
+        ),
+        // their own code, for library exercises without a reference solution: last passing submission, else last one, else the draft
+        db.query<{ ejercicio: string; codigo: string }>(
+          `SELECT DISTINCT ON (ejercicio) ejercicio, codigo FROM (
+             SELECT ejercicio, codigo, CASE WHEN aprobada THEN 0 ELSE 1 END AS pref, creado FROM entregas WHERE usuario_id = $1 AND ejercicio = ANY($2::text[])
+             UNION ALL SELECT ejercicio, codigo, 2, actualizado FROM borradores WHERE usuario_id = $1 AND ejercicio = ANY($2::text[])) t
+           ORDER BY ejercicio, pref, creado DESC`,
+          [u.id, slugs],
+        ),
+      ]);
+      const hecho = new Set(hechos.rows.map((r) => r.ejercicio));
+      const suyo = new Map(propios.rows.map((r) => [r.ejercicio, r.codigo]));
+      codigoDe = (x) => (hecho.has(x.slug) ? x.bibliotecaRef!.codigo ?? suyo.get(x.slug) : undefined);
+    }
+    const codigos: string[] = [];
+    const prims = new Map<string, Omit<DefinicionFuente, 'codigo'> & { ejercicio: { slug: string; titulo: string } }>();
+    for (const x of libs) {
+      const src = codigoDe(x);
+      if (!src) continue;
+      const defs = definicionesFuente(src);
+      if (!defs.length) continue;
+      codigos.push(defs.map((d) => d.codigo).join('\n\n'));
+      const nombres = x.bibliotecaRef!.nombres;
+      for (const { codigo: _c, ...d } of defs) if (!nombres || nombres.includes(d.nombre)) prims.set(d.nombre, { ...d, ejercicio: { slug: x.slug, titulo: x.titulo } });
+    }
+    return { hay: true, codigo: codigos.join('\n\n'), primitivas: [...prims.values()] };
+  };
+
   app.get<{ Params: { slug: string } }>('/api/ejercicios/:slug', async (req) => {
     const u = need(req);
     const { e, habilitadas, estado } = await abrirEjercicio(u, req.params.slug);
     const i = contenido.orden.indexOf(e);
-    const [borrador, pistas, ultima, comentarios] = await Promise.all([
+    const [biblioteca, borrador, pistas, ultima, comentarios] = await Promise.all([
+      bibliotecaDe(u, e),
       db.query<{ codigo: string; actualizado: string }>('SELECT codigo, actualizado FROM borradores WHERE usuario_id = $1 AND ejercicio = $2', [u.id, e.slug]),
       db.query<{ n: number }>('SELECT count(*)::int AS n FROM pistas_vistas WHERE usuario_id = $1 AND ejercicio = $2', [u.id, e.slug]),
       db.query('SELECT id, aprobada, resultado, creado FROM entregas WHERE usuario_id = $1 AND ejercicio = $2 ORDER BY id DESC LIMIT 1', [u.id, e.slug]),
@@ -443,6 +493,7 @@ export async function buildApp(opts: AppOptions) {
       ultimaEntrega: ultima.rows[0] ?? null,
       comentarios: comentarios.rows,
       pistasVistas: pistas.rows[0]!.n,
+      biblioteca,
       contexto: { enabled: [...ctx.enabled], tools: ctx.tools },
       anterior: contenido.orden[i - 1]?.slug ?? null,
       siguiente: contenido.orden[i + 1]?.slug ?? null,
@@ -467,7 +518,8 @@ export async function buildApp(opts: AppOptions) {
     const u = needExactly(req, ['alumno']);
     const { codigo } = body(z.object({ codigo: z.string().max(100_000) }), req);
     const { e, habilitadas, estado } = await abrirEjercicio(u, req.params.slug);
-    const resultado = corregir(codigo, e, checkContext(contenido, habilitadas));
+    const { codigo: codigoBiblioteca } = await bibliotecaDe(u, e);
+    const resultado = corregir(codigo, { ...e, codigoBiblioteca }, checkContext(contenido, habilitadas));
     const aprobada = resultado.passed && !e.borrador;
     const previo = estado!;
     const nuevoEstado = previo.estado === 'tests_ok' || aprobada ? 'tests_ok' : 'tests_fallidos';

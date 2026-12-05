@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { corregir, ejecutar, FEATURES, parse, quickCheck, type CheckContext, type ExerciseSpec, type FeatureId } from '../src/index.ts';
+import { corregir, definicionesFuente, ejecutar, FEATURES, parse, quickCheck, soloFirma, type CheckContext, type ExerciseSpec, type FeatureId } from '../src/index.ts';
 
 const ALL: CheckContext = { enabled: new Set(Object.keys(FEATURES) as FeatureId[]), tools: [] };
 
@@ -214,5 +214,61 @@ describe('given procedures (Gobstones Jr primitives)', () => {
     // the third call takes Lucho out (Sacar) and then cannot move: everything points at line 4
     expect(r.trace.map((t) => t.line)).toEqual([2, 2, 2, 3, 3, 3, 4]);
     expect(r.error?.loc?.line).toBe(4);
+  });
+});
+
+describe('primitives: definitions with their contract, and the library', () => {
+  const bib = `
+procedure PonerUnaDeCada()
+  /*
+    PROPÓSITO: Poner una bolita de cada color en la celda actual.
+    PRECONDICIONES: Ninguna.
+  */
+{
+  Poner(Azul) Poner(Negro) Poner(Rojo) Poner(Verde)
+}
+
+/* PROPÓSITO: Describe si hay de los cuatro colores.
+   TIPO: Booleano */
+function hayDeTodos() { return (hayBolitas(Azul) && hayBolitas(Negro) && hayBolitas(Rojo) && hayBolitas(Verde)) }
+
+procedure Ayuda(n) { repeat(n) { Mover(Este) } }`;
+
+  it('finds each definition with its contract (before or inside) and its exact text', () => {
+    const ds = definicionesFuente(bib + '\nprogram { PonerUnaDeCada() }');
+    expect(ds.map((d) => [d.nombre, d.tipo, d.params])).toEqual([['PonerUnaDeCada', 'procedure', []], ['hayDeTodos', 'function', []], ['Ayuda', 'procedure', ['n']]]);
+    expect(ds[0]!.contrato).toBe('PROPÓSITO: Poner una bolita de cada color en la celda actual.\nPRECONDICIONES: Ninguna.');
+    expect(ds[1]!.contrato).toMatch(/^PROPÓSITO: Describe si hay de los cuatro colores\.\nTIPO: Booleano$/);
+    expect(ds[1]!.codigo.startsWith('/* PROPÓSITO')).toBe(true);
+    expect(ds[2]!.contrato).toBeUndefined();
+    expect(ds[0]!.codigo).toMatch(/Poner\(Verde\)\n\}$/);
+    expect(soloFirma(ds[0]!)).toBe('/*\n  PROPÓSITO: Poner una bolita de cada color en la celda actual.\n  PRECONDICIONES: Ninguna.\n*/\nprocedure PonerUnaDeCada()');
+    expect(definicionesFuente('procedure Roto() { Poner(Rojo)')).toEqual([]);
+  });
+
+  const ex: ExerciseSpec = {
+    contratos: 'ninguno',
+    tests: [{ nombre: 't', inicial: { ancho: 2, alto: 1 }, ejecutar: 'program', esperado: { celdas: { '0,0': { azul: 1, negro: 1, rojo: 1, verde: 1 } } } }],
+  };
+
+  it('the student uses the library without defining it, and may redefine a library name', () => {
+    expect(corregir('program { PonerUnaDeCada() }', ex, ALL).passed).toBe(false);
+    expect(corregir('program { PonerUnaDeCada() }', { ...ex, codigoBiblioteca: bib }, ALL).passed).toBe(true);
+    const propio = 'procedure PonerUnaDeCada() { Poner(Azul) Poner(Negro) Poner(Rojo) Poner(Verde) }\nprogram { PonerUnaDeCada() }';
+    expect(corregir(propio, { ...ex, codigoBiblioteca: bib }, ALL).passed).toBe(true);
+    // the exercise's own given code still cannot be redefined
+    expect(corregir(propio, { ...ex, api: bib }, ALL).diagnostics[0]!.code).toBe('API_REDEFINED');
+    // a library that does not parse is ignored
+    expect(corregir('program { Poner(Azul) }', { ...ex, codigoBiblioteca: 'procedure (' }, ALL).steps.sintaxis).toBe('ok');
+  });
+
+  it('a library call runs as one step, and the library counts for locked tools like a primitive', () => {
+    const r = ejecutar('program { PonerUnaDeCada() }', undefined, { ancho: 2, alto: 1 }, 'program', 1000, bib);
+    expect(r.ok).toBe(true);
+    expect(r.final!.celdas!['0,0']).toEqual({ azul: 1, negro: 1, rojo: 1, verde: 1 });
+    expect(r.trace.every((s) => s.line === 1)).toBe(true);
+    const ctx: CheckContext = { enabled: new Set<FeatureId>(['programa', 'comandos']), tools: [] };
+    expect(quickCheck('program { PonerUnaDeCada() }', ctx)).toHaveLength(1);
+    expect(quickCheck('program { PonerUnaDeCada() }', ctx, undefined, bib)).toEqual([]);
   });
 });

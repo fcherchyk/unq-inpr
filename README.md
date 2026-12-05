@@ -120,6 +120,23 @@ archivo) y recarga el contenido verificando la solución de referencia: si algo 
 a como estaba y se muestra el error. Ojo: en las actividades de Gobstones Jr, volver a correr el
 importador pisa los tests editados.
 
+### Primitivas y biblioteca
+
+En cada ejercicio de texto, la solapa **Primitivas** muestra lo que se puede usar sin definirlo, como un
+archivo con la firma y el contrato de cada cosa (sin la implementación, que la pone el sistema):
+
+- **Del ejercicio**: lo que define su `api:` (el código dado; el staff puede ver la implementación).
+- **Biblioteca**: lo que definió el alumno en los ejercicios de biblioteca que ya resolvió (tests OK o
+  marcado OK por el staff). Un ejercicio es de biblioteca con `biblioteca: true` (lo que piden sus
+  `define_...`, o todo lo que define la solución) o `biblioteca: [Nombre, ...]`; si no se dice, cuenta como
+  de biblioteca si el enunciado dice "BIBLIOTECA". La implementación es la de la solución de referencia
+  (`.solucion.gbs`) o, si no hay, la última entrega del alumno. Si el alumno define algo con el mismo
+  nombre, vale lo suyo.
+- **Gobstones**: comandos, expresiones y valores primitivos, solo los que habilitan las herramientas ya vistas.
+
+En el editor, autocompletar ofrece todo eso más las palabras clave de las herramientas habilitadas y los
+valores (colores, direcciones, booleanos); Ctrl/⌘+clic sobre una primitiva abre su firma y contrato.
+
 ### Actividades de indagación con bloques (Gobstones Jr)
 
 Cada unidad empieza con las actividades del curso de Gobstones Jr

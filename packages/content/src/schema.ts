@@ -94,8 +94,14 @@ export const Exercise = z
     titulo: z.string(),
     seccion: z.string().optional(),
     enunciado: z.string(),
-    /** código dado (solo lectura) que el alumno puede usar */
+    /** código dado (solo lectura) que el alumno puede usar: ve las firmas y los contratos, no la implementación */
     api: z.string().optional(),
+    /**
+     * ejercicio de biblioteca: lo que define pasa a la biblioteca del alumno cuando lo resuelve, y queda disponible
+     * (firma y contrato) en los ejercicios siguientes. true = lo que piden los "define_..." de la estructura (o todo
+     * lo que define la solución); o la lista de nombres. Si falta y el enunciado empieza con "BIBLIOTECA", vale true.
+     */
+    biblioteca: z.union([z.boolean(), z.array(z.string())]).optional(),
     /** código con el que arranca el editor */
     plantilla: z.string().optional(),
     contratos: z.enum(['ninguno', 'proposito', 'completo']).default('completo'),
@@ -179,5 +185,13 @@ export type VideoT = z.infer<typeof Video>;
 export interface Guide {
   titulo: string;
   herramientas: ToolT[];
-  unidades: (UnitT & { ejercicios: (ExerciseT & { unidad: string; orden: number })[] })[];
+  unidades: (UnitT & { ejercicios: (ExerciseT & { unidad: string; orden: number; bibliotecaRef?: BibliotecaRef })[] })[];
+}
+
+/** what a library exercise adds to the student's library */
+export interface BibliotecaRef {
+  /** names that become library primitives; null = everything the solution defines */
+  nombres: string[] | null;
+  /** the reference implementation (the definitions of the reference solution), if there is one; never sent to students for this exercise */
+  codigo?: string;
 }
