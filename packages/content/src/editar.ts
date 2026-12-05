@@ -15,7 +15,7 @@ export function archivoDeEjercicio(dir: string, slug: string): string | null {
   for (const u of readdirSync(unidades).sort()) {
     const ed = join(unidades, u, 'ejercicios');
     if (!statSync(join(unidades, u)).isDirectory() || !existsSync(ed)) continue;
-    for (const f of readdirSync(ed).filter((x) => x.endsWith('.yaml'))) {
+    for (const f of readdirSync(ed).filter((x) => x.endsWith('.yaml') && !x.startsWith('.'))) {
       const file = join(ed, f);
       const doc = parseYaml(readFileSync(file, 'utf8')) as { slug?: unknown } | null;
       if (doc?.slug === slug) return file;

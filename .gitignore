@@ -8,3 +8,7 @@ guias/*.docx
 
 # cuentas personales de desarrollo
 apps/server/dev-seed.local.json
+
+# backups del servidor propio
+backups/
+._*

@@ -1,0 +1,108 @@
+# Servidor propio (Mac mini, servidor de la universidad)
+
+Todo corre con Docker Compose: la app, Postgres y un contenedor que hace el backup diario.
+
+## Qué hay que conservar
+
+| Dato | Dónde vive | Cómo se respalda |
+|---|---|---|
+| Usuarios, progreso, **código de los alumnos** (borradores y entregas), comentarios, cursos | Postgres (volumen `plataforma_postgres`) | `pg_dump` diario |
+| Contenido de la guía, incluidos los tests editados desde la app | volumen `plataforma_contenido` | `tar` diario |
+| Configuración y claves | `.env` (no se sube al repo) | a mano, en un lugar seguro |
+
+El código de los alumnos **no** está en archivos: está en la base.
+
+## Instalar
+
+1. Instalar Docker: en macOS, [OrbStack](https://orbstack.dev) o Docker Desktop; en Linux, Docker Engine con el plugin compose.
+2. Clonar el repo y crear la configuración:
+   ```bash
+   git clone https://github.com/fcherchyk/unq-inpr.git && cd unq-inpr
+   cp .env.example .env
+   ```
+   Completar en `.env` por lo menos `APP_URL`, `ADMIN_EMAIL`, `ADMIN_NOMBRE` y `POSTGRES_PASSWORD` (una clave larga al azar: `openssl rand -hex 16`).
+3. Levantar:
+   ```bash
+   docker compose up -d --build
+   ```
+4. Con la base vacía se crea el admin de `ADMIN_EMAIL` con una contraseña temporal. Llega por mail si hay
+   `SMTP_URL`; si no, queda en la bandeja de salida:
+   ```bash
+   docker compose exec app sh -c 'cat /data/outbox/*'
+   ```
+
+## Backups
+
+- **Automático**: todos los días a `BACKUP_HORA` (por defecto 03:00) en `./backups/`, con rotación
+  (7 diarios, 4 semanales, 12 mensuales). Cada backup es una carpeta con `base.dump` y `contenido.tar.gz`,
+  y se verifica que el volcado se pueda leer.
+- **Ahora**: `scripts/backup.sh`
+- **Restaurar**: `scripts/restaurar.sh backups/diarios/<fecha>`. Reemplaza toda la base y el contenido;
+  antes hace un backup del estado actual por las dudas.
+- **Copia fuera de la máquina** (importante: un backup en el mismo disco no protege si el disco se rompe).
+  Por ejemplo, con [rclone](https://rclone.org) configurado contra Google Drive o S3, una tarea diaria a las 04:00:
+  ```bash
+  rclone sync ./backups remoto:plataforma-backups
+  ```
+  En macOS se puede programar con `crontab -e`: `0 4 * * * cd /ruta/unq-inpr && /opt/homebrew/bin/rclone sync ./backups remoto:plataforma-backups`
+- **Probar una restauración** una vez por mes (en otra máquina o en una copia).
+- Ver el historial de backups: `docker compose logs backup`.
+
+## Reinicios
+
+- Todos los servicios tienen `restart: unless-stopped`: si se caen se levantan solos, y arrancan cuando arranca Docker.
+- La app tiene chequeo de salud (`/api/salud`); `docker compose ps` muestra si está `healthy`.
+- Las sesiones están en la base: un reinicio no desloguea a nadie. Si la app está caída un momento, el
+  borrador del alumno queda en su navegador y se sube cuando vuelve.
+- Reiniciar a mano: `docker compose restart app`. Ver qué pasa: `docker compose logs -f app`.
+
+## Actualizar
+
+```bash
+scripts/actualizar.sh
+```
+
+Hace un backup, revisa que no haya tests editados desde la app sin subir al repo (si los hay, frena y
+dice cómo subirlos), baja el código nuevo, reconstruye y reinicia (~1 minuto sin servicio). Al arrancar,
+la app importa el contenido nuevo; si tuviera errores, sigue con la versión anterior y lo deja en el log.
+Los cambios de la base se aplican solos. Conviene actualizar fuera del horario de clase.
+
+Volver atrás: `git checkout <versión anterior> && scripts/actualizar.sh --sin-pull`, y si la base quedó
+incompatible, `scripts/restaurar.sh` con el backup que hizo la actualización.
+
+## Mac mini como servidor (prueba de concepto)
+
+- **Que no se duerma**: Ajustes → Energía: evitar el reposo automático y activar "Arrancar automáticamente
+  después de un corte de luz". Por terminal: `sudo pmset -a sleep 0 autorestart 1`.
+- **Docker al iniciar**: en OrbStack, Ajustes → "Start at login". Y que la sesión del usuario se abra sola
+  (Ajustes → Usuarios → inicio de sesión automático), porque OrbStack corre dentro de la sesión.
+- **Publicarlo sin abrir puertos** con un túnel de Cloudflare (HTTPS incluido, no expone tu IP):
+  1. Tener un dominio en Cloudflare (gratis si ya tenés uno; también sirve un subdominio).
+  2. En Cloudflare Zero Trust → Networks → Tunnels → Create a tunnel (tipo cloudflared). Copiar el token.
+  3. En el túnel, agregar un *public hostname* (ej. `inpr.tudominio.com`) apuntando a `http://app:3000`.
+  4. En `.env`: `TUNNEL_TOKEN=<token>` y `APP_URL=https://inpr.tudominio.com`.
+  5. `docker compose --profile tunel up -d`
+  Alternativa sin dominio propio: [Tailscale Funnel](https://tailscale.com/kb/1223/funnel).
+- **Mail**: una cuenta de Gmail con [contraseña de aplicación](https://support.google.com/accounts/answer/185833):
+  `SMTP_URL=smtps://cuenta%40gmail.com:<contraseña-de-aplicación>@smtp.gmail.com:465` (límite ~500 mails por día).
+- **Datos de alumnos**: antes de usar alumnos reales, consultarlo con la universidad.
+
+## Mudarse a otra máquina
+
+1. En la máquina nueva: instalar, clonar, copiar el `.env` (cambiar `APP_URL` si cambia el dominio) y `docker compose up -d --build`.
+2. En la vieja: `scripts/backup.sh` y `docker compose stop app` (desde acá no se pierde nada).
+3. Copiar la carpeta del último backup a la nueva y correr ahí `scripts/restaurar.sh backups/diarios/<fecha> --si`.
+4. Apuntar el dominio (o el túnel: mismo `TUNNEL_TOKEN`) a la máquina nueva.
+
+Que una sea ARM (Mac) y otra x86 no importa: la imagen se construye en cada máquina y el volcado no
+depende de la arquitectura.
+
+## Qué pedirle a la universidad
+
+- Máquina virtual Linux (Ubuntu 24.04 LTS): 2 vCPU, 4 GB de RAM, 40 GB de disco.
+- Acceso SSH con permiso para usar Docker (Docker Engine + compose instalados, o permiso para instalarlos).
+- Un subdominio con HTTPS (puertos 80/443, o detrás de su proxy).
+- Un relay SMTP institucional (o usuario y clave SMTP de una cuenta institucional).
+- Salida a internet hacia GitHub y Docker Hub.
+- Dónde guardar los backups fuera de la máquina (o si ya respaldan la VM).
+- Si hay una política sobre dónde pueden estar los datos de los alumnos.

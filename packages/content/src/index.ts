@@ -95,7 +95,8 @@ export function loadGuide(dir: string, opts: { verificarSoluciones?: boolean } =
 function listYaml(d: string): string[] {
   if (!existsSync(d)) return [];
   return readdirSync(d)
-    .filter((f) => f.endsWith('.yaml'))
+    // hidden files (macOS "._x.yaml" copies, editor backups) are not content
+    .filter((f) => f.endsWith('.yaml') && !f.startsWith('.'))
     .sort()
     .map((f) => join(d, f));
 }

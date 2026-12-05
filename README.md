@@ -59,6 +59,11 @@ cp .env.example .env   # completar APP_URL, ADMIN_EMAIL, SMTP_URL...
 docker compose up -d --build
 ```
 
+El compose también hace un **backup diario** (base + contenido) con rotación en `./backups/`. Scripts:
+`scripts/backup.sh` (ahora), `scripts/restaurar.sh <carpeta>` y `scripts/actualizar.sh` (backup, pull,
+reconstruir y reiniciar). Guía completa, con Mac mini, túnel de Cloudflare y mudanza a otra máquina:
+[docs/servidor-propio.md](docs/servidor-propio.md).
+
 Con la base vacía se crea el admin de `ADMIN_EMAIL` y le llega una contraseña temporal; en
 producción no se cargan los usuarios de prueba. Sin Docker: `npm ci && npm run build && npm start`.
 

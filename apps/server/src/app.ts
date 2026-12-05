@@ -41,6 +41,8 @@ export interface AppOptions {
   appUrl?: string;
   secureCookies?: boolean;
   logger?: boolean;
+  /** on startup, take the content from disk when it changed (production: updates bring new exercises) */
+  contenidoDesdeDisco?: boolean;
   /** built web app (apps/web/dist): served with fallback to index.html for client-side routes */
   webDir?: string;
 }
@@ -100,10 +102,42 @@ const SQL_COMENTARIOS = `SELECT c.id, c.tipo, c.linea_desde, c.linea_hasta, c.te
                          WHERE h.usuario_id = c.alumno_id AND h.ejercicio = c.ejercicio AND h.revision = 'to_review'), '-infinity') AS historico
   FROM comentarios c JOIN usuarios a ON a.id = c.autor_id WHERE c.alumno_id = $1 AND c.ejercicio = $2 ORDER BY c.id`;
 
+/** JSON with sorted keys and no undefined values: jsonb reorders keys, so plain stringify cannot compare. */
+function canonico(v: unknown): string {
+  const ord = (x: unknown): unknown =>
+    Array.isArray(x) ? x.map(ord) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, ord((x as Record<string, unknown>)[k])])) : x;
+  return JSON.stringify(ord(JSON.parse(JSON.stringify(v))));
+}
+
+/**
+ * Startup in production: if the content on disk changed (an update brought new exercises), it becomes the
+ * current version. If it has errors, the app keeps the last good version and logs why.
+ */
+export async function sincronizarContenido(db: Db, contentDir: string, log: (m: string) => void = console.log): Promise<Contenido> {
+  const { rows } = await db.query<{ id: number; guia: Guide }>('SELECT id, guia FROM contenido_versiones ORDER BY id DESC LIMIT 1');
+  const ultima = rows[0];
+  let cargado: ReturnType<typeof loadGuide>;
+  try {
+    cargado = loadGuide(contentDir, { verificarSoluciones: true });
+  } catch (e) {
+    cargado = { errors: [{ file: '?', message: (e as Error).message }] };
+  }
+  const { guide, errors } = cargado;
+  if (!guide) {
+    log('El contenido del disco tiene errores; sigo con la versión guardada:\n' + errors.map((e) => `${e.file}: ${e.message}`).join('\n'));
+    if (ultima) return new Contenido(ultima.guia, ultima.id);
+    throw new HttpError(400, 'El contenido tiene errores y no hay ninguna versión guardada.');
+  }
+  if (ultima && canonico(ultima.guia) === canonico(guide)) return new Contenido(ultima.guia, ultima.id);
+  const ins = await db.query<{ id: number }>('INSERT INTO contenido_versiones (guia) VALUES ($1) RETURNING id', [JSON.stringify(guide)]);
+  log(`Contenido actualizado desde el disco: versión ${ins.rows[0]!.id}.`);
+  return new Contenido(guide, ins.rows[0]!.id);
+}
+
 export async function buildApp(opts: AppOptions) {
   const { db, mailer } = opts;
   const appUrl = opts.appUrl ?? 'http://localhost:5173';
-  let contenido = await cargarContenido(db, opts.contentDir);
+  let contenido = opts.contenidoDesdeDisco ? await sincronizarContenido(db, opts.contentDir) : await cargarContenido(db, opts.contentDir);
 
   const app = Fastify({ logger: opts.logger ?? false, bodyLimit: 512 * 1024 });
   await app.register(cookie);

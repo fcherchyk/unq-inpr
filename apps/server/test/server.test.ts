@@ -1,8 +1,8 @@
-import { cpSync, mkdtempSync, readFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { buildApp } from '../src/app.ts';
+import { buildApp, sincronizarContenido } from '../src/app.ts';
 import { hashPassword } from '../src/auth.ts';
 import { migrate, openPglite, openPostgres, type Db } from '../src/db.ts';
 import { memoryMailer } from '../src/mailer.ts';
@@ -313,6 +313,27 @@ describe('forgot password', () => {
     const again = await app.inject({ method: 'POST', url: '/api/auth/restablecer', payload: { token: link[1], nueva: 'otra-clave-77' } });
     expect(again.statusCode).toBe(400);
     await login('olvido@x.test', 'nueva-clave-99');
+  });
+});
+
+describe('content on startup (production)', () => {
+  it('a new version is stored only when the disk changed; content with errors keeps the last good version', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'contenido-sync-'));
+    cpSync(contentDir, dir, { recursive: true });
+    const d = await openPglite();
+    await migrate(d);
+    const logs: string[] = [];
+    const v1 = await sincronizarContenido(d, dir, (m) => logs.push(m));
+    expect((await sincronizarContenido(d, dir, (m) => logs.push(m))).version).toBe(v1.version);
+    const f = join(dir, 'guia.yaml');
+    writeFileSync(f, readFileSync(f, 'utf8').replace(/titulo: .*/, 'titulo: Otra guía'));
+    const v2 = await sincronizarContenido(d, dir, (m) => logs.push(m));
+    expect(v2.version).toBeGreaterThan(v1.version);
+    expect(v2.guia.titulo).toBe('Otra guía');
+    writeFileSync(f, 'titulo: [roto');
+    expect((await sincronizarContenido(d, dir, (m) => logs.push(m))).version).toBe(v2.version);
+    expect(logs.at(-1)).toMatch(/errores/);
+    await d.close();
   });
 });
 

@@ -1,34 +1,76 @@
-# Entorno completo local o en un servidor propio: app + Postgres.
-#   cp .env.example .env   (y completar)
+# Servidor propio (Mac mini, servidor de la universidad, etc.): app + Postgres + backups nocturnos.
+#   cp .env.example .env      (y completar)
 #   docker compose up -d --build
+# Con túnel de Cloudflare (publicar sin abrir puertos):  docker compose --profile tunel up -d --build
+# Guía completa: docs/servidor-propio.md
+name: plataforma
+
 services:
   app:
     build: .
     restart: unless-stopped
     env_file: .env
     environment:
-      DATABASE_URL: postgres://plataforma:${POSTGRES_PASSWORD:-plataforma}@db:5432/plataforma
+      DATABASE_URL: postgres://plataforma:${POSTGRES_PASSWORD:?falta POSTGRES_PASSWORD en .env}@db:5432/plataforma
+      TZ: ${TZ:-America/Argentina/Buenos_Aires}
     ports:
       - "${PUERTO:-3000}:3000"
     volumes:
-      # los tests editados desde la app se escriben en content/: este volumen los conserva entre despliegues
+      # los tests editados desde la app se escriben en content/: este volumen los conserva entre actualizaciones
       - contenido:/app/content
+      # bandeja de salida de mails cuando no hay SMTP_URL
+      - datos:/data
     depends_on:
       db:
         condition: service_healthy
+
   db:
     image: postgres:17
     restart: unless-stopped
     environment:
       POSTGRES_USER: plataforma
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-plataforma}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: plataforma
+      TZ: ${TZ:-America/Argentina/Buenos_Aires}
     volumes:
       - postgres:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U plataforma"]
       interval: 5s
       retries: 10
+
+  # backup diario (base + contenido) en ./backups, con rotación: 7 diarios, 4 semanales, 12 mensuales
+  backup:
+    image: postgres:17
+    restart: unless-stopped
+    entrypoint: ["bash", "/scripts/programar.sh"]
+    environment:
+      PGHOST: db
+      PGUSER: plataforma
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: plataforma
+      BACKUP_HORA: ${BACKUP_HORA:-03:00}
+      TZ: ${TZ:-America/Argentina/Buenos_Aires}
+    volumes:
+      - ./backups:/backups
+      - ./scripts/servidor:/scripts:ro
+      - contenido:/contenido:ro
+      - contenido:/contenido-rw
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # opcional: publica la app con HTTPS por un túnel de Cloudflare, sin abrir puertos (TUNNEL_TOKEN en .env)
+  tunel:
+    image: cloudflare/cloudflared:latest
+    profiles: [tunel]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    depends_on: [app]
+
 volumes:
   postgres:
   contenido:
+  datos:
