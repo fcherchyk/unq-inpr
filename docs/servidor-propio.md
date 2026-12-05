@@ -43,10 +43,18 @@ El código de los alumnos **no** está en archivos: está en la base.
   El contenedor `drive` pisa en el Drive de una cuenta de Google dos carpetas, `ultimo-dia/` y `ultima-semana/`,
   cada vez que hay un backup nuevo. Se suben **cifrados** (también los nombres de archivo), con una frase que
   hay que guardar fuera de la máquina. Configurarlo una vez:
-  ```bash
-  scripts/configurar-drive.sh
-  ```
-  Pide la frase (Enter genera una), muestra un enlace para entrar con la cuenta de Google y deja todo andando.
+  1. **Acceso propio en Google Cloud** (el acceso compartido de rclone se retira en 2026), con la cuenta de
+     Google donde van los backups, en [console.cloud.google.com](https://console.cloud.google.com):
+     1. Crear un proyecto (por ejemplo `inpr-backups`).
+     2. Buscar **Google Drive API** y tocar **Habilitar**.
+     3. **Google Auth Platform → Comenzar**: nombre de la app, mail de asistencia, público **Externo**, mail de contacto.
+     4. **Público → Publicar app**. En modo "Prueba" Google corta el acceso a los 7 días.
+     5. **Clientes → Crear cliente → App de escritorio**. Anotar el ID y el secreto de cliente.
+  2. Correr el script: pide el ID y el secreto, la frase (Enter genera una) y muestra un enlace para entrar
+     con la cuenta de Google.
+     ```bash
+     scripts/configurar-drive.sh
+     ```
   El acceso queda en `rclone/rclone.conf` (no se sube al repo); Google solo le da acceso a los archivos que crea.
   En un servidor sin navegador, entrar con `ssh -L 53682:127.0.0.1:53682 servidor` y abrir el enlace en tu compu.
   Ver qué subió: `docker compose logs drive`.
