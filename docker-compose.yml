@@ -13,8 +13,11 @@ services:
     environment:
       DATABASE_URL: postgres://plataforma:${POSTGRES_PASSWORD:?falta POSTGRES_PASSWORD en .env}@db:5432/plataforma
       TZ: ${TZ:-America/Argentina/Buenos_Aires}
+      # la IP real del visitante llega en los encabezados del túnel o proxy (para el límite de intentos)
+      TRUST_PROXY: ${TRUST_PROXY:-1}
     ports:
-      - "${PUERTO:-3000}:3000"
+      # solo desde esta máquina: desde afuera se entra por el túnel (HTTPS). ESCUCHAR_EN=0.0.0.0 la abre a la red local
+      - "${ESCUCHAR_EN:-127.0.0.1}:${PUERTO:-3000}:3000"
     volumes:
       # los tests editados desde la app se escriben en content/: este volumen los conserva entre actualizaciones
       - contenido:/app/content

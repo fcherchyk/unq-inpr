@@ -87,6 +87,28 @@ incompatible, `scripts/restaurar.sh` con el backup que hizo la actualización.
   `SMTP_URL=smtps://cuenta%40gmail.com:<contraseña-de-aplicación>@smtp.gmail.com:465` (límite ~500 mails por día).
 - **Datos de alumnos**: antes de usar alumnos reales, consultarlo con la universidad.
 
+## Seguridad al publicarla
+
+Lo que ya hace la app:
+- **Límite de intentos**: 5 contraseñas mal por cuenta o 20 por IP en 15 minutos bloquean esa cuenta o IP
+  durante 15 minutos; lo mismo con los enlaces de "Olvidé mi contraseña" inválidos. Detrás del túnel la IP
+  real sale de los encabezados de Cloudflare (`TRUST_PROXY=1`, el valor por defecto en docker-compose).
+  Los contadores están en memoria: reiniciar la app los borra.
+- **Solo local**: el puerto 3000 escucha en `127.0.0.1`; desde afuera se entra únicamente por el túnel, con
+  HTTPS. `ESCUCHAR_EN=0.0.0.0` en `.env` la abre a la red local (sin HTTPS: solo si hay un proxy en otra máquina).
+- **Encabezados de seguridad**: política de contenido (solo scripts propios, Google Fonts y el video de YouTube),
+  no se puede meter en un marco de otra página, y con HTTPS el navegador no vuelve a usar HTTP (HSTS).
+- Sesión que no se recuerda al cerrar el navegador y vence a los 30 minutos sin actividad.
+
+Lo que tenés que hacer vos:
+- `APP_URL` con `https://` (cookies seguras y HSTS).
+- Contraseñas largas para todas las cuentas de staff; nada de claves de prueba.
+- Mientras sea una prueba, poner **Cloudflare Access** delante (Zero Trust → Access → Applications): solo
+  entran los emails que autorices, con un código por mail. Gratis hasta 50 usuarios.
+- En la máquina: FileVault, actualizaciones automáticas, firewall de macOS, Docker/OrbStack al día.
+- Backups fuera de la máquina y cifrados (tienen el código de los alumnos y los hashes de las contraseñas),
+  por ejemplo con `rclone crypt`.
+
 ## Mudarse a otra máquina
 
 1. En la máquina nueva: instalar, clonar, copiar el `.env` (cambiar `APP_URL` si cambia el dominio) y `docker compose up -d --build`.

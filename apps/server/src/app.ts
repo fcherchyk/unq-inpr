@@ -24,6 +24,7 @@ import {
 } from './auth.ts';
 import type { Db } from './db.ts';
 import { accessMail, resetMail, type Mailer } from './mailer.ts';
+import { LimiteIntentos, encabezadosSeguridad, ipCliente, minutos } from './seguridad.ts';
 import {
   Contenido,
   calcularEstados,
@@ -46,6 +47,10 @@ export interface AppOptions {
   contenidoDesdeDisco?: boolean;
   /** built web app (apps/web/dist): served with fallback to index.html for client-side routes */
   webDir?: string;
+  /** behind a tunnel or reverse proxy: take the visitor's IP from CF-Connecting-IP / X-Forwarded-For */
+  confiarProxy?: boolean;
+  /** failed attempts allowed in 15 minutes, per account and per IP (tests lower them) */
+  limites?: { porCuenta?: number; porIp?: number };
 }
 
 declare module 'fastify' {
@@ -144,6 +149,21 @@ export async function buildApp(opts: AppOptions) {
   await app.register(cookie);
   app.decorateRequest('user', null);
 
+  const encabezados = encabezadosSeguridad(!!opts.secureCookies);
+  app.addHook('onSend', async (_req, reply) => {
+    reply.headers(encabezados);
+  });
+
+  // brute force: failed logins per account and per IP, and password-reset requests per IP
+  const VENTANA = 15 * 60_000;
+  const fallosCuenta = new LimiteIntentos(opts.limites?.porCuenta ?? 5, VENTANA);
+  const fallosIp = new LimiteIntentos(opts.limites?.porIp ?? 20, VENTANA);
+  const pedidosIp = new LimiteIntentos(opts.limites?.porIp ?? 20, VENTANA);
+  const ip = (req: FastifyRequest) => ipCliente(req, !!opts.confiarProxy);
+  const frenar = (ms: number) => {
+    if (ms) fail(429, `Demasiados intentos. Probá de nuevo en ${minutos(ms)} minuto${minutos(ms) === 1 ? '' : 's'}.`, 'DEMASIADOS_INTENTOS');
+  };
+
   app.setErrorHandler((err, _req, reply) => {
     if (err instanceof HttpError) return reply.code(err.status).send({ error: err.message, code: err.code });
     const status = (err as { statusCode?: number }).statusCode;
@@ -215,13 +235,20 @@ export async function buildApp(opts: AppOptions) {
     const b = body(z.object({ usuario: z.string().optional(), email: z.string().optional(), password: z.string() }), req);
     const id = (b.usuario ?? b.email ?? '').trim().toLowerCase();
     const password = b.password;
+    const claveIp = ip(req);
+    frenar(Math.max(fallosIp.bloqueo(claveIp), fallosCuenta.bloqueo(id)));
     const { rows } = await db.query<{ id: number; password_hash: string | null; password_temporal: boolean; vencida: boolean; activo: boolean }>(
       `SELECT id, password_hash, password_temporal, activo, (password_temporal AND password_expira < now()) AS vencida
          FROM usuarios WHERE ${id.includes('@') ? 'email' : 'usuario'} = $1`,
       [id],
     );
     const u = rows[0];
-    if (!u || !u.activo || !(await verifyPassword(password, u.password_hash))) fail(401, 'Usuario o contraseña incorrectos.');
+    if (!u || !u.activo || !(await verifyPassword(password, u.password_hash))) {
+      fallosIp.fallo(claveIp);
+      fallosCuenta.fallo(id);
+      fail(401, 'Usuario o contraseña incorrectos.');
+    }
+    fallosCuenta.limpiar(id);
     if (u!.vencida) fail(401, 'Tu contraseña temporal venció. Pedile a la cátedra que te reenvíe el acceso.', 'PASSWORD_VENCIDA');
     const token = await createSession(db, u!.id);
     setCookie(reply, token);
@@ -271,6 +298,8 @@ export async function buildApp(opts: AppOptions) {
    */
   app.post('/api/auth/olvide', async (req) => {
     const { email } = body(z.object({ email: z.string().trim().toLowerCase() }), req);
+    frenar(pedidosIp.bloqueo(ip(req)));
+    pedidosIp.fallo(ip(req));
     // accepts the email or the username; a user without an email cannot get the link
     const u = (await db.query<{ id: number; nombre: string; email: string }>(
       `SELECT id, nombre, email FROM usuarios WHERE (email = $1 OR usuario = $1) AND email IS NOT NULL AND activo`,
@@ -292,11 +321,12 @@ export async function buildApp(opts: AppOptions) {
     const { token, nueva } = body(z.object({ token: z.string().min(10), nueva: z.string() }), req);
     const problem = passwordProblem(nueva);
     if (problem) fail(400, problem);
+    frenar(fallosIp.bloqueo(ip(req)));
     const r = (await db.query<{ usuario_id: number }>(
       `SELECT r.usuario_id FROM restablecer_password r JOIN usuarios u ON u.id = r.usuario_id
         WHERE r.token_hash = $1 AND r.usado IS NULL AND r.expira > now() AND u.activo`,
       [hashToken(token)],
-    )).rows[0] ?? fail(400, 'El enlace no es válido o ya venció. Pedí uno nuevo desde "Olvidé mi contraseña".', 'TOKEN_INVALIDO');
+    )).rows[0] ?? (fallosIp.fallo(ip(req)), fail(400, 'El enlace no es válido o ya venció. Pedí uno nuevo desde "Olvidé mi contraseña".', 'TOKEN_INVALIDO'));
     await db.transaction(async (tx) => {
       await tx.query('UPDATE restablecer_password SET usado = now() WHERE usuario_id = $1 AND usado IS NULL', [r.usuario_id]);
       await tx.query('UPDATE usuarios SET password_hash = $2, password_temporal = false, password_expira = NULL WHERE id = $1', [r.usuario_id, await hashPassword(nueva)]);

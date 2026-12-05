@@ -431,3 +431,61 @@ describe('Gobstones Jr blocks activities', () => {
     await db2.close();
   }, 60_000);
 });
+
+describe('public exposure: attempt limits and security headers', () => {
+  it('blocks an account after repeated failures, even from different IPs; a success clears the count', async () => {
+    const app3 = await buildApp({ db, mailer, contentDir, confiarProxy: true, limites: { porCuenta: 3, porIp: 100 } });
+    await user('lim1@x.test', 'alumno');
+    await user('lim2@x.test', 'alumno');
+    const intento = (email: string, password: string, ip: string) =>
+      app3.inject({ method: 'POST', url: '/api/auth/login', payload: { usuario: email, password }, headers: { 'cf-connecting-ip': ip } });
+
+    // a success in between resets the account's count
+    expect((await intento('lim1@x.test', 'mal', '10.0.0.1')).statusCode).toBe(401);
+    expect((await intento('lim1@x.test', 'mal', '10.0.0.2')).statusCode).toBe(401);
+    expect((await intento('lim1@x.test', 'clave-1234', '10.0.0.3')).statusCode).toBe(200);
+    for (const ip of ['10.0.0.4', '10.0.0.5', '10.0.0.6']) expect((await intento('LIM1@x.test', 'mal', ip)).statusCode).toBe(401);
+    const bloqueada = await intento('lim1@x.test', 'clave-1234', '10.0.0.7');
+    expect(bloqueada.statusCode).toBe(429);
+    expect(bloqueada.json().error).toMatch(/Demasiados intentos.*15 minutos/);
+    // other accounts are not affected
+    expect((await intento('lim2@x.test', 'clave-1234', '10.0.0.7')).statusCode).toBe(200);
+    await app3.close();
+  });
+
+  it('blocks an IP after repeated failures; the IP comes from the proxy and cannot be forged', async () => {
+    const app4 = await buildApp({ db, mailer, contentDir, confiarProxy: true, limites: { porCuenta: 100, porIp: 3 } });
+    const intento = (email: string, xff: string) =>
+      app4.inject({ method: 'POST', url: '/api/auth/login', payload: { usuario: email, password: 'clave-1234' }, headers: { 'x-forwarded-for': xff } });
+    for (const n of ['a', 'b', 'c']) expect((await intento(`nadie-${n}@x.test`, '5.5.5.5')).statusCode).toBe(401);
+    // the IP is blocked even for a right password, and a forged first X-Forwarded-For entry does not help
+    expect((await intento('lim2@x.test', '5.5.5.5')).statusCode).toBe(429);
+    expect((await intento('lim2@x.test', '1.2.3.4, 5.5.5.5')).statusCode).toBe(429);
+    expect((await intento('lim2@x.test', '6.6.6.6')).statusCode).toBe(200);
+
+    // invalid reset links count as failures too
+    const r = await app4.inject({ method: 'POST', url: '/api/auth/restablecer', payload: { token: 'x'.repeat(20), nueva: 'una-clave-larga-9' }, headers: { 'x-forwarded-for': '5.5.5.5' } });
+    expect(r.statusCode).toBe(429);
+    await app4.close();
+  });
+
+  it('limits password reset requests per IP', async () => {
+    const app5 = await buildApp({ db, mailer, contentDir, limites: { porIp: 2 } });
+    const pedir = () => app5.inject({ method: 'POST', url: '/api/auth/olvide', payload: { email: 'nadie@x.test' } });
+    expect((await pedir()).statusCode).toBe(200);
+    expect((await pedir()).statusCode).toBe(200);
+    expect((await pedir()).statusCode).toBe(429);
+    await app5.close();
+  });
+
+  it('sends security headers; HSTS only over https', async () => {
+    const r = await app.inject({ method: 'GET', url: '/api/salud' });
+    expect(r.headers['content-security-policy']).toMatch(/default-src 'self'.*frame-ancestors 'none'/);
+    expect(r.headers['x-frame-options']).toBe('DENY');
+    expect(r.headers['x-content-type-options']).toBe('nosniff');
+    expect(r.headers['strict-transport-security']).toBeUndefined();
+    const app6 = await buildApp({ db, mailer, contentDir, secureCookies: true });
+    expect((await app6.inject({ method: 'GET', url: '/api/salud' })).headers['strict-transport-security']).toMatch(/max-age/);
+    await app6.close();
+  });
+});

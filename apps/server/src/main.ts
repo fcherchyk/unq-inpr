@@ -44,7 +44,7 @@ if (prod) {
   if (locales.length) console.log('Usuarios de apps/server/dev-seed.local.json: ' + locales.join(', '));
 }
 
-const app = await buildApp({ db, mailer, contentDir, appUrl, logger: prod, secureCookies: appUrl.startsWith('https://'), webDir: prod ? webDir : undefined, contenidoDesdeDisco: prod });
+const app = await buildApp({ db, mailer, contentDir, appUrl, logger: prod, secureCookies: appUrl.startsWith('https://'), webDir: prod ? webDir : undefined, contenidoDesdeDisco: prod, confiarProxy: process.env.TRUST_PROXY === '1' });
 if (process.argv.includes('--solo-seed')) {
   await db.close();
   process.exit(0);
