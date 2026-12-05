@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { fecha, get, post, put, type Aviso } from '../api.ts';
 
-const ICONO: Record<Aviso['tipo'], string> = { comentario: '💬', respuesta: '↩️', revision: '📋' };
+const ICONO: Record<Aviso['tipo'], string> = { comentario: '💬', respuesta: '↩️', revision: '📋', compartido: '📎', vivo: '🔴' };
 
 export function Avisos() {
   const [d, setD] = useState<{ avisos: Aviso[]; mail: boolean; tieneEmail: boolean } | null>(null);

@@ -812,3 +812,113 @@ describe('library and primitives', () => {
     expect(r.resultado.diagnostics.some((d: { message: string }) => /PonerUnaDeCada/.test(d.message))).toBe(false);
   });
 });
+
+describe('pages, shared solutions and live classes', () => {
+  async function conCurso(email: string, curso: string) {
+    await user(email, 'alumno');
+    const { rows } = await db.query<{ id: number }>('SELECT id FROM usuarios WHERE email = $1', [email]);
+    await db.query('INSERT INTO cursos (nombre) VALUES ($1) ON CONFLICT DO NOTHING', [curso]);
+    await db.query('INSERT INTO alumnos_cursos (usuario_id, curso_id) SELECT $1, id FROM cursos WHERE nombre = $2', [rows[0]!.id, curso]);
+    return rows[0]!.id;
+  }
+  beforeAll(async () => {
+    await user('adm2@x.test', 'admin');
+    await user('doc2@x.test', 'docente');
+    await user('zoe@x.test', 'alumno');
+  });
+
+  it('the admin edits the pages; everyone reads them; the news show in the bell poll', async () => {
+    const admin = await login('adm2@x.test');
+    const ana = await login('zoe@x.test');
+    const ps = (await ana('GET', '/api/paginas')).json().paginas as { slug: string; vacia: boolean }[];
+    expect(ps.map((p) => p.slug)).toEqual(['novedades', 'bienvenida', 'accesos', 'reglamento']);
+    expect((await ana('GET', '/api/avisos/sin-leer')).json().novedades).toBeNull();
+    expect((await ana('PUT', '/api/admin/paginas/bienvenida', { titulo: 'Hola', texto: 'x' })).statusCode).toBe(403);
+    expect((await admin('PUT', '/api/admin/paginas/bienvenida', { titulo: '¡Bienvenidos!', texto: '# Hola\n\nArrancamos.' })).statusCode).toBe(200);
+    expect((await ana('GET', '/api/paginas/bienvenida')).json()).toMatchObject({ titulo: '¡Bienvenidos!', texto: '# Hola\n\nArrancamos.' });
+    await admin('PUT', '/api/admin/paginas/novedades', { titulo: 'Cambió el horario del jueves', texto: 'Ahora es a las 18.' });
+    expect((await ana('GET', '/api/avisos/sin-leer')).json().novedades.titulo).toBe('Cambió el horario del jueves');
+    expect((await admin('PUT', '/api/admin/paginas/otra', { titulo: 'x', texto: '' })).statusCode).toBe(404);
+  });
+
+  it('a student shares a solution with a classmate or their course; it shows under the exercise, read-only', async () => {
+    const eva = await conCurso('eva@x.test', 'Noche');
+    const max = await conCurso('max@x.test', 'Noche');
+    await conCurso('ugo@x.test', 'Tarde');
+    const L = await login('eva@x.test');
+    const M = await login('max@x.test');
+    const U = await login('ugo@x.test');
+    const dest = (await L('GET', '/api/destinos')).json();
+    expect(dest.cursos.map((c: { nombre: string }) => c.nombre)).toEqual(['Noche']);
+    const nombres = dest.usuarios.map((u: { nombre: string }) => u.nombre);
+    expect(nombres).toContain('max');
+    expect(nombres).toContain('doc2');
+    expect(nombres).not.toContain('ugo'); // another course
+    const ugo = (await db.query<{ id: number }>(`SELECT id FROM usuarios WHERE email = 'ugo@x.test'`)).rows[0]!.id;
+    expect((await L('POST', '/api/ejercicios/p1-moviendo-bolitas/compartir', { codigo: 'program {}', usuarios: [ugo] })).statusCode).toBe(403);
+
+    const r = await L('POST', '/api/ejercicios/p1-moviendo-bolitas/compartir', { codigo: 'program {\n  Poner(Rojo)\n}', usuarios: [max] });
+    expect(r.json().personas).toBe(1);
+    const id = r.json().id;
+    const g = (await M('GET', '/api/guia')).json();
+    const ej = g.unidades[0].ejercicios.find((e: { slug: string }) => e.slug === 'p1-moviendo-bolitas');
+    expect(ej.compartidos).toEqual([expect.objectContaining({ id, autor: 'eva', propio: false })]);
+    expect((await M('GET', `/api/compartidos/${id}`)).json()).toMatchObject({ autor: 'eva', codigo: 'program {\n  Poner(Rojo)\n}', con: ['max'] });
+    expect((await M('GET', '/api/avisos')).json().avisos[0]).toMatchObject({ tipo: 'compartido', link: `/compartido/${id}` });
+    expect((await U('GET', `/api/compartidos/${id}`)).statusCode).toBe(404);
+    // only the author can stop sharing
+    expect((await M('DELETE', `/api/compartidos/${id}`)).statusCode).toBe(404);
+
+    // with the whole course: ugo (another course) does not see it
+    const r2 = await L('POST', '/api/ejercicios/p1-moviendo-bolitas/compartir', { codigo: 'program {}', cursos: [dest.cursos[0].id] });
+    expect(r2.json().personas).toBe(1);
+    expect((await M('GET', `/api/compartidos/${r2.json().id}`)).statusCode).toBe(200);
+    expect((await U('GET', `/api/compartidos/${r2.json().id}`)).statusCode).toBe(404);
+    expect((await L('DELETE', `/api/compartidos/${id}`)).statusCode).toBe(200);
+    expect((await M('GET', `/api/compartidos/${id}`)).statusCode).toBe(404);
+    expect(eva).toBeGreaterThan(0);
+  });
+
+  it('live class: invited people watch, the teacher passes the control, only the holder edits', async () => {
+    const doc = await login('doc2@x.test');
+    const M = await login('max@x.test');
+    const U = await login('ugo@x.test');
+    const max = (await db.query<{ id: number }>(`SELECT id FROM usuarios WHERE email = 'max@x.test'`)).rows[0]!.id;
+    const ugo = (await db.query<{ id: number }>(`SELECT id FROM usuarios WHERE email = 'ugo@x.test'`)).rows[0]!.id;
+    const noche = (await db.query<{ id: number }>(`SELECT id FROM cursos WHERE nombre = 'Noche'`)).rows[0]!.id;
+    expect((await M('POST', '/api/vivo', { ejercicio: 'p1-moviendo-bolitas', cursos: [noche] })).statusCode).toBe(403);
+
+    const r = await doc('POST', '/api/vivo', { ejercicio: 'p1-moviendo-bolitas', codigo: 'program {\n}', cursos: [noche] });
+    const id = r.json().id;
+    expect((await M('GET', '/api/avisos/sin-leer')).json().vivo).toEqual([expect.objectContaining({ id, docente: 'doc2' })]);
+    expect((await U('GET', `/api/vivo/${id}`)).statusCode).toBe(404); // not invited
+    const visto = (await M('GET', `/api/vivo/${id}`)).json();
+    expect(visto).toMatchObject({ codigo: 'program {\n}', control: { nombre: 'doc2' }, activa: true });
+    expect(visto.ejercicio.slug).toBe('p1-moviendo-bolitas');
+    // the code comes only when it changed
+    expect((await M('GET', `/api/vivo/${id}?v=${visto.version}`)).json().codigo).toBeUndefined();
+
+    expect((await M('PUT', `/api/vivo/${id}/codigo`, { codigo: 'x' })).statusCode).toBe(409);
+    const v1 = (await doc('PUT', `/api/vivo/${id}/codigo`, { codigo: 'program {\n  Poner(Rojo)\n}' })).json().version;
+    expect((await M('GET', `/api/vivo/${id}?v=${visto.version}`)).json()).toMatchObject({ version: v1, codigo: 'program {\n  Poner(Rojo)\n}' });
+
+    // only someone present can get the control; the teacher invites ugo later
+    expect((await doc('POST', `/api/vivo/${id}/control`, { usuario: ugo })).statusCode).toBe(400);
+    expect((await doc('POST', `/api/vivo/${id}/invitar`, { usuarios: [ugo] })).json().personas).toBe(1);
+    expect((await U('GET', `/api/vivo/${id}`)).statusCode).toBe(200);
+    expect((await M('POST', `/api/vivo/${id}/control`, { usuario: max })).statusCode).toBe(403);
+    expect((await doc('POST', `/api/vivo/${id}/control`, { usuario: max })).statusCode).toBe(200);
+    expect((await doc('PUT', `/api/vivo/${id}/codigo`, { codigo: 'y' })).statusCode).toBe(409);
+    expect((await M('PUT', `/api/vivo/${id}/codigo`, { codigo: 'program {\n  Poner(Azul)\n}' })).statusCode).toBe(200);
+    const estado = (await U('GET', `/api/vivo/${id}`)).json();
+    expect(estado).toMatchObject({ control: { nombre: 'max' }, codigo: 'program {\n  Poner(Azul)\n}' });
+    expect(estado.presentes.map((p: { nombre: string }) => p.nombre)).toEqual(expect.arrayContaining(['doc2', 'max', 'ugo']));
+    // the holder gives it back; only the teacher ends the class
+    const docenteId = estado.docente.id;
+    expect((await M('POST', `/api/vivo/${id}/control`, { usuario: docenteId })).statusCode).toBe(200);
+    expect((await M('POST', `/api/vivo/${id}/terminar`)).statusCode).toBe(403);
+    expect((await doc('POST', `/api/vivo/${id}/terminar`)).statusCode).toBe(200);
+    expect((await M('GET', `/api/vivo/${id}`)).json().activa).toBe(false);
+    expect((await M('GET', '/api/avisos/sin-leer')).json().vivo).toEqual([]);
+  });
+});

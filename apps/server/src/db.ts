@@ -200,6 +200,62 @@ const MIGRATIONS: string[] = [
     PRIMARY KEY (usuario_id, ejercicio, pista)
   );
   `,
+  /* 008: páginas de texto (bienvenida, accesos, reglamento, novedades), resoluciones compartidas y clases en vivo */ `
+  CREATE TABLE paginas (
+    slug text PRIMARY KEY,
+    titulo text NOT NULL,
+    texto text NOT NULL DEFAULT '',
+    orden int NOT NULL DEFAULT 0,
+    actualizado timestamptz NOT NULL DEFAULT now(),
+    actualizado_por int REFERENCES usuarios(id) ON DELETE SET NULL
+  );
+  INSERT INTO paginas (slug, titulo, orden) VALUES
+    ('bienvenida', 'Bienvenida', 1),
+    ('accesos', 'Accesos y canales de comunicación', 2),
+    ('reglamento', 'Reglamento de la cursada', 3),
+    ('novedades', 'Novedades', 0);
+  CREATE TABLE compartidos (
+    id serial PRIMARY KEY,
+    autor_id int NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    ejercicio text NOT NULL,
+    codigo text NOT NULL,
+    creado timestamptz NOT NULL DEFAULT now()
+  );
+  CREATE INDEX compartidos_ejercicio ON compartidos (ejercicio);
+  CREATE TABLE compartidos_con (
+    compartido_id int NOT NULL REFERENCES compartidos(id) ON DELETE CASCADE,
+    usuario_id int REFERENCES usuarios(id) ON DELETE CASCADE,
+    curso_id int REFERENCES cursos(id) ON DELETE CASCADE,
+    CHECK ((usuario_id IS NULL) <> (curso_id IS NULL))
+  );
+  CREATE INDEX compartidos_con_compartido ON compartidos_con (compartido_id);
+  CREATE TABLE vivo (
+    id serial PRIMARY KEY,
+    docente_id int NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    ejercicio text NOT NULL,
+    codigo text NOT NULL DEFAULT '',
+    version int NOT NULL DEFAULT 0,
+    control_id int REFERENCES usuarios(id) ON DELETE SET NULL,
+    activa boolean NOT NULL DEFAULT true,
+    creado timestamptz NOT NULL DEFAULT now(),
+    terminada timestamptz
+  );
+  CREATE TABLE vivo_invitados (
+    vivo_id int NOT NULL REFERENCES vivo(id) ON DELETE CASCADE,
+    usuario_id int REFERENCES usuarios(id) ON DELETE CASCADE,
+    curso_id int REFERENCES cursos(id) ON DELETE CASCADE,
+    CHECK ((usuario_id IS NULL) <> (curso_id IS NULL))
+  );
+  CREATE INDEX vivo_invitados_vivo ON vivo_invitados (vivo_id);
+  CREATE TABLE vivo_presentes (
+    vivo_id int NOT NULL REFERENCES vivo(id) ON DELETE CASCADE,
+    usuario_id int NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    visto timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (vivo_id, usuario_id)
+  );
+  ALTER TABLE avisos DROP CONSTRAINT avisos_tipo_check;
+  ALTER TABLE avisos ADD CONSTRAINT avisos_tipo_check CHECK (tipo IN ('comentario', 'respuesta', 'revision', 'compartido', 'vivo'));
+  `,
 ];
 
 export async function migrate(db: Db): Promise<void> {

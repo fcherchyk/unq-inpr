@@ -381,3 +381,49 @@ ul.avisos .cuando { white-space: nowrap; }
 
 .aviso-indent { margin: 0 0 .3rem; padding: .2rem .6rem; background: var(--warn-soft); color: var(--warn); border-radius: 4px; }
 .avisos-estilo .linea { background: var(--warn-soft); }
+
+/* ───── páginas de la cursada y novedades ───── */
+.botones-paginas { display: flex; flex-wrap: wrap; gap: .5rem; margin: -.2rem 0 1.2rem; }
+.boton-pagina { padding: .45rem .9rem; border: 1px solid var(--line); border-radius: var(--r-btn); background: var(--card); color: var(--ink, inherit); font-weight: 600; text-decoration: none; }
+.boton-pagina:hover { background: var(--subtle); }
+.boton-pagina.vacia { border-style: dashed; color: var(--muted); font-weight: 400; }
+.banner-novedades { display: flex; align-items: center; gap: .7rem; padding: .6rem 1.2rem; background: var(--accent); color: #fff; font-size: .98rem; }
+.banner-novedades .etiqueta { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; background: rgba(255,255,255,.2); padding: .1rem .5rem; border-radius: var(--r-chip); }
+.banner-novedades a { color: #fff; }
+.banner-novedades .titulo-nov { font-weight: 700; text-decoration: none; }
+.banner-novedades .leer { margin-left: auto; white-space: nowrap; }
+.banner-novedades .cerrar { color: #fff; opacity: .8; font-size: 1rem; }
+.banner-vivo { padding: .5rem 1.2rem; background: var(--bad-soft); border-bottom: 1px solid #cf222e44; text-align: center; }
+.banner-vivo .punto, .en-vivo { color: var(--bad); }
+.banner-vivo .punto::before { content: '●'; animation: latido 1.4s infinite; }
+@keyframes latido { 50% { opacity: .3; } }
+.pagina { max-width: 46rem; }
+.tabs.secundarias { margin-top: .5rem; }
+.editar-pagina label { display: block; margin: .6rem 0; }
+.editar-pagina input { display: block; width: 100%; max-width: 40rem; }
+.md-editor { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.md-editor textarea { width: 100%; font-family: ui-monospace, monospace; font-size: .9rem; }
+.md-preview { max-height: 26rem; overflow: auto; margin-top: .2rem; }
+@media (max-width: 800px) { .md-editor { grid-template-columns: 1fr; } }
+.acciones { display: flex; align-items: center; gap: .6rem; margin-top: .6rem; flex-wrap: wrap; }
+
+/* ───── compartir y clase en vivo ───── */
+.toolbar-extra { margin-left: auto; display: inline-flex; gap: .4rem; }
+.panel-compartir { margin: .5rem 0; }
+.panel-compartir h3 { margin-top: 0; }
+.destinos fieldset { border: 1px solid var(--line); border-radius: 6px; margin: .5rem 0; padding: .4rem .7rem; }
+.destinos .opcion { display: flex; align-items: center; gap: .4rem; padding: .1rem 0; }
+.destinos input[type=search] { width: 100%; margin: .2rem 0 .4rem; }
+.lista-personas { max-height: 12rem; overflow: auto; }
+.compartido-link { padding: 0 .5rem .3rem 2.6rem; font-size: .9rem; list-style: none; }
+.enunciado-plegado { margin: .5rem 0; }
+.enunciado-plegado summary { cursor: pointer; font-weight: 600; }
+.vista-codigo .editor-bloques { height: 460px; }
+.vivo-head h1 { margin-bottom: .2rem; }
+.quien-escribe { color: var(--accent); }
+.vivo-cuerpo { display: grid; grid-template-columns: 1fr 16rem; gap: 1rem; align-items: start; }
+@media (max-width: 900px) { .vivo-cuerpo { grid-template-columns: 1fr; } }
+.vivo-lado h3 { margin-top: 0; }
+.presentes { list-style: none; padding: 0; margin: 0 0 .8rem; }
+.presentes li { display: flex; justify-content: space-between; align-items: center; gap: .4rem; padding: .25rem 0; border-bottom: 1px solid var(--line); }
+.vivo-lado > button { display: block; width: 100%; margin-top: .5rem; }

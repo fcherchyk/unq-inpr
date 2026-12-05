@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ESTADO_TXT, REVISION_TXT, get, type Estado, type Revision } from '../api.ts';
+import { ESTADO_TXT, REVISION_TXT, fecha, get, type Estado, type Revision } from '../api.ts';
 import { useAuth } from '../auth.tsx';
 import { Codigo } from '../components/Codigo.tsx';
 import { Markdown } from '../components/Markdown.tsx';
 import { Icono, type NombreIcono } from '../components/Icono.tsx';
+import { BotonesPaginas } from './Colaboracion.tsx';
 
 interface Slide { titulo: string; puntos: string[]; codigo?: string }
 interface Video { youtube: string; titulo: string; duracion?: string; capitulos: { t: string; titulo: string }[]; diapositivas: Slide[] }
-interface EjItem { slug: string; titulo: string; seccion?: string; borrador: boolean; estado: Estado; revision: Revision | null; entregas: number }
+interface EjItem { slug: string; titulo: string; seccion?: string; borrador: boolean; estado: Estado; revision: Revision | null; entregas: number; compartidos?: { id: number; autor: string; propio: boolean; creado: string }[] }
 interface Unidad {
   slug: string; numero: number; titulo: string; resumen: string; guia?: string; herramientas: string[]; abierta: boolean; abiertaAlumnos?: boolean;
   videos: Video[]; actividades_papel: { titulo: string; enunciado: string }[]; ejercicios: EjItem[];
@@ -89,6 +90,7 @@ export function Guia() {
   return (
     <div className="guia">
       <h1>{g.titulo}</h1>
+      <BotonesPaginas />
       {g.unidades.map((u) => {
         const hechos = u.ejercicios.filter((e) => e.estado === 'tests_ok').length;
         const open = abierta === u.slug;
@@ -129,7 +131,13 @@ export function Guia() {
                         {e.revision && <span className={'flag ' + e.revision}>{REVISION_TXT[e.revision]}</span>}
                       </li>
                     );
-                    return [seccion, item];
+                    const compartidos = (e.compartidos ?? []).map((c) => (
+                      <li key={'c' + c.id} className="compartido-link">
+                        <Link to={`/compartido/${c.id}`}>↳ Resolución compartida por {c.propio ? 'vos' : c.autor}</Link>
+                        <span className="muted small"> · solo lectura · {fecha(c.creado)}</span>
+                      </li>
+                    ));
+                    return [seccion, item, ...compartidos];
                   })}
                 </ol>
                 {u.actividades_papel.length > 0 && (

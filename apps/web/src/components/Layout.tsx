@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { ROL_TXT, getFondo } from '../api.ts';
 import { useAuth } from '../auth.tsx';
 import { Logo } from './Logo.tsx';
@@ -8,7 +8,9 @@ import { OfflineBanner } from './OfflineBanner.tsx';
 
 export function Layout() {
   const { usuario, salir } = useAuth();
-  const sinLeer = useSinLeer(!!usuario);
+  const { sinLeer, novedades, vivo } = useSinLeer(!!usuario);
+  const { pathname } = useLocation();
+  const [cerradas, setCerradas] = useState(() => localStorage.getItem('novedades-cerradas'));
   if (!usuario) return null;
   const r = usuario.rol;
   return (
@@ -41,6 +43,20 @@ export function Layout() {
           entrá con ella y borrá esta.
         </div>
       )}
+      {novedades && cerradas !== novedades.actualizado && (
+        <div className="banner-novedades" role="status">
+          <span className="etiqueta">Novedades</span>
+          <Link to="/pagina/novedades" className="titulo-nov">{novedades.titulo}</Link>
+          <Link to="/pagina/novedades" className="leer">Leer →</Link>
+          <button className="link cerrar" aria-label="Ocultar hasta la próxima novedad" title="Ocultar hasta la próxima novedad" onClick={() => { localStorage.setItem('novedades-cerradas', novedades.actualizado); setCerradas(novedades.actualizado); }}>✕</button>
+        </div>
+      )}
+      {vivo.filter((v) => pathname !== `/vivo/${v.id}`).map((v) => (
+        <div key={v.id} className="banner-vivo" role="status">
+          <span className="punto" aria-hidden /> {v.propia ? <>Tu clase en vivo sigue abierta: «{v.titulo}».</> : <><b>{v.docente}</b> está dando una clase en vivo: «{v.titulo}».</>}{' '}
+          <Link to={`/vivo/${v.id}`}>{v.propia ? 'Volver' : 'Unirme'} →</Link>
+        </div>
+      ))}
       <main>
         <Outlet />
       </main>
@@ -48,16 +64,17 @@ export function Layout() {
   );
 }
 
-/** unread notices: asked on every page change and once a minute, without extending the session */
-function useSinLeer(activo: boolean) {
-  const [n, setN] = useState(0);
+/** unread notices, the news banner and live classes: asked on every page change and every 30 s, without extending the session */
+interface Estado { sinLeer: number; novedades: { titulo: string; actualizado: string } | null; vivo: { id: number; docente: string; titulo: string; propia: boolean }[] }
+function useSinLeer(activo: boolean): Estado {
+  const [e, setE] = useState<Estado>({ sinLeer: 0, novedades: null, vivo: [] });
   const { pathname, search } = useLocation();
   useEffect(() => {
     if (!activo) return;
     let vivo = true;
-    const pedir = () => getFondo<{ sinLeer: number }>('/api/avisos/sin-leer').then((r) => vivo && setN(r.sinLeer)).catch(() => {});
+    const pedir = () => getFondo<Estado>('/api/avisos/sin-leer').then((r) => vivo && setE(r)).catch(() => {});
     pedir();
-    const t = setInterval(() => document.visibilityState === 'visible' && pedir(), 60_000);
+    const t = setInterval(() => document.visibilityState === 'visible' && pedir(), 30_000);
     const alVolver = () => document.visibilityState === 'visible' && pedir();
     const alLeer = () => pedir();
     document.addEventListener('visibilitychange', alVolver);
@@ -69,5 +86,5 @@ function useSinLeer(activo: boolean) {
       window.removeEventListener('avisos-leidos', alLeer);
     };
   }, [activo, pathname, search]);
-  return n;
+  return e;
 }

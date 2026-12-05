@@ -44,7 +44,7 @@ export const getFondo = <T = any>(url: string) => api<T>('GET', url, undefined, 
 
 export interface Aviso {
   id: number;
-  tipo: 'comentario' | 'respuesta' | 'revision';
+  tipo: 'comentario' | 'respuesta' | 'revision' | 'compartido' | 'vivo';
   texto: string;
   link: string;
   creado: string;

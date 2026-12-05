@@ -26,3 +26,12 @@ Hechos (indentación y anidación como advertencias que no bloquean, "Arreglar i
 resultados de Probar/Entregar). Falta decidir: si se configuran por ejercicio (como `contratos:`) o por
 unidad, y si cuentan en el Tablero (por ejemplo, "entregas con avisos de estilo"). La sugerencia de
 subtarea solo aparece con "procedimientos" habilitado.
+
+## Clase en vivo y resoluciones compartidas: lo que falta
+
+- En la clase en vivo, poder ejecutar el código sobre el tablero (hoy se ve y se edita el código, pero
+  para correrlo hay que abrir el ejercicio).
+- La clase en vivo se sincroniza consultando al servidor cada segundo; si se usa con cursos grandes,
+  pasar a WebSocket/SSE.
+- Una resolución compartida es una copia del momento: si quien la compartió cambia su código, tiene que
+  compartirla de nuevo.

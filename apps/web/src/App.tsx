@@ -16,6 +16,7 @@ import { Perfil } from './pages/Perfil.tsx';
 import { Progreso } from './pages/Progreso.tsx';
 import { Olvide, Restablecer } from './pages/Restablecer.tsx';
 import { Revision } from './pages/Revision.tsx';
+import { Pagina, VerCompartido, Vivo } from './pages/Colaboracion.tsx';
 
 function Requiere({ roles, children }: { roles?: Rol[]; children: ReactNode }) {
   const { usuario, cargando } = useAuth();
@@ -38,6 +39,9 @@ export function App() {
         <Route path="ejercicio/:slug" element={<Ejercicio />} />
         <Route path="perfil" element={<Perfil />} />
         <Route path="avisos" element={<Avisos />} />
+        <Route path="pagina/:slug" element={<Pagina />} />
+        <Route path="compartido/:id" element={<VerCompartido />} />
+        <Route path="vivo/:id" element={<Vivo />} />
         <Route path="staff/bandeja" element={<Requiere roles={['ayudante', 'docente', 'admin']}><Bandeja /></Requiere>} />
         <Route path="staff/alumno/:alumno/ejercicio/:slug" element={<Requiere roles={['ayudante', 'docente', 'admin']}><Revision /></Requiere>} />
         <Route path="docente/progreso" element={<Requiere roles={['ayudante', 'docente', 'admin']}><Progreso /></Requiere>} />

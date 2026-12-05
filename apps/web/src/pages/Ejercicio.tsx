@@ -16,9 +16,10 @@ import { Markdown } from '../components/Markdown.tsx';
 import { useOnline } from '../components/OfflineBanner.tsx';
 import { borrarRespaldo, borrarRespaldoSi, guardarRespaldo, leerRespaldo } from '../respaldo.ts';
 import { correr } from '../runner.ts';
+import { Compartir, EmpezarVivo } from './Colaboracion.tsx';
 
 interface Test { nombre: string; inicial?: BoardSpec; ejecutar?: string; esperado?: { celdas?: BoardSpec['celdas']; cabezal?: [number, number] | 'ignorar'; retorno?: unknown; boom?: boolean }; oculto?: boolean }
-interface EjercicioData {
+export interface EjercicioData {
   slug: string; titulo: string; seccion?: string; enunciado: string; api?: string; biblioteca?: boolean | string[]; contratos: string; estructura: unknown[];
   limite_pasos?: number; tablero?: BoardSpec; ejecutar: string; tests: Test[]; hints: string[]; borrador: boolean; fuente?: string;
   modo?: 'texto' | 'bloques'; bloques?: { visibles?: string[]; deshabilitados?: string[]; inicial?: string }; vestimenta?: Vestimenta; tableros?: BoardSpec[];
@@ -129,6 +130,7 @@ export function Ejercicio() {
   const alumno = usuario?.rol === 'alumno';
   const staff = usuario?.rol === 'docente' || usuario?.rol === 'admin';
   const [d, setD] = useState<Resp | null>(null);
+  const [panel, setPanel] = useState<'compartir' | 'vivo' | null>(null);
   const [error, setError] = useState('');
   const [codigo, setCodigo] = useState('');
   const [guardado, setGuardado] = useState<{ t: 'ok' | 'pendiente' | 'guardando' | 'offline' | 'error'; msg?: string }>({ t: 'ok' });
@@ -536,7 +538,13 @@ export function Ejercicio() {
             {puedeRevision && <button onClick={pedirRevision} disabled={!online}><Icono n="revision" /> Pedir revisión</button>}
             {alumno && <span className={'guardado ' + guardado.t}>{guardado.t === 'guardando' ? 'Guardando…' : guardado.msg}</span>}
             {corriendo && <span className="muted">Corriendo…</span>}
+            <span className="toolbar-extra">
+              <button onClick={() => setPanel(panel === 'compartir' ? null : 'compartir')} aria-expanded={panel === 'compartir'} disabled={!online}>Compartir</button>
+              {!alumno && <button onClick={() => setPanel(panel === 'vivo' ? null : 'vivo')} aria-expanded={panel === 'vivo'} disabled={!online}>● Clase en vivo</button>}
+            </span>
           </div>
+          {panel === 'compartir' && <Compartir slug={e.slug} codigo={codigo} onCerrar={() => setPanel(null)} />}
+          {panel === 'vivo' && <EmpezarVivo slug={e.slug} codigo={codigo} onCerrar={() => setPanel(null)} />}
           <div className="solapas-editor" role="tablist">
             {e.modo === 'bloques' && (
               <button role="tab" aria-selected={vista === 'bloques'} className={vista === 'bloques' ? 'activa' : ''} onClick={() => setVista('bloques')}>Bloques</button>

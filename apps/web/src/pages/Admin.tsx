@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Markdown } from '../components/Markdown.tsx';
 import { ROL_TXT, del, fecha, get, post, put, type Rol } from '../api.ts';
 import { useAuth } from '../auth.tsx';
 import { FiltroCurso, type Curso } from '../components/FiltroCurso.tsx';
@@ -11,7 +13,8 @@ type Acceso = { email: string; password: string };
 interface H { slug: string; nombre: string; descripcion: string; habilita: string[]; habilitada: boolean; siempre?: boolean; unidades: number[] }
 
 export function Admin() {
-  const [tab, setTab] = useState<'usuarios' | 'cursos' | 'herramientas' | 'contenido'>('usuarios');
+  const [params] = useSearchParams();
+  const [tab, setTab] = useState<'usuarios' | 'cursos' | 'herramientas' | 'paginas' | 'contenido'>(params.get('tab') === 'paginas' ? 'paginas' : 'usuarios');
   return (
     <div>
       <h1>Administración</h1>
@@ -19,11 +22,13 @@ export function Admin() {
         <button className={tab === 'usuarios' ? 'on' : ''} onClick={() => setTab('usuarios')}>Usuarios</button>
         <button className={tab === 'cursos' ? 'on' : ''} onClick={() => setTab('cursos')}>Cursos</button>
         <button className={tab === 'herramientas' ? 'on' : ''} onClick={() => setTab('herramientas')}>Herramientas</button>
+        <button className={tab === 'paginas' ? 'on' : ''} onClick={() => setTab('paginas')}>Páginas y novedades</button>
         <button className={tab === 'contenido' ? 'on' : ''} onClick={() => setTab('contenido')}>Contenido</button>
       </div>
       {tab === 'usuarios' && <Usuarios />}
       {tab === 'cursos' && <Cursos />}
       {tab === 'herramientas' && <Herramientas />}
+      {tab === 'paginas' && <Paginas />}
       {tab === 'contenido' && <Contenido />}
     </div>
   );
@@ -294,6 +299,71 @@ function Contenido() {
           {d.versiones.map((v) => <li key={v.id}>{v.id === d.actual ? <b>v{v.id} (actual)</b> : `v${v.id}`} · {fecha(v.creado)} · {v.por ?? 'inicial'}</li>)}
         </ul>
       )}
+    </div>
+  );
+}
+
+interface PaginaAdmin { slug: string; titulo: string; texto: string; actualizado: string }
+
+/** the course pages (welcome, access and channels, rules) and the news banner, in Markdown */
+function Paginas() {
+  const [ps, setPs] = useState<PaginaAdmin[]>([]);
+  const [sel, setSel] = useState('novedades');
+  useEffect(() => {
+    get<{ paginas: { slug: string }[] }>('/api/paginas').then(async (r) => setPs(await Promise.all(r.paginas.map((p) => get<PaginaAdmin>(`/api/paginas/${p.slug}`)))));
+  }, []);
+  const p = ps.find((x) => x.slug === sel);
+  return (
+    <>
+      <p className="muted">
+        Se escriben en Markdown (<code># Título</code>, <code>**negrita**</code>, <code>- lista</code>, <code>[texto](https://…)</code>). Las páginas aparecen como botones arriba de la guía cuando tienen texto.
+        Las <b>novedades</b> se muestran como un banner arriba de todo, con el título; al guardarlas, vuelve a aparecer para todos aunque lo hayan cerrado.
+      </p>
+      <div className="tabs secundarias">
+        {ps.map((x) => (
+          <button key={x.slug} className={sel === x.slug ? 'on' : ''} onClick={() => setSel(x.slug)}>{x.slug === 'novedades' ? 'Novedades (banner)' : x.titulo}</button>
+        ))}
+      </div>
+      {p && <EditarPagina key={p.slug} p={p} onGuardada={(n) => setPs((a) => a.map((x) => (x.slug === n.slug ? n : x)))} />}
+    </>
+  );
+}
+
+function EditarPagina({ p, onGuardada }: { p: PaginaAdmin; onGuardada: (p: PaginaAdmin) => void }) {
+  const [titulo, setTitulo] = useState(p.titulo);
+  const [texto, setTexto] = useState(p.texto);
+  const [msg, setMsg] = useState('');
+  const cambios = titulo !== p.titulo || texto !== p.texto;
+  const guardar = async () => {
+    try {
+      const r = await put<{ actualizado: string }>(`/api/admin/paginas/${p.slug}`, { titulo, texto });
+      onGuardada({ ...p, titulo, texto, actualizado: r.actualizado });
+      setMsg(p.slug === 'novedades' && texto.trim() ? 'Guardado: el banner de novedades se muestra de nuevo a todos.' : 'Guardado.');
+    } catch (e) {
+      setMsg((e as Error).message);
+    }
+  };
+  return (
+    <div className="editar-pagina">
+      <label>
+        {p.slug === 'novedades' ? 'Título (es lo que dice el banner)' : 'Título (es lo que dice el botón)'}
+        <input value={titulo} onChange={(e) => setTitulo(e.target.value)} maxLength={120} />
+      </label>
+      <div className="md-editor">
+        <label>
+          Texto
+          <textarea value={texto} onChange={(e) => setTexto(e.target.value)} rows={18} spellCheck />
+        </label>
+        <div>
+          <span className="muted small">Vista previa</span>
+          <div className="md-preview card">{texto.trim() ? <Markdown texto={texto} /> : <p className="muted">Vacía: {p.slug === 'novedades' ? 'no se muestra el banner.' : 'los alumnos no ven el botón.'}</p>}</div>
+        </div>
+      </div>
+      <div className="acciones">
+        <button className="primary" onClick={guardar} disabled={!cambios || !titulo.trim()}>Guardar</button>
+        <Link to={`/pagina/${p.slug}`}>Ver la página</Link>
+        {msg && <span className="muted">{msg}</span>}
+      </div>
     </div>
   );
 }

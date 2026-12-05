@@ -25,6 +25,7 @@ import {
 import type { Db } from './db.ts';
 import { accessMail, avisoMail, resetMail, type Mailer } from './mailer.ts';
 import { tableroDocente, tableroStaff } from './tableros.ts';
+import { compartidosPara, paginasResumen, registrarColaboracion, vivoActivasPara } from './colaboracion.ts';
 import { LimiteIntentos, encabezadosSeguridad, ipCliente, minutos } from './seguridad.ts';
 import {
   Contenido,
@@ -77,6 +78,8 @@ function body<T extends z.ZodTypeAny>(schema: T, req: FastifyRequest): z.infer<T
 }
 
 const COOKIE = 'sid';
+
+export type TipoAviso = 'comentario' | 'respuesta' | 'revision' | 'compartido' | 'vivo';
 
 /** Loads the latest stored content version, or imports it from disk the first time. */
 export async function cargarContenido(db: Db, contentDir: string, por?: number): Promise<Contenido> {
@@ -187,7 +190,7 @@ export async function buildApp(opts: AppOptions) {
    * one is unread and recent: a review with ten line comments sends a single mail. A mail failure does not
    * undo what the person did; it is logged.
    */
-  const avisar = async (req: FastifyRequest, usuarioId: number, tipo: 'comentario' | 'respuesta' | 'revision', texto: string, link: string) => {
+  const avisar = async (req: FastifyRequest, usuarioId: number, tipo: TipoAviso, texto: string, link: string, conMail = true) => {
     const d = (await db.query<{ email: string | null; nombre: string; avisos_mail: boolean; activo: boolean }>(
       'SELECT email, nombre, avisos_mail, activo FROM usuarios WHERE id = $1',
       [usuarioId],
@@ -197,7 +200,7 @@ export async function buildApp(opts: AppOptions) {
       `SELECT 1 FROM avisos WHERE usuario_id = $1 AND link = $2 AND mail AND leido IS NULL AND creado > now() - interval '1 hour' LIMIT 1`,
       [usuarioId, link],
     );
-    const mandar = !!d.email && d.avisos_mail && !reciente.rows.length;
+    const mandar = conMail && !!d.email && d.avisos_mail && !reciente.rows.length;
     await db.query('INSERT INTO avisos (usuario_id, tipo, texto, link, mail) VALUES ($1, $2, $3, $4, $5)', [usuarioId, tipo, texto, link, mandar]);
     if (mandar)
       await mailer.send(avisoMail(d.email!, d.nombre, texto, link, urlPublica(req))).catch((err) => app.log.error(err, 'no se pudo mandar el mail de aviso'));
@@ -389,6 +392,7 @@ export async function buildApp(opts: AppOptions) {
     const habilitadas = await herramientasHabilitadas(db, contenido);
     const alumno = u.rol === 'alumno';
     const estados = alumno ? calcularEstados(contenido, habilitadas, await filasDe(db, u.id)) : null;
+    const compartidos = await compartidosPara(db, u);
     return {
       titulo: contenido.guia.titulo,
       herramientas: contenido.guia.herramientas.map((t) => ({ slug: t.slug, nombre: t.nombre, descripcion: t.descripcion, habilitada: habilitadas.has(t.slug) })),
@@ -410,6 +414,7 @@ export async function buildApp(opts: AppOptions) {
           seccion: e.seccion,
           borrador: e.borrador,
           ...(estados ? estados.get(e.slug)! : { estado: 'disponible', revision: null, entregas: 0 }),
+          compartidos: compartidos.get(e.slug) ?? [],
         })),
       })),
     };
@@ -826,8 +831,14 @@ export async function buildApp(opts: AppOptions) {
   /** polled by the bell, with "x-sin-actividad: 1" so it does not keep the session alive */
   app.get('/api/avisos/sin-leer', async (req) => {
     const u = need(req);
-    const { rows } = await db.query<{ n: number }>('SELECT count(*)::int AS n FROM avisos WHERE usuario_id = $1 AND leido IS NULL', [u.id]);
-    return { sinLeer: rows[0]!.n };
+    const [{ rows }, paginas, vivo] = await Promise.all([
+      db.query<{ n: number }>('SELECT count(*)::int AS n FROM avisos WHERE usuario_id = $1 AND leido IS NULL', [u.id]),
+      paginasResumen(db),
+      vivoActivasPara(db, u, (slug) => contenido.ejercicio(slug)),
+    ]);
+    // also what the header shows: the news banner and the live classes the user can join
+    const nov = paginas.find((p) => p.slug === 'novedades');
+    return { sinLeer: rows[0]!.n, novedades: nov && !nov.vacia ? { titulo: nov.titulo, actualizado: nov.actualizado } : null, vivo };
   });
 
   /** marks the given notices (or all of them) as read */
@@ -1110,6 +1121,8 @@ export async function buildApp(opts: AppOptions) {
     contenido = await cargarContenido(db, opts.contentDir, u.id);
     return { version: contenido.version, ejercicios: contenido.orden.length };
   });
+
+  registrarColaboracion(app, { db, need, avisar, fail, body, ejercicio: (slug) => contenido.ejercicio(slug), publico: (e, staff) => ejercicioPublico(e, staff) });
 
   return app;
 }
