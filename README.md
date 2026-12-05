@@ -36,8 +36,8 @@ ya existe con otro rol le agrega ese perfil.
 
 ## Cursos
 
-Un curso solo agrupa alumnos: sirve para filtrar el progreso y la bandeja (y, más adelante, para
-invitar a una clase en vivo). No da ni quita permisos: todos los docentes y ayudantes ven todos los
+Un curso solo agrupa alumnos: sirve para filtrar el progreso y la bandeja, y para compartir resoluciones o invitar a una clase en vivo
+con todo el curso. No da ni quita permisos: todos los docentes y ayudantes ven todos los
 cursos y todo el progreso. Un alumno puede estar en varios. Se crean en Administración → Cursos, se
 asignan en Administración → Usuarios, o con una cuarta columna `curso` en el CSV de importación
 (los cursos que no existen se crean).
@@ -51,23 +51,96 @@ asignan en Administración → Usuarios, o con una cuarta columna `curso` en el 
 
 ## Despliegue
 
-Una sola imagen Docker sirve la API y la web compilada (`Dockerfile`). Para un servidor propio,
-`docker-compose.yml` levanta la app con Postgres:
+Una sola imagen Docker sirve la API y la web compilada (`Dockerfile`). `docker-compose.yml` levanta la
+app con Postgres, el backup diario y, si se configuran, la copia cifrada en Google Drive y el túnel de
+Cloudflare. La guía completa (backups, Mac mini, seguridad, mudanza) está en
+[docs/servidor-propio.md](docs/servidor-propio.md); acá va lo necesario para tenerla andando.
+
+### Requisitos del servidor
+
+**Hardware**
+
+| | Mínimo | Recomendado (un curso entero, con clases en vivo) |
+|---|---|---|
+| CPU | 1 vCPU (x86-64 o ARM) | 2 vCPU |
+| RAM | 2 GB | 4 GB |
+| Disco | 20 GB | 40 GB (SSD) |
+
+Referencia medida en producción, en reposo: la app usa ~100 MB de RAM y Postgres ~35 MB. En disco, las
+imágenes ocupan ~2 GB; la caché de construcción de Docker crece con cada actualización (limpiarla con
+`docker builder prune`), y los backups rotados (7 diarios, 4 semanales, 12 mensuales) arrancan en ~150 MB
+y crecen con el código de los alumnos. La mayor carga es la clase en vivo: cada participante consulta
+al servidor una vez por segundo.
+
+**Software**
+
+- Linux (por ejemplo Ubuntu 24.04 LTS) con Docker Engine y el plugin `docker compose`, o macOS con
+  [OrbStack](https://orbstack.dev) o Docker Desktop.
+- `git`. No hace falta Node: la imagen se construye dentro de Docker.
+
+**Acceso y red**
+
+- SSH a la máquina con un usuario que pueda usar Docker (grupo `docker` o `sudo`).
+- **Salida** a internet: GitHub (bajar el repo), Docker Hub y el registro de npm (construir la imagen),
+  el servidor SMTP (puerto 465 o 587) y, si se usan, Cloudflare (túnel, puerto 443) y Google Drive (backups).
+- **Entrada**, una de dos:
+  - **Túnel de Cloudflare** (lo que usa hoy la app): no se abre ningún puerto; hace falta un dominio
+    o subdominio administrado en Cloudflare.
+  - **Proxy con HTTPS** de la institución en los puertos 80/443, que reenvíe a la app (puerto 3000).
+    En ese caso `ESCUCHAR_EN=0.0.0.0` y `TRUST_PROXY=0` en `.env`.
+- Una cuenta de mail para mandar (relay SMTP institucional o Gmail con contraseña de aplicación): sin
+  mail no llegan las contraseñas temporales ni "Olvidé mi contraseña".
+- Un lugar fuera de la máquina para los backups (Google Drive con `scripts/configurar-drive.sh`, u otro).
+
+### Bajar el repo y desplegar
+
+1. Clonar el repo:
+   ```bash
+   git clone https://github.com/fcherchyk/unq-inpr.git
+   cd unq-inpr
+   ```
+2. Crear la configuración a partir del ejemplo (`.env` no se sube al repo):
+   ```bash
+   cp .env.example .env
+   ```
+   Completar por lo menos:
+   - `APP_URL`: la dirección pública, con `https://`.
+   - `POSTGRES_PASSWORD`: una clave larga al azar (`openssl rand -hex 16`).
+   - `SMTP_URL` y `MAIL_FROM`: el mail saliente.
+   - `TUNNEL_TOKEN`: si se publica con el túnel de Cloudflare (ver la guía).
+3. Construir y levantar (la primera vez tarda unos minutos):
+   ```bash
+   docker compose up -d --build
+   ```
+   Con túnel: `docker compose --profile tunel up -d --build`, o `COMPOSE_PROFILES=tunel` en `.env`.
+4. Comprobar que anda: `docker compose ps` debe mostrar la app como `healthy`, y
+   `curl http://localhost:3000/api/salud` responde. La app queda en `http://localhost:3000` (solo desde
+   esa máquina) y en `APP_URL` desde afuera.
+5. Con la base vacía se crea el **admin inicial `admin` / `admin1234`**. Entrar con él, crear tu propio
+   admin en Administración → Usuarios, entrar con ese y borrar el inicial. Hacerlo **antes** de publicar
+   la app: esa contraseña figura en este repo. En producción no se cargan los usuarios de prueba.
+6. Primeros pasos en la app: cargar los cursos y los alumnos (Administración → Usuarios, por CSV), escribir
+   la Bienvenida, los Accesos y el Reglamento (Administración → Páginas y novedades) y habilitar las
+   herramientas a medida que avanza la cursada (las de la primera unidad ya lo están).
+7. Configurar la copia de los backups fuera de la máquina: `scripts/configurar-drive.sh` (ver la guía).
+
+### Actualizar
 
 ```bash
-cp .env.example .env   # completar APP_URL, POSTGRES_PASSWORD, SMTP_URL...
-docker compose up -d --build
+scripts/actualizar.sh
 ```
+
+Hace un backup, frena si hay tests editados desde la app sin subir al repo, baja el código nuevo
+(`git pull`), reconstruye y reinicia (~1 minuto sin servicio). Los cambios de la base y del contenido se
+aplican solos al arrancar. Con `--sin-pull` despliega el código que ya está en la carpeta, sin bajar nada.
+Conviene hacerlo fuera del horario de clase.
 
 El compose también hace un **backup diario** (base + contenido) con rotación en `./backups/`. Scripts:
 `scripts/backup.sh` (ahora), `scripts/restaurar.sh <carpeta>`, `scripts/configurar-drive.sh` (copia cifrada del
-último día y la última semana en Google Drive), `scripts/bajar-drive.sh` y `scripts/actualizar.sh` (backup, pull,
-reconstruir y reiniciar). Guía completa, con Mac mini, túnel de Cloudflare y mudanza a otra máquina:
-[docs/servidor-propio.md](docs/servidor-propio.md).
+último día y la última semana en Google Drive) y `scripts/bajar-drive.sh`. Sin Docker:
+`npm ci && npm run build && npm start` (Node 26 y un Postgres en `DATABASE_URL`).
 
-Con la base vacía se crea el **admin inicial `admin` / `admin1234`**: entrá con él, creá tu propio admin
-desde Administración → Usuarios y borrá el inicial (hacelo antes de publicar la app). En producción no se
-cargan los usuarios de prueba. Sin Docker: `npm ci && npm run build && npm start`.
+### Variables de entorno
 
 | Variable | Para qué |
 |---|---|
@@ -77,6 +150,12 @@ cargan los usuarios de prueba. Sin Docker: `npm ci && npm run build && npm start
 | `SMTP_URL`, `MAIL_FROM` | mail saliente; sin `SMTP_URL` los mails quedan en `DATA_DIR/outbox` |
 | `PORT` / `API_PORT` | puerto (en desarrollo, `API_PORT`, por defecto 3001) |
 | `CONTENT_DIR`, `DATA_DIR`, `WEB_DIR` | carpetas de contenido, datos y web compilada |
+| `POSTGRES_PASSWORD` | clave de la base que arma docker-compose |
+| `PUERTO`, `ESCUCHAR_EN` | puerto local de la app (3000) y desde dónde se la ve (`127.0.0.1`: solo esa máquina; `0.0.0.0`: la red, detrás de un proxy con HTTPS) |
+| `TRUST_PROXY` | `1` (por defecto): la IP real sale de los encabezados del túnel; `0` si se expone con `ESCUCHAR_EN=0.0.0.0` |
+| `TUNNEL_TOKEN`, `COMPOSE_PROFILES` | token del túnel de Cloudflare; servicios opcionales a levantar (`tunel`, `drive`) |
+| `BACKUP_HORA`, `TZ` | hora del backup diario y zona horaria |
+| `INACTIVIDAD_MIN` | minutos sin actividad hasta que se cierra la sesión (30) |
 
 Los tests editados desde la app se escriben en `CONTENT_DIR`: en Docker conviene que sea un volumen
 (el compose ya lo hace) y llevar esos cambios al repo. `GET /api/salud` responde si la app y la base
