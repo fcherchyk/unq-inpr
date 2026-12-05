@@ -32,6 +32,7 @@ import {
   checkContext,
   filasDe,
   herramientasHabilitadas,
+  herramientasIniciales,
   puedeMarcar,
   type Ejercicio,
   type Revision,
@@ -239,7 +240,7 @@ export async function buildApp(opts: AppOptions) {
     reply.setCookie(COOKIE, token, { path: '/', httpOnly: true, sameSite: 'lax', secure: !!opts.secureCookies });
 
   const estadosDe = async (userId: number) =>
-    calcularEstados(contenido, await herramientasHabilitadas(db), await filasDe(db, userId));
+    calcularEstados(contenido, await herramientasHabilitadas(db, contenido), await filasDe(db, userId));
 
   // ───────────── imágenes de las guías (públicas) ─────────────
   const mediaRoot = resolve(opts.contentDir, 'media');
@@ -385,7 +386,7 @@ export async function buildApp(opts: AppOptions) {
   // ───────────── guía y ejercicios ─────────────
   app.get('/api/guia', async (req) => {
     const u = need(req);
-    const habilitadas = await herramientasHabilitadas(db);
+    const habilitadas = await herramientasHabilitadas(db, contenido);
     const alumno = u.rol === 'alumno';
     const estados = alumno ? calcularEstados(contenido, habilitadas, await filasDe(db, u.id)) : null;
     return {
@@ -416,7 +417,7 @@ export async function buildApp(opts: AppOptions) {
 
   const abrirEjercicio = async (u: SessionUser, slug: string) => {
     const e = contenido.ejercicio(slug) ?? fail(404, 'No existe ese ejercicio.');
-    const habilitadas = await herramientasHabilitadas(db);
+    const habilitadas = await herramientasHabilitadas(db, contenido);
     // staff profiles have no locks: every exercise, with every tool
     if (u.rol !== 'alumno') return { e, habilitadas: new Set(contenido.guia.herramientas.map((t) => t.slug)), estado: null };
     const estado = calcularEstados(contenido, habilitadas, await filasDe(db, u.id)).get(slug)!;
@@ -880,7 +881,7 @@ export async function buildApp(opts: AppOptions) {
   // ───────────── docente: progreso del curso ─────────────
   app.get<{ Querystring: { curso?: string } }>('/api/docente/progreso', async (req) => {
     need(req, 'ayudante');
-    const habilitadas = await herramientasHabilitadas(db);
+    const habilitadas = await herramientasHabilitadas(db, contenido);
     const fc = filtroCurso(req.query.curso, 'u', 1);
     const alumnos = (await db.query<{ id: number; nombre: string; email: string; cursos: string[] }>(
       `SELECT u.id, u.nombre, u.email,
@@ -913,7 +914,7 @@ export async function buildApp(opts: AppOptions) {
     need(req, 'ayudante');
     const curso = req.query.curso ?? '';
     if (curso !== '' && curso !== 'sin' && !Number.isInteger(Number(curso))) fail(400, 'Curso inválido.');
-    return tableroDocente(db, contenido, await herramientasHabilitadas(db), curso);
+    return tableroDocente(db, contenido, await herramientasHabilitadas(db, contenido), curso);
   });
 
   // ───────────── admin ─────────────
@@ -1075,11 +1076,12 @@ export async function buildApp(opts: AppOptions) {
 
   app.get('/api/admin/herramientas', async (req) => {
     need(req, 'admin');
-    const habilitadas = await herramientasHabilitadas(db);
+    const habilitadas = await herramientasHabilitadas(db, contenido);
     return {
       herramientas: contenido.guia.herramientas.map((t) => ({
         ...t,
         habilitada: habilitadas.has(t.slug),
+        siempre: herramientasIniciales(contenido).includes(t.slug),
         unidades: contenido.guia.unidades.filter((u) => u.herramientas.includes(t.slug)).map((u) => u.numero),
       })),
     };
@@ -1089,6 +1091,7 @@ export async function buildApp(opts: AppOptions) {
     const u = need(req, 'admin');
     const { habilitada } = body(z.object({ habilitada: z.boolean() }), req);
     if (!contenido.guia.herramientas.some((t) => t.slug === req.params.slug)) fail(404, 'No existe esa herramienta.');
+    if (!habilitada && herramientasIniciales(contenido).includes(req.params.slug)) fail(400, 'Las herramientas de la primera unidad están siempre habilitadas.');
     if (habilitada)
       await db.query('INSERT INTO herramientas_habilitadas (herramienta, habilitada_por) VALUES ($1, $2) ON CONFLICT DO NOTHING', [req.params.slug, u.id]);
     else await db.query('DELETE FROM herramientas_habilitadas WHERE herramienta = $1', [req.params.slug]);

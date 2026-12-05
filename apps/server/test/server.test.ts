@@ -51,7 +51,6 @@ beforeAll(async () => {
   await user('docente@x.test', 'docente');
   await user('ayudante@x.test', 'ayudante');
   await user('ana@x.test', 'alumno');
-  await db.query(`INSERT INTO herramientas_habilitadas (herramienta) VALUES ('programas'), ('contratos')`);
 }, 60_000);
 
 afterAll(async () => {
@@ -180,6 +179,9 @@ describe('progression', () => {
 
     const admin = await login('admin@x.test');
     expect((await admin('PUT', '/api/admin/herramientas/procedimientos', { habilitada: true })).statusCode).toBe(200);
+    // the first unit's tools are always enabled (no row needed) and cannot be turned off
+    expect((await admin('PUT', '/api/admin/herramientas/programas', { habilitada: false })).statusCode).toBe(400);
+    expect((await admin('GET', '/api/admin/herramientas')).json().herramientas.find((h: { slug: string }) => h.slug === 'programas')).toMatchObject({ habilitada: true, siempre: true });
     g = (await ana('GET', '/api/guia')).json();
     expect(g.unidades[1].abierta).toBe(true);
     expect(g.unidades[1].ejercicios[0].estado).toBe('disponible');
@@ -417,7 +419,6 @@ describe('Gobstones Jr blocks activities', () => {
       [await hashPassword('clave-1234')],
     );
     await db2.query(`INSERT INTO perfiles (usuario_id, rol) VALUES ($1, 'alumno')`, [rows[0]!.id]);
-    await db2.query(`INSERT INTO herramientas_habilitadas (herramienta) VALUES ('programas'), ('contratos')`);
     const r = await app2.inject({ method: 'POST', url: '/api/auth/login', payload: { email: 'jr@x.test', password: 'clave-1234' } });
     const sid = r.cookies.find((c) => c.name === 'sid')!.value;
     const req = (method: 'GET' | 'POST', url: string, payload?: object) => app2.inject({ method, url, payload, cookies: { sid } });

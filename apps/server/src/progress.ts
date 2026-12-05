@@ -25,9 +25,15 @@ export class Contenido {
   }
 }
 
-export async function herramientasHabilitadas(db: Db): Promise<Set<string>> {
+/** the first unit's tools: always enabled, so a course can never start with everything locked */
+export function herramientasIniciales(c: Contenido): string[] {
+  const primera = [...c.guia.unidades].sort((a, b) => a.numero - b.numero)[0];
+  return primera?.herramientas ?? [];
+}
+
+export async function herramientasHabilitadas(db: Db, c: Contenido): Promise<Set<string>> {
   const { rows } = await db.query<{ herramienta: string }>('SELECT herramienta FROM herramientas_habilitadas');
-  return new Set(rows.map((r) => r.herramienta));
+  return new Set([...herramientasIniciales(c), ...rows.map((r) => r.herramienta)]);
 }
 
 export function checkContext(c: Contenido, habilitadas: Set<string>): CheckContext {

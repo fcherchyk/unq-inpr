@@ -8,7 +8,7 @@ const ROLES: Rol[] = ['alumno', 'ayudante', 'docente', 'admin'];
 interface U { id: number; email: string | null; usuario: string | null; nombre: string; perfiles: Rol[]; cursos: number[]; activo: boolean; password_temporal: boolean; password_expira: string | null; sin_password: boolean }
 /** temporary passwords to hand over in person, when the server has no mail configured */
 type Acceso = { email: string; password: string };
-interface H { slug: string; nombre: string; descripcion: string; habilita: string[]; habilitada: boolean; unidades: number[] }
+interface H { slug: string; nombre: string; descripcion: string; habilita: string[]; habilitada: boolean; siempre?: boolean; unidades: number[] }
 
 export function Admin() {
   const [tab, setTab] = useState<'usuarios' | 'cursos' | 'herramientas' | 'contenido'>('usuarios');
@@ -241,7 +241,7 @@ function Herramientas() {
   };
   return (
     <>
-      <p className="muted">Una unidad se abre cuando todas sus herramientas están habilitadas. Dentro de una unidad, los ejercicios se desbloquean en orden.</p>
+      <p className="muted">Una unidad se abre cuando todas sus herramientas están habilitadas; las de la primera unidad lo están siempre. Dentro de una unidad, los ejercicios se desbloquean en orden.</p>
       <table className="tabla">
         <thead><tr><th>Herramienta</th><th>Unidad</th><th>Habilita</th><th>Estado</th></tr></thead>
         <tbody>
@@ -251,9 +251,13 @@ function Herramientas() {
               <td>{h.unidades.join(', ')}</td>
               <td className="small">{h.habilita.join(', ') || '—'}</td>
               <td>
-                <label className="switch">
-                  <input type="checkbox" checked={h.habilitada} onChange={() => toggle(h)} /> {h.habilitada ? 'Habilitada' : 'Bloqueada'}
-                </label>
+                {h.siempre ? (
+                  <span className="muted small">Siempre (primera unidad)</span>
+                ) : (
+                  <label className="switch">
+                    <input type="checkbox" checked={h.habilitada} onChange={() => toggle(h)} /> {h.habilitada ? 'Habilitada' : 'Bloqueada'}
+                  </label>
+                )}
               </td>
             </tr>
           ))}
