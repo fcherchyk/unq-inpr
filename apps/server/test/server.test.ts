@@ -683,3 +683,80 @@ describe('replies to comments and notices', () => {
     expect(Number(rows[0]!.min)).toBeLessThan(2);
   });
 });
+
+describe('hints used and dashboards', () => {
+  const slug = 'p1-reemplazando-bolitas';
+  const idDe = async (email: string) => (await db.query<{ id: number }>('SELECT id FROM usuarios WHERE email = $1', [email])).rows[0]!.id;
+
+  it('records the hints a student opens (never more than the exercise has); staff views are not recorded', async () => {
+    await user('pia@x.test', 'alumno');
+    const pia = await login('pia@x.test');
+    expect((await pia('GET', `/api/ejercicios/${slug}`)).json().pistasVistas).toBe(0);
+    expect((await pia('POST', `/api/ejercicios/${slug}/pistas`, { vistas: 2 })).json().pistasVistas).toBe(2);
+    expect((await pia('POST', `/api/ejercicios/${slug}/pistas`, { vistas: 1 })).json().pistasVistas).toBe(2);
+    expect((await pia('POST', `/api/ejercicios/${slug}/pistas`, { vistas: 50 })).json().pistasVistas).toBe(3);
+    expect((await pia('GET', `/api/ejercicios/${slug}`)).json().pistasVistas).toBe(3);
+    // a locked exercise cannot be "opened" through its hints either
+    expect((await pia('POST', '/api/ejercicios/p1-moviendo-bolitas/pistas', { vistas: 1 })).statusCode).toBe(403);
+
+    const doc = await login('docente@x.test');
+    await doc('POST', `/api/ejercicios/${slug}/pistas`, { vistas: 2 });
+    expect((await db.query(`SELECT 1 FROM pistas_vistas WHERE usuario_id = $1`, [await idDe('docente@x.test')])).rows).toHaveLength(0);
+
+    const piaId = await idDe('pia@x.test');
+    const det = (await doc('GET', `/api/staff/alumnos/${piaId}/ejercicios/${slug}`)).json();
+    expect(det.pistas.map((p: { pista: number }) => p.pista)).toEqual([1, 2, 3]);
+    const prog = (await doc('GET', '/api/docente/progreso')).json();
+    expect(prog.alumnos.find((a: { id: number }) => a.id === piaId).estados[slug].pistas).toBe(3);
+  });
+
+  it('course dashboard: a summary per course and the detail of the selected group', async () => {
+    const admin = await login('admin@x.test');
+    const curso = (await admin('POST', '/api/admin/cursos', { nombre: 'Tablero 1' })).json().id as number;
+    const piaId = await idDe('pia@x.test');
+    await db.query('INSERT INTO alumnos_cursos (usuario_id, curso_id) VALUES ($1, $2)', [piaId, curso]);
+    const pia = await login('pia@x.test');
+    await pia('POST', `/api/ejercicios/${slug}/entregas`, { codigo: sol('01-programas-y-contratos/ejercicios/01-p1-reemplazando-bolitas') });
+
+    const ayu = await login('ayudante@x.test');
+    const t = (await ayu('GET', `/api/docente/tablero?curso=${curso}`)).json();
+    const fila = t.cursos.find((c: { id: string }) => c.id === String(curso));
+    expect(fila).toMatchObject({ nombre: 'Tablero 1', alumnos: 1, activos: 1 });
+    expect(fila.avance).toBeCloseTo(1 / t.totalEjercicios);
+    expect(t.cursos.at(-1)).toMatchObject({ id: '', nombre: 'Todos' });
+    expect(t.seleccion.alumnos).toBe(1);
+    const ej = t.seleccion.unidades[0].ejercicios.find((e: { slug: string }) => e.slug === slug);
+    expect(ej).toMatchObject({ ok: 1, conPistas: 1, pistasProm: 3, okConPistas: 1, pistasDisponibles: 3, entregasProm: 1 });
+    expect(t.seleccion.semanas.at(-1)).toMatchObject({ hace: 0, entregas: 1, alumnos: 1 });
+    expect(t.seleccion.distribucion[1]).toBe(1);
+    expect(t.seleccion.rezagados).toEqual([]);
+    expect((await ayu('GET', '/api/docente/tablero?curso=x')).statusCode).toBe(400);
+    expect((await pia('GET', '/api/docente/tablero')).statusCode).toBe(403);
+  });
+
+  it('staff dashboard (admin only): marks, comments, replies and time to answer per person', async () => {
+    await user('revisora@x.test', 'docente');
+    const rev = await login('revisora@x.test');
+    const piaId = await idDe('pia@x.test');
+    const pia = await login('pia@x.test');
+    await pia('POST', `/api/ejercicios/${slug}/pedir-revision`);
+    // the request was made two hours ago
+    await db.query(`UPDATE pedidos_revision SET creado = now() - interval '2 hours' WHERE usuario_id = $1`, [piaId]);
+    await rev('POST', '/api/staff/revision', { alumnoId: piaId, ejercicio: slug, revision: 'rework' });
+    await rev('POST', '/api/staff/revision', { alumnoId: piaId, ejercicio: slug, revision: 'reviewed_ok' });
+    const c = (await rev('POST', '/api/staff/comentarios', { alumnoId: piaId, ejercicio: slug, tipo: 'ejercicio', texto: 'Bien' })).json().comentario;
+    await rev('POST', `/api/comentarios/${c.id}/respuestas`, { texto: 'De nada' });
+
+    const admin = await login('admin@x.test');
+    const r = (await admin('GET', '/api/admin/staff?dias=7')).json();
+    const p = r.personas.find((x: { nombre: string }) => x.nombre === 'revisora');
+    // commenting an exercise already marked OK does not change its mark
+    expect(p).toMatchObject({ aprobados: 1, rehacer: 1, comentados: 0, comentarios: 1, respuestas: 1, alumnos: 1, ejerciciosRevisados: 1, primerasRespuestas: 1, perfiles: ['docente'] });
+    expect(p.medianaHoras).toBeCloseTo(2, 1);
+    expect(p.ultima).toBeTruthy();
+    expect(r.personas.some((x: { nombre: string }) => x.nombre === 'pia')).toBe(false);
+    expect(typeof r.pendientes).toBe('number');
+    expect((await admin('GET', '/api/admin/staff?dias=-1')).statusCode).toBe(400);
+    expect((await rev('GET', '/api/admin/staff')).statusCode).toBe(403);
+  });
+});

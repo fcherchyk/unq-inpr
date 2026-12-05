@@ -191,6 +191,15 @@ const MIGRATIONS: string[] = [
   CREATE INDEX avisos_usuario ON avisos (usuario_id, id DESC);
   ALTER TABLE usuarios ADD COLUMN avisos_mail boolean NOT NULL DEFAULT true;
   `,
+  /* 007: pistas que vio cada alumno/a en cada ejercicio (antes quedaban solo en el navegador) */ `
+  CREATE TABLE pistas_vistas (
+    usuario_id int NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    ejercicio text NOT NULL,
+    pista int NOT NULL,
+    vista timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (usuario_id, ejercicio, pista)
+  );
+  `,
 ];
 
 export async function migrate(db: Db): Promise<void> {

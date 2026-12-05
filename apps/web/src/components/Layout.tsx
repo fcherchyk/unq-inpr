@@ -19,7 +19,9 @@ export function Layout() {
           <NavLink to="/" end>Guía</NavLink>
           {r !== 'alumno' && <NavLink to="/staff/bandeja">Bandeja</NavLink>}
           {r !== 'alumno' && <NavLink to="/docente/progreso">Progreso</NavLink>}
-          {r === 'admin' && <NavLink to="/admin">Administración</NavLink>}
+          {r !== 'alumno' && <NavLink to="/docente/tablero">Tablero</NavLink>}
+          {r === 'admin' && <NavLink to="/admin/equipo">Equipo</NavLink>}
+          {r === 'admin' && <NavLink to="/admin" end>Administración</NavLink>}
         </nav>
         <div className="who">
           <NavLink to="/avisos" className="campana" title={sinLeer ? `${sinLeer} aviso${sinLeer > 1 ? 's' : ''} sin leer` : 'Avisos'} aria-label={sinLeer ? `Avisos: ${sinLeer} sin leer` : 'Avisos'}>

@@ -6,7 +6,7 @@ Monorepo (npm workspaces, TypeScript):
 |---|---|
 | `packages/lang-core` | Parser, intérprete, chequeo de herramientas bloqueadas, contratos, estructura y tests de Gobstones. Corre igual en el navegador y en el servidor. |
 | `packages/content` | Esquema (Zod) y cargador del contenido YAML. Valida todo o nada y verifica las soluciones de referencia. |
-| `apps/server` | API (Fastify + Postgres, o PGlite en desarrollo): login con contraseña temporal, progresión, entregas, revisiones, comentarios con respuestas, avisos (en la app y por mail), administración. |
+| `apps/server` | API (Fastify + Postgres, o PGlite en desarrollo): login con contraseña temporal, progresión, entregas, revisiones, comentarios con respuestas, avisos (en la app y por mail), pistas vistas, tablero de cursos, tablero del equipo docente, administración. |
 | `apps/web` | Cliente (React + Vite + CodeMirror): guía con videos y resúmenes, editor, tablero paso a paso, bandeja de revisión, progreso, admin. |
 | `content/` | Guía por defecto: 11 unidades, 13 herramientas, videos del canal y ejercicios de las guías P1–P11. |
 

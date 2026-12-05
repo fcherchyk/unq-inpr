@@ -10,6 +10,8 @@ import { Ejercicio } from './pages/Ejercicio.tsx';
 import { Guia } from './pages/Guia.tsx';
 import { Login } from './pages/Login.tsx';
 import { Avisos } from './pages/Avisos.tsx';
+import { Equipo } from './pages/Equipo.tsx';
+import { Tablero } from './pages/Tablero.tsx';
 import { Perfil } from './pages/Perfil.tsx';
 import { Progreso } from './pages/Progreso.tsx';
 import { Olvide, Restablecer } from './pages/Restablecer.tsx';
@@ -39,6 +41,8 @@ export function App() {
         <Route path="staff/bandeja" element={<Requiere roles={['ayudante', 'docente', 'admin']}><Bandeja /></Requiere>} />
         <Route path="staff/alumno/:alumno/ejercicio/:slug" element={<Requiere roles={['ayudante', 'docente', 'admin']}><Revision /></Requiere>} />
         <Route path="docente/progreso" element={<Requiere roles={['ayudante', 'docente', 'admin']}><Progreso /></Requiere>} />
+        <Route path="docente/tablero" element={<Requiere roles={['ayudante', 'docente', 'admin']}><Tablero /></Requiere>} />
+        <Route path="admin/equipo" element={<Requiere roles={['admin']}><Equipo /></Requiere>} />
         <Route path="admin" element={<Requiere roles={['admin']}><Admin /></Requiere>} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

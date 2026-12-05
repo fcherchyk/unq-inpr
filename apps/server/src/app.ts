@@ -24,6 +24,7 @@ import {
 } from './auth.ts';
 import type { Db } from './db.ts';
 import { accessMail, avisoMail, resetMail, type Mailer } from './mailer.ts';
+import { tableroDocente, tableroStaff } from './tableros.ts';
 import { LimiteIntentos, encabezadosSeguridad, ipCliente, minutos } from './seguridad.ts';
 import {
   Contenido,
@@ -422,8 +423,9 @@ export async function buildApp(opts: AppOptions) {
     const u = need(req);
     const { e, habilitadas, estado } = await abrirEjercicio(u, req.params.slug);
     const i = contenido.orden.indexOf(e);
-    const [borrador, ultima, comentarios] = await Promise.all([
+    const [borrador, pistas, ultima, comentarios] = await Promise.all([
       db.query<{ codigo: string; actualizado: string }>('SELECT codigo, actualizado FROM borradores WHERE usuario_id = $1 AND ejercicio = $2', [u.id, e.slug]),
+      db.query<{ n: number }>('SELECT count(*)::int AS n FROM pistas_vistas WHERE usuario_id = $1 AND ejercicio = $2', [u.id, e.slug]),
       db.query('SELECT id, aprobada, resultado, creado FROM entregas WHERE usuario_id = $1 AND ejercicio = $2 ORDER BY id DESC LIMIT 1', [u.id, e.slug]),
       db.query(
         `${SQL_COMENTARIOS}`,
@@ -440,6 +442,7 @@ export async function buildApp(opts: AppOptions) {
       guardado: borrador.rows[0]?.actualizado ?? null,
       ultimaEntrega: ultima.rows[0] ?? null,
       comentarios: comentarios.rows,
+      pistasVistas: pistas.rows[0]!.n,
       contexto: { enabled: [...ctx.enabled], tools: ctx.tools },
       anterior: contenido.orden[i - 1]?.slug ?? null,
       siguiente: contenido.orden[i + 1]?.slug ?? null,
@@ -499,6 +502,18 @@ export async function buildApp(opts: AppOptions) {
       estado: estados.get(e.slug),
       siguiente: sig ? { slug: sig.slug, titulo: sig.titulo, estado: estados.get(sig.slug)!.estado } : null,
     };
+  });
+
+  /** the student opened hints 1..vistas of the exercise (only students' views are recorded) */
+  app.post<{ Params: { slug: string } }>('/api/ejercicios/:slug/pistas', async (req) => {
+    const u = need(req);
+    const { e } = await abrirEjercicio(u, req.params.slug);
+    const { vistas } = body(z.object({ vistas: z.number().int().min(0).max(100) }), req);
+    const n = Math.min(vistas, e.hints?.length ?? 0);
+    if (u.rol === 'alumno' && n > 0)
+      await db.query('INSERT INTO pistas_vistas (usuario_id, ejercicio, pista) SELECT $1, $2, g FROM generate_series(1, $3::int) g ON CONFLICT DO NOTHING', [u.id, e.slug, n]);
+    const { rows } = await db.query<{ n: number }>('SELECT count(*)::int AS n FROM pistas_vistas WHERE usuario_id = $1 AND ejercicio = $2', [u.id, e.slug]);
+    return { pistasVistas: rows[0]!.n };
   });
 
   app.post<{ Params: { slug: string } }>('/api/ejercicios/:slug/pedir-revision', async (req) => {
@@ -623,7 +638,7 @@ export async function buildApp(opts: AppOptions) {
     await leerAvisos(yo.id, linkStaff(alumnoId, req.params.slug));
     const e = contenido.ejercicio(req.params.slug) ?? fail(404, 'No existe ese ejercicio.');
     const al = (await db.query<{ id: number; nombre: string; email: string }>(`SELECT u.id, u.nombre, u.email FROM usuarios u WHERE u.id = $1 AND ${ES_ALUMNO('u')}`, [alumnoId])).rows[0] ?? fail(404, 'No existe ese alumno.');
-    const [prog, entregas, comentarios, historial, borrador] = await Promise.all([
+    const [prog, entregas, comentarios, historial, borrador, pistas] = await Promise.all([
       db.query('SELECT estado, revision, entregas, actualizado FROM progreso WHERE usuario_id = $1 AND ejercicio = $2', [alumnoId, e.slug]),
       db.query('SELECT id, codigo, aprobada, resultado, creado FROM entregas WHERE usuario_id = $1 AND ejercicio = $2 ORDER BY id DESC LIMIT 50', [alumnoId, e.slug]),
       db.query(
@@ -636,6 +651,7 @@ export async function buildApp(opts: AppOptions) {
         [alumnoId, e.slug],
       ),
       db.query('SELECT codigo, actualizado FROM borradores WHERE usuario_id = $1 AND ejercicio = $2', [alumnoId, e.slug]),
+      db.query('SELECT pista, vista FROM pistas_vistas WHERE usuario_id = $1 AND ejercicio = $2 ORDER BY pista', [alumnoId, e.slug]),
     ]);
     return {
       alumno: al,
@@ -646,6 +662,7 @@ export async function buildApp(opts: AppOptions) {
       comentarios: comentarios.rows,
       historial: historial.rows,
       borrador: borrador.rows[0] ?? null,
+      pistas: pistas.rows,
     };
   });
 
@@ -820,20 +837,39 @@ export async function buildApp(opts: AppOptions) {
       'SELECT usuario_id, ejercicio, estado, revision, entregas FROM progreso',
     )).rows;
     const pedidos = (await db.query<{ usuario_id: number; unidad: string; n: number }>('SELECT usuario_id, unidad, count(*)::int AS n FROM pedidos_revision GROUP BY usuario_id, unidad')).rows;
+    const pistas = new Map((await db.query<{ usuario_id: number; ejercicio: string; n: number }>(
+      'SELECT usuario_id, ejercicio, count(*)::int AS n FROM pistas_vistas GROUP BY usuario_id, ejercicio',
+    )).rows.map((p) => [`${p.usuario_id}:${p.ejercicio}`, p.n]));
     return {
       unidades: contenido.guia.unidades.map((u) => ({ slug: u.slug, numero: u.numero, titulo: u.titulo, ejercicios: u.ejercicios.map((e) => ({ slug: e.slug, titulo: e.titulo })) })),
       alumnos: alumnos.map((a) => {
         const est = calcularEstados(contenido, habilitadas, filas.filter((f) => f.usuario_id === a.id));
         return {
           ...a,
-          estados: Object.fromEntries([...est].map(([k, v]) => [k, v])),
+          estados: Object.fromEntries([...est].map(([k, v]) => [k, { ...v, pistas: pistas.get(`${a.id}:${k}`) ?? 0 }])),
           pedidosPorUnidad: Object.fromEntries(pedidos.filter((p) => p.usuario_id === a.id).map((p) => [p.unidad, p.n])),
         };
       }),
     };
   });
 
+  /** course dashboard: a summary per course, and the detail of the selected one ('' = all, 'sin' = without a course) */
+  app.get<{ Querystring: { curso?: string } }>('/api/docente/tablero', async (req) => {
+    need(req, 'ayudante');
+    const curso = req.query.curso ?? '';
+    if (curso !== '' && curso !== 'sin' && !Number.isInteger(Number(curso))) fail(400, 'Curso inválido.');
+    return tableroDocente(db, contenido, await herramientasHabilitadas(db), curso);
+  });
+
   // ───────────── admin ─────────────
+  /** what each staff member did on students' work: marks, comments, replies, time to answer a review request */
+  app.get<{ Querystring: { dias?: string } }>('/api/admin/staff', async (req) => {
+    need(req, 'admin');
+    const dias = Number(req.query.dias ?? 30);
+    if (!Number.isInteger(dias) || dias < 0 || dias > 3650) fail(400, 'Período inválido.');
+    return tableroStaff(db, dias);
+  });
+
   app.get('/api/admin/usuarios', async (req) => {
     need(req, 'admin');
     const { rows } = await db.query(

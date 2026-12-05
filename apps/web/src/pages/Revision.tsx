@@ -12,13 +12,14 @@ import { Resultados } from './Ejercicio.tsx';
 interface Entrega { id: number; codigo: string; aprobada: boolean; resultado: CheckResult; creado: string }
 interface Detalle {
   alumno: { id: number; nombre: string; email: string };
-  ejercicio: { slug: string; titulo: string; enunciado: string };
+  ejercicio: { slug: string; titulo: string; enunciado: string; hints?: string[] };
   unidad?: string;
   progreso: { estado: Estado; revision: Rev | null; entregas: number; actualizado: string } | null;
   entregas: Entrega[];
   comentarios: Comentario[];
   historial: { revision: Rev | null; creado: string; por: string }[];
   borrador: { codigo: string; actualizado: string } | null;
+  pistas: { pista: number; vista: string }[];
 }
 
 export function Revision() {
@@ -157,6 +158,19 @@ export function Revision() {
             <h3>Comentarios</h3>
             {d.comentarios.length === 0 ? <p className="muted small">Sin comentarios.</p> : <ListaComentarios comentarios={d.comentarios} onResponder={async (id, t) => { await post(`/api/comentarios/${id}/respuestas`, { texto: t }); await cargar(); }} />}
           </div>
+          {d.ejercicio.hints?.length ? (
+            <div className="card">
+              <h3>Pistas</h3>
+              {d.pistas.length === 0 ? (
+                <p className="muted small">No vio ninguna de las {d.ejercicio.hints.length} pistas.</p>
+              ) : (
+                <>
+                  <p className="small">Vio {d.pistas.length} de {d.ejercicio.hints.length} pistas.</p>
+                  <ul className="small">{d.pistas.map((p) => <li key={p.pista}>Pista {p.pista} · {fecha(p.vista)}</li>)}</ul>
+                </>
+              )}
+            </div>
+          ) : null}
           <div className="card">
             <h3>Historial</h3>
             <ul className="small">

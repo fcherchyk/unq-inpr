@@ -24,6 +24,8 @@ interface EjercicioData {
 }
 export type { Comentario };
 interface Resp {
+  /** hints this student already opened (recorded on the server) */
+  pistasVistas?: number;
   ejercicio: EjercicioData; unidad?: string;
   estado: { estado: Estado; revision: Revision | null; entregas: number } | null;
   codigo: string; guardado: string | null;
@@ -141,10 +143,15 @@ export function Ejercicio() {
   const uid = usuario?.id ?? 0;
 
   useEffect(() => {
-    setD(null); setError(''); setRecuperado(null); setEjec(null); setResultado(null); setSiguiente(null); setAviso(''); setTableroSel('ej'); setEditados({}); setVerIzq(false); setIzq('enunciado'); setVerTablero(false); setBloques(null); setResaltadoBloque(null); setVerVestimenta(true); setAMano(false);
+    setD(null); setError(''); setPistas(0); setRecuperado(null); setEjec(null); setResultado(null); setSiguiente(null); setAviso(''); setTableroSel('ej'); setEditados({}); setVerIzq(false); setIzq('enunciado'); setVerTablero(false); setBloques(null); setResaltadoBloque(null); setVerVestimenta(true); setAMano(false);
     get<Resp>(`/api/ejercicios/${slug}`)
       .then((r) => {
         setD(r);
+        // hints used to live only in the browser: a larger local count is sent to the server once
+        const pistasLocal = Number(localStorage.getItem(pistasKey) ?? 0);
+        setPistas(Math.max(r.pistasVistas ?? 0, pistasLocal));
+        if (alumno && pistasLocal > (r.pistasVistas ?? 0)) post(`/api/ejercicios/${slug}/pistas`, { vistas: pistasLocal }).then(() => localStorage.removeItem(pistasKey)).catch(() => {});
+        else localStorage.removeItem(pistasKey);
         setVista(r.ejercicio.modo === 'bloques' ? 'bloques' : 'codigo');
         // coming from a notice: open the comments
         if (params.get('ver') === 'comentarios' && r.comentarios.length) {
@@ -169,7 +176,6 @@ export function Ejercicio() {
         if (r.ultimaEntrega) setResultado({ r: r.ultimaEntrega.resultado, tipo: 'entrega', aprobada: r.ultimaEntrega.aprobada });
       })
       .catch((e) => setError(e.message));
-    setPistas(Number(localStorage.getItem(pistasKey) ?? 0));
   }, [slug, pistasKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** after editing the tests: fetch the exercise again, keeping the code being edited */
@@ -367,7 +373,8 @@ export function Ejercicio() {
   const verPista = () => {
     const n = Math.min(pistas + 1, d?.ejercicio.hints.length ?? 0);
     setPistas(n);
-    localStorage.setItem(pistasKey, String(n));
+    // if it cannot be recorded now (no connection), keep it locally: it is sent the next time the exercise opens
+    if (alumno) post(`/api/ejercicios/${slug}/pistas`, { vistas: n }).catch(() => localStorage.setItem(pistasKey, String(n)));
   };
 
   const resaltar = useMemo<Resaltado[]>(() => {

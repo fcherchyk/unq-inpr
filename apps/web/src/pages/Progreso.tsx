@@ -5,7 +5,7 @@ import { ESTADO_TXT, REVISION_TXT, get, type Estado, type Revision } from '../ap
 
 interface Resp {
   unidades: { slug: string; numero: number; titulo: string; ejercicios: { slug: string; titulo: string }[] }[];
-  alumnos: { id: number; nombre: string; email: string; cursos: string[]; estados: Record<string, { estado: Estado; revision: Revision | null; entregas: number }>; pedidosPorUnidad: Record<string, number> }[];
+  alumnos: { id: number; nombre: string; email: string; cursos: string[]; estados: Record<string, { estado: Estado; revision: Revision | null; entregas: number; pistas: number }>; pedidosPorUnidad: Record<string, number> }[];
 }
 const CORTO: Record<Estado, string> = { bloqueado: '', disponible: '·', en_progreso: '◐', tests_fallidos: '✗', tests_ok: '✓' };
 
@@ -44,7 +44,7 @@ export function Progreso() {
                     {u.ejercicios.map((e) => {
                       const s = a.estados[e.slug]!;
                       return (
-                        <td key={e.slug} className={'celda ' + s.estado + (s.revision ? ' r-' + s.revision : '')} title={`${e.titulo}: ${ESTADO_TXT[s.estado]}${s.revision ? ' · ' + REVISION_TXT[s.revision] : ''} · ${s.entregas} entregas`}>
+                        <td key={e.slug} className={'celda ' + s.estado + (s.revision ? ' r-' + s.revision : '')} title={`${e.titulo}: ${ESTADO_TXT[s.estado]}${s.revision ? ' · ' + REVISION_TXT[s.revision] : ''} · ${s.entregas} entregas${s.pistas ? ` · vio ${s.pistas} pista${s.pistas > 1 ? 's' : ''}` : ''}`}>
                           {s.estado !== 'bloqueado' && s.estado !== 'disponible' ? <Link to={`/staff/alumno/${a.id}/ejercicio/${e.slug}`}>{CORTO[s.estado]}</Link> : CORTO[s.estado]}
                         </td>
                       );
