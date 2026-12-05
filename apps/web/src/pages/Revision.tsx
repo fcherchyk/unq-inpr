@@ -37,6 +37,7 @@ export function Revision() {
     get<Detalle>(`/api/staff/alumnos/${alumno}/ejercicios/${slug}`)
       .then((r) => {
         setD(r);
+        window.dispatchEvent(new Event('avisos-leidos'));
         setEntregaSel((s) => s ?? r.entregas[0]?.id ?? (r.borrador ? 'borrador' : null));
       })
       .catch((e) => setError(e.message));
@@ -154,7 +155,7 @@ export function Revision() {
           {msg && <p className="aviso">{msg}</p>}
           <div className="card">
             <h3>Comentarios</h3>
-            {d.comentarios.length === 0 ? <p className="muted small">Sin comentarios.</p> : <ListaComentarios comentarios={d.comentarios} />}
+            {d.comentarios.length === 0 ? <p className="muted small">Sin comentarios.</p> : <ListaComentarios comentarios={d.comentarios} onResponder={async (id, t) => { await post(`/api/comentarios/${id}/respuestas`, { texto: t }); await cargar(); }} />}
           </div>
           <div className="card">
             <h3>Historial</h3>

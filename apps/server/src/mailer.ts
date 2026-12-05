@@ -73,3 +73,20 @@ Ya podés entrar a ${appUrl} con tu email y esta contraseña temporal:
 La contraseña vale por 14 días. La primera vez que entres te vamos a pedir que elijas una nueva.`,
   };
 }
+
+/** Notice of a comment, a reply or a review decision; the link opens the exercise. */
+export function avisoMail(to: string, nombre: string, texto: string, link: string, base: string): Mail {
+  return {
+    to,
+    subject: texto,
+    text: `Hola ${nombre}:
+
+${texto}.
+
+Para verlo, entrá a:
+
+    ${base}${link}
+
+Si no querés recibir estos mails, desactivalos en ${base}/avisos (los avisos siguen apareciendo dentro de la plataforma).`,
+  };
+}

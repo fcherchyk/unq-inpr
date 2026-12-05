@@ -169,6 +169,28 @@ const MIGRATIONS: string[] = [
   ALTER TABLE usuarios ALTER COLUMN email DROP NOT NULL;
   ALTER TABLE usuarios ADD CONSTRAINT usuarios_identificable CHECK (email IS NOT NULL OR usuario IS NOT NULL);
   `,
+  /* 006: respuestas a los comentarios de revisión, y avisos (dentro de la app y, si la persona quiere, por mail) */ `
+  CREATE TABLE respuestas (
+    id serial PRIMARY KEY,
+    comentario_id int NOT NULL REFERENCES comentarios(id) ON DELETE CASCADE,
+    autor_id int NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    texto text NOT NULL,
+    creado timestamptz NOT NULL DEFAULT now()
+  );
+  CREATE INDEX respuestas_comentario ON respuestas (comentario_id, id);
+  CREATE TABLE avisos (
+    id serial PRIMARY KEY,
+    usuario_id int NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    tipo text NOT NULL CHECK (tipo IN ('comentario', 'respuesta', 'revision')),
+    texto text NOT NULL,
+    link text NOT NULL,
+    mail boolean NOT NULL DEFAULT false,
+    creado timestamptz NOT NULL DEFAULT now(),
+    leido timestamptz
+  );
+  CREATE INDEX avisos_usuario ON avisos (usuario_id, id DESC);
+  ALTER TABLE usuarios ADD COLUMN avisos_mail boolean NOT NULL DEFAULT true;
+  `,
 ];
 
 export async function migrate(db: Db): Promise<void> {

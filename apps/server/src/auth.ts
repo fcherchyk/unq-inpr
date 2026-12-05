@@ -72,13 +72,18 @@ export async function createSession(db: Db, userId: number): Promise<string> {
   return token;
 }
 
-export async function sessionUser(db: Db, token: string | undefined): Promise<SessionUser | null> {
+/**
+ * A live session is extended on every request: it only ends after INACTIVIDAD_MIN minutes without activity.
+ * Background requests (the notices bell polling) pass `extender = false`, so they do not keep it alive.
+ */
+export async function sessionUser(db: Db, token: string | undefined, extender = true): Promise<SessionUser | null> {
   if (!token) return null;
-  // a live session is extended on every request: it only ends after INACTIVIDAD_MIN minutes without activity
-  const { rows } = await db.query<{ usuario_id: number }>(
-    `UPDATE sesiones SET expira = now() + make_interval(mins => $2) WHERE token = $1 AND expira > now() RETURNING usuario_id`,
-    [token, INACTIVIDAD_MIN],
-  );
+  const { rows } = extender
+    ? await db.query<{ usuario_id: number }>(
+        `UPDATE sesiones SET expira = now() + make_interval(mins => $2) WHERE token = $1 AND expira > now() RETURNING usuario_id`,
+        [token, INACTIVIDAD_MIN],
+      )
+    : await db.query<{ usuario_id: number }>('SELECT usuario_id FROM sesiones WHERE token = $1 AND expira > now()', [token]);
   return rows[0] ? usuarioPorId(db, rows[0].usuario_id) : null;
 }
 

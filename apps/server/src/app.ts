@@ -23,7 +23,7 @@ import {
   type SessionUser,
 } from './auth.ts';
 import type { Db } from './db.ts';
-import { accessMail, resetMail, type Mailer } from './mailer.ts';
+import { accessMail, avisoMail, resetMail, type Mailer } from './mailer.ts';
 import { LimiteIntentos, encabezadosSeguridad, ipCliente, minutos } from './seguridad.ts';
 import {
   Contenido,
@@ -104,6 +104,9 @@ function ejercicioPublico(e: Ejercicio, staff: boolean) {
  * after it was written (asked explicitly, or resubmitted after a rework): it belongs to an earlier round.
  */
 const SQL_COMENTARIOS = `SELECT c.id, c.tipo, c.linea_desde, c.linea_hasta, c.texto, c.creado, c.entrega_id, a.nombre AS autor,
+       coalesce((SELECT json_agg(json_build_object('id', r.id, 'texto', r.texto, 'creado', r.creado, 'autor', ra.nombre,
+                                                   'esAlumno', r.autor_id = c.alumno_id) ORDER BY r.id)
+                   FROM respuestas r JOIN usuarios ra ON ra.id = r.autor_id WHERE r.comentario_id = c.id), '[]'::json) AS respuestas,
        c.creado < coalesce((SELECT max(h.creado) FROM historial_revision h
                          WHERE h.usuario_id = c.alumno_id AND h.ejercicio = c.ejercicio AND h.revision = 'to_review'), '-infinity') AS historico
   FROM comentarios c JOIN usuarios a ON a.id = c.autor_id WHERE c.alumno_id = $1 AND c.ejercicio = $2 ORDER BY c.id`;
@@ -170,6 +173,34 @@ export async function buildApp(opts: AppOptions) {
     if (opts.confiarProxy && req.headers['x-forwarded-proto'] === 'https' && host && /^[a-z0-9.-]+(:\d+)?$/i.test(host)) return `https://${host}`;
     return appUrl;
   };
+
+  // ───────────── avisos ─────────────
+  const titulo = (slug: string) => contenido.ejercicio(slug)?.titulo ?? slug;
+  const linkAlumno = (slug: string) => `/ejercicio/${slug}?ver=comentarios`;
+  const linkStaff = (alumnoId: number, slug: string) => `/staff/alumno/${alumnoId}/ejercicio/${slug}`;
+  /**
+   * Leaves a notice for the user and, if they want mails, mails it. Only one mail per link while the previous
+   * one is unread and recent: a review with ten line comments sends a single mail. A mail failure does not
+   * undo what the person did; it is logged.
+   */
+  const avisar = async (req: FastifyRequest, usuarioId: number, tipo: 'comentario' | 'respuesta' | 'revision', texto: string, link: string) => {
+    const d = (await db.query<{ email: string | null; nombre: string; avisos_mail: boolean; activo: boolean }>(
+      'SELECT email, nombre, avisos_mail, activo FROM usuarios WHERE id = $1',
+      [usuarioId],
+    )).rows[0];
+    if (!d?.activo) return;
+    const reciente = await db.query(
+      `SELECT 1 FROM avisos WHERE usuario_id = $1 AND link = $2 AND mail AND leido IS NULL AND creado > now() - interval '1 hour' LIMIT 1`,
+      [usuarioId, link],
+    );
+    const mandar = !!d.email && d.avisos_mail && !reciente.rows.length;
+    await db.query('INSERT INTO avisos (usuario_id, tipo, texto, link, mail) VALUES ($1, $2, $3, $4, $5)', [usuarioId, tipo, texto, link, mandar]);
+    if (mandar)
+      await mailer.send(avisoMail(d.email!, d.nombre, texto, link, urlPublica(req))).catch((err) => app.log.error(err, 'no se pudo mandar el mail de aviso'));
+  };
+  /** opening a page marks its notices as read */
+  const leerAvisos = (usuarioId: number, link: string) =>
+    db.query(`UPDATE avisos SET leido = now() WHERE usuario_id = $1 AND leido IS NULL AND split_part(link, '?', 1) = $2`, [usuarioId, link]);
   const frenar = (ms: number) => {
     if (ms) fail(429, `Demasiados intentos. Probá de nuevo en ${minutos(ms)} minuto${minutos(ms) === 1 ? '' : 's'}.`, 'DEMASIADOS_INTENTOS');
   };
@@ -183,7 +214,8 @@ export async function buildApp(opts: AppOptions) {
   });
 
   app.addHook('preHandler', async (req) => {
-    req.user = await sessionUser(db, req.cookies[COOKIE]);
+    // "x-sin-actividad: 1" marks background requests (polling), which must not keep the session alive
+    req.user = await sessionUser(db, req.cookies[COOKIE], req.headers['x-sin-actividad'] !== '1');
   });
 
   /** Requires a logged-in user with at least `min` role. Users with a temporary password must change it first. */
@@ -399,6 +431,7 @@ export async function buildApp(opts: AppOptions) {
       ),
     ]);
     const ctx = checkContext(contenido, habilitadas);
+    await leerAvisos(u.id, `/ejercicio/${e.slug}`);
     return {
       ejercicio: ejercicioPublico(e, u.rol !== 'alumno'),
       unidad: contenido.unidad(e.unidad)?.titulo,
@@ -585,8 +618,9 @@ export async function buildApp(opts: AppOptions) {
   });
 
   app.get<{ Params: { alumno: string; slug: string } }>('/api/staff/alumnos/:alumno/ejercicios/:slug', async (req) => {
-    need(req, 'ayudante');
+    const yo = need(req, 'ayudante');
     const alumnoId = Number(req.params.alumno);
+    await leerAvisos(yo.id, linkStaff(alumnoId, req.params.slug));
     const e = contenido.ejercicio(req.params.slug) ?? fail(404, 'No existe ese ejercicio.');
     const al = (await db.query<{ id: number; nombre: string; email: string }>(`SELECT u.id, u.nombre, u.email FROM usuarios u WHERE u.id = $1 AND ${ES_ALUMNO('u')}`, [alumnoId])).rows[0] ?? fail(404, 'No existe ese alumno.');
     const [prog, entregas, comentarios, historial, borrador] = await Promise.all([
@@ -630,6 +664,8 @@ export async function buildApp(opts: AppOptions) {
       await tx.query('UPDATE progreso SET revision = $3, actualizado = now() WHERE usuario_id = $1 AND ejercicio = $2', [alumnoId, ejercicio, revision]);
       await tx.query('INSERT INTO historial_revision (usuario_id, ejercicio, revision, por) VALUES ($1, $2, $3, $4)', [alumnoId, ejercicio, revision, u.id]);
     });
+    const que = { reviewed_ok: `revisó tu ejercicio «${titulo(ejercicio)}» y está bien`, commented: `dejó comentarios en tu ejercicio «${titulo(ejercicio)}»`, rework: `te pidió que rehagas el ejercicio «${titulo(ejercicio)}»` };
+    if (revision && alumnoId !== u.id) await avisar(req, alumnoId, 'revision', `${u.nombre} ${que[revision]}`, linkAlumno(ejercicio));
     return { revision };
   });
 
@@ -669,7 +705,72 @@ export async function buildApp(opts: AppOptions) {
     );
     if (upd.rows.length)
       await db.query(`INSERT INTO historial_revision (usuario_id, ejercicio, revision, por) VALUES ($1, $2, 'commented', $3)`, [c.alumnoId, c.ejercicio, u.id]);
-    return { comentario: { ...rows[0], autor: u.nombre } };
+    if (c.alumnoId !== u.id) await avisar(req, c.alumnoId, 'comentario', `${u.nombre} comentó tu ejercicio «${titulo(c.ejercicio)}»`, linkAlumno(c.ejercicio));
+    return { comentario: { ...rows[0], autor: u.nombre, respuestas: [] } };
+  });
+
+  /**
+   * Reply to a review comment: the student whose work it is, or staff. The other side of the thread is notified:
+   * the student when staff replies; the comment's author (and staff who replied before) when the student does.
+   */
+  app.post<{ Params: { id: string } }>('/api/comentarios/:id/respuestas', async (req) => {
+    const u = need(req);
+    const { texto } = body(z.object({ texto: z.string().trim().min(1).max(5000) }), req);
+    const c = (await db.query<{ id: number; alumno_id: number; autor_id: number; ejercicio: string }>(
+      'SELECT id, alumno_id, autor_id, ejercicio FROM comentarios WHERE id = $1',
+      [Number(req.params.id)],
+    )).rows[0] ?? fail(404, 'No existe ese comentario.');
+    const esAlumno = c.alumno_id === u.id;
+    if (!esAlumno && RANK[u.rol] < RANK.ayudante) fail(403, 'No tenés permiso para esto.', 'SIN_PERMISO');
+    const { rows } = await db.query<{ id: number; texto: string; creado: string }>(
+      'INSERT INTO respuestas (comentario_id, autor_id, texto) VALUES ($1, $2, $3) RETURNING id, texto, creado',
+      [c.id, u.id, texto],
+    );
+    const t = titulo(c.ejercicio);
+    if (esAlumno) {
+      const staff = (await db.query<{ id: number }>(
+        `SELECT $2::int AS id UNION SELECT autor_id FROM respuestas WHERE comentario_id = $1 AND autor_id <> $3`,
+        [c.id, c.autor_id, c.alumno_id],
+      )).rows.map((r) => r.id).filter((id) => id !== u.id);
+      for (const id of staff) await avisar(req, id, 'respuesta', `${u.nombre} respondió tu comentario en «${t}»`, linkStaff(c.alumno_id, c.ejercicio));
+    } else {
+      await avisar(req, c.alumno_id, 'respuesta', `${u.nombre} respondió en tu ejercicio «${t}»`, linkAlumno(c.ejercicio));
+      if (c.autor_id !== u.id && c.autor_id !== c.alumno_id)
+        await avisar(req, c.autor_id, 'respuesta', `${u.nombre} respondió tu comentario en «${t}»`, linkStaff(c.alumno_id, c.ejercicio));
+    }
+    return { respuesta: { ...rows[0], autor: u.nombre, esAlumno } };
+  });
+
+  app.get('/api/avisos', async (req) => {
+    const u = need(req);
+    const [lista, conf] = await Promise.all([
+      db.query('SELECT id, tipo, texto, link, creado, leido IS NOT NULL AS leido FROM avisos WHERE usuario_id = $1 ORDER BY id DESC LIMIT 100', [u.id]),
+      db.query<{ avisos_mail: boolean; email: string | null }>('SELECT avisos_mail, email FROM usuarios WHERE id = $1', [u.id]),
+    ]);
+    return { avisos: lista.rows, mail: conf.rows[0]!.avisos_mail, tieneEmail: !!conf.rows[0]!.email };
+  });
+
+  /** polled by the bell, with "x-sin-actividad: 1" so it does not keep the session alive */
+  app.get('/api/avisos/sin-leer', async (req) => {
+    const u = need(req);
+    const { rows } = await db.query<{ n: number }>('SELECT count(*)::int AS n FROM avisos WHERE usuario_id = $1 AND leido IS NULL', [u.id]);
+    return { sinLeer: rows[0]!.n };
+  });
+
+  /** marks the given notices (or all of them) as read */
+  app.post('/api/avisos/leidos', async (req) => {
+    const u = need(req);
+    const { ids } = body(z.object({ ids: z.array(z.number().int()).max(500).optional() }), req);
+    if (ids) await db.query('UPDATE avisos SET leido = now() WHERE usuario_id = $1 AND leido IS NULL AND id = ANY($2::int[])', [u.id, ids]);
+    else await db.query('UPDATE avisos SET leido = now() WHERE usuario_id = $1 AND leido IS NULL', [u.id]);
+    return { ok: true };
+  });
+
+  app.put('/api/avisos/mail', async (req) => {
+    const u = need(req);
+    const { activo } = body(z.object({ activo: z.boolean() }), req);
+    await db.query('UPDATE usuarios SET avisos_mail = $2 WHERE id = $1', [u.id, activo]);
+    return { mail: activo };
   });
 
   // ───────────── docente: tests de un ejercicio ─────────────
@@ -851,7 +952,8 @@ export async function buildApp(opts: AppOptions) {
     const u = (await db.query<{ nombre: string }>('SELECT nombre FROM usuarios WHERE id = $1', [id])).rows[0] ?? fail(404, 'No existe ese usuario.');
     const { rows } = await db.query<{ n: number }>(
       `SELECT ((SELECT count(*) FROM comentarios WHERE autor_id = $1 AND alumno_id <> $1)
-             + (SELECT count(*) FROM historial_revision WHERE por = $1 AND usuario_id <> $1))::int AS n`,
+             + (SELECT count(*) FROM historial_revision WHERE por = $1 AND usuario_id <> $1)
+             + (SELECT count(*) FROM respuestas r JOIN comentarios c ON c.id = r.comentario_id WHERE r.autor_id = $1 AND c.alumno_id <> $1))::int AS n`,
       [id],
     );
     if (rows[0]!.n > 0) fail(409, `${u.nombre} ya comentó o revisó trabajos de alumnos: para no perder ese historial, dalo de baja en vez de borrarlo.`);

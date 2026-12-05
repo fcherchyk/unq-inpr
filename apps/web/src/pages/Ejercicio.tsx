@@ -1,6 +1,6 @@
 import { quickCheck, type BoardSpec, type CheckResult, type Diagnostic, type FeatureId, type TestResult, type ToolInfo } from '@pg/lang-core';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ApiError, ESTADO_TXT, OfflineError, REVISION_TXT, fecha, get, post, put, type Estado, type Revision } from '../api.ts';
 import { useAuth } from '../auth.tsx';
 import { Board, type Vestimenta } from '../components/Board.tsx';
@@ -114,6 +114,7 @@ export function Ejercicio() {
   // side panels start collapsed; the board opens by itself when running
   // left side: one panel, switched by the "Enunciado" / "Comentarios" tabs
   const [verIzq, setVerIzq] = useState(false);
+  const [params, setParams] = useSearchParams();
   const [izq, setIzq] = useState<'enunciado' | 'comentarios'>('enunciado');
   const pestañaIzq = (p: 'enunciado' | 'comentarios') => {
     if (verIzq && izq === p) return setVerIzq(false);
@@ -145,6 +146,14 @@ export function Ejercicio() {
       .then((r) => {
         setD(r);
         setVista(r.ejercicio.modo === 'bloques' ? 'bloques' : 'codigo');
+        // coming from a notice: open the comments
+        if (params.get('ver') === 'comentarios' && r.comentarios.length) {
+          setIzq('comentarios');
+          setVerIzq(true);
+          setParams({}, { replace: true });
+        }
+        // opening the exercise marked its notices as read: refresh the bell
+        window.dispatchEvent(new Event('avisos-leidos'));
         const local = alumno ? leerRespaldo(uid, slug) : null;
         // the local backup wins when it differs from the server copy and is newer than the last save
         if (local && local.codigo !== r.codigo && (!r.guardado || local.t > Date.parse(r.guardado))) {
@@ -164,6 +173,12 @@ export function Ejercicio() {
   }, [slug, pistasKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** after editing the tests: fetch the exercise again, keeping the code being edited */
+  const responder = async (id: number, texto: string) => {
+    await post(`/api/comentarios/${id}/respuestas`, { texto });
+    const r = await get<Resp>(`/api/ejercicios/${slug}`);
+    setD((prev) => (prev ? { ...prev, comentarios: r.comentarios } : r));
+  };
+
   const recargar = () => {
     get<Resp>(`/api/ejercicios/${slug}`).then((r) => setD((prev) => (prev ? { ...prev, ejercicio: r.ejercicio } : r))).catch(() => {});
   };
@@ -414,7 +429,7 @@ export function Ejercicio() {
         {izq === 'comentarios' && d.comentarios.length > 0 ? (
           <aside className="col-enunciado">
             <h3>Comentarios de la cátedra</h3>
-            <ListaComentarios comentarios={d.comentarios} />
+            <ListaComentarios comentarios={d.comentarios} onResponder={responder} />
           </aside>
         ) : (
         <aside className="col-enunciado">

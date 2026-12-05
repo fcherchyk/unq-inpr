@@ -282,3 +282,30 @@ main { padding: 1.2rem; max-width: 1500px; margin: 0 auto; }
 .filtro-curso select { font-weight: 400; }
 .card.fila { display: flex; gap: .5rem; align-items: center; }
 .card.fila input { flex: 1; }
+
+/* ───── avisos y respuestas ───── */
+.top .who .campana { position: relative; text-decoration: none; display: inline-flex; align-items: center; }
+.top .who .campana .badge { margin-left: .1rem; }
+.respuesta { margin: .4rem 0 .2rem 1rem; padding: .1rem .6rem; border-left: 2px solid var(--line); }
+.respuesta.del-alumno { border-left-color: #bf8700; }
+.respuesta p { margin: .25rem 0; }
+.comentario button.responder { font-size: .8rem; margin: .1rem 0 .3rem; }
+.responder-caja { margin: .4rem 0; }
+.responder-caja textarea { width: 100%; box-sizing: border-box; }
+.responder-caja .fila { display: flex; gap: .8rem; align-items: center; margin-top: .3rem; }
+.avisos-pagina { max-width: 46rem; }
+.avisos-pagina .fila-titulo { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+ul.avisos { list-style: none; padding: 0; margin: 0 0 1.2rem; }
+ul.avisos li { border-bottom: 1px solid var(--line); }
+ul.avisos .aviso-item { display: flex; gap: .7rem; align-items: baseline; width: 100%; text-align: left; background: none; border: 0; padding: .65rem .4rem; cursor: pointer; color: inherit; font: inherit; }
+ul.avisos .aviso-item:hover { background: var(--subtle); }
+ul.avisos li.nuevo .texto { font-weight: 600; }
+ul.avisos li.nuevo .icono::after { content: ''; display: inline-block; width: .45rem; height: .45rem; border-radius: 50%; background: var(--accent); margin-left: .25rem; vertical-align: middle; }
+ul.avisos .texto { flex: 1; }
+ul.avisos .cuando { white-space: nowrap; }
+.avisos-mail label { display: flex; gap: .5rem; align-items: center; }
+/* phones: the header wraps so the bell, the profile and "Salir" stay visible */
+@media (max-width: 700px) {
+  .top { flex-wrap: wrap; gap: .4rem 1rem; padding: .5rem .8rem; }
+  .top .who { margin-left: 0; width: 100%; justify-content: flex-end; }
+}

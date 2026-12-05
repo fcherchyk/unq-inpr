@@ -585,3 +585,101 @@ describe('links in mails', () => {
     await directo.close();
   });
 });
+
+describe('replies to comments and notices', () => {
+  const slug = 'p1-moviendo-bolitas';
+  it('staff comments and reviews notify the student, by mail at most once per exercise while unread', async () => {
+    await user('rita@x.test', 'alumno');
+    await user('otro@x.test', 'alumno');
+    const ritaId = (await db.query<{ id: number }>(`SELECT id FROM usuarios WHERE email = 'rita@x.test'`)).rows[0]!.id;
+    const ayu = await login('ayudante@x.test');
+    const rita = await login('rita@x.test');
+    const mails = () => mailer.sent.filter((m) => m.to === 'rita@x.test');
+    // a passing submission, so it can be marked
+    await db.query(`INSERT INTO progreso (usuario_id, ejercicio, estado, revision) VALUES ($1, $2, 'tests_ok', 'to_review')`, [ritaId, slug]);
+
+    await ayu('POST', '/api/staff/comentarios', { alumnoId: ritaId, ejercicio: slug, tipo: 'linea', lineaDesde: 1, texto: 'Ojo acá' });
+    await ayu('POST', '/api/staff/comentarios', { alumnoId: ritaId, ejercicio: slug, tipo: 'ejercicio', texto: 'Y en general' });
+    await ayu('POST', '/api/staff/revision', { alumnoId: ritaId, ejercicio: slug, revision: 'reviewed_ok' });
+    let av = (await rita('GET', '/api/avisos')).json();
+    expect(av.avisos.map((a: { tipo: string }) => a.tipo)).toEqual(['revision', 'comentario', 'comentario']);
+    expect(av.avisos[0]).toMatchObject({ texto: expect.stringMatching(/ayudante revisó tu ejercicio «.+» y está bien/), link: `/ejercicio/${slug}?ver=comentarios`, leido: false });
+    expect((await rita('GET', '/api/avisos/sin-leer')).json().sinLeer).toBe(3);
+    // three notices, one mail (with a link to the exercise)
+    expect(mails()).toHaveLength(1);
+    expect(mails()[0]!.text).toContain(`/ejercicio/${slug}?ver=comentarios`);
+
+    // opening the exercise marks them as read; the next notice mails again
+    await rita('GET', `/api/ejercicios/${slug}`);
+    expect((await rita('GET', '/api/avisos/sin-leer')).json().sinLeer).toBe(0);
+    await ayu('POST', '/api/staff/comentarios', { alumnoId: ritaId, ejercicio: slug, tipo: 'ejercicio', texto: 'Una más' });
+    expect(mails()).toHaveLength(2);
+
+    // without mails: only in the app
+    expect((await rita('PUT', '/api/avisos/mail', { activo: false })).json().mail).toBe(false);
+    await rita('POST', '/api/avisos/leidos', {});
+    await ayu('POST', '/api/staff/comentarios', { alumnoId: ritaId, ejercicio: slug, tipo: 'ejercicio', texto: 'Sin mail' });
+    expect(mails()).toHaveLength(2);
+    av = (await rita('GET', '/api/avisos')).json();
+    expect(av).toMatchObject({ mail: false, tieneEmail: true });
+    expect(av.avisos.filter((a: { leido: boolean }) => !a.leido)).toHaveLength(1);
+    // marking one by id
+    await rita('POST', '/api/avisos/leidos', { ids: [av.avisos[0].id] });
+    expect((await rita('GET', '/api/avisos/sin-leer')).json().sinLeer).toBe(0);
+  });
+
+  it('the student and staff reply in the thread and notify each other; nobody else can reply', async () => {
+    const ritaId = (await db.query<{ id: number }>(`SELECT id FROM usuarios WHERE email = 'rita@x.test'`)).rows[0]!.id;
+    const ayuId = (await db.query<{ id: number }>(`SELECT id FROM usuarios WHERE email = 'ayudante@x.test'`)).rows[0]!.id;
+    const ayu = await login('ayudante@x.test');
+    const doc = await login('docente@x.test');
+    const rita = await login('rita@x.test');
+    const otro = await login('otro@x.test');
+    const cid = (await rita('GET', `/api/ejercicios/${slug}`)).json().comentarios[0].id as number;
+
+    expect((await otro('POST', `/api/comentarios/${cid}/respuestas`, { texto: 'me meto' })).statusCode).toBe(403);
+    expect((await rita('POST', `/api/comentarios/${cid}/respuestas`, { texto: '  ' })).statusCode).toBe(400);
+    expect((await rita('POST', '/api/comentarios/999999/respuestas', { texto: 'hola' })).statusCode).toBe(404);
+
+    const r = await rita('POST', `/api/comentarios/${cid}/respuestas`, { texto: '¿Por qué?' });
+    expect(r.json().respuesta).toMatchObject({ texto: '¿Por qué?', esAlumno: true, autor: 'rita' });
+    // the comment's author is notified, with a link to the review page
+    let avAyu = (await ayu('GET', '/api/avisos')).json().avisos;
+    expect(avAyu[0]).toMatchObject({ tipo: 'respuesta', link: `/staff/alumno/${ritaId}/ejercicio/${slug}`, leido: false });
+    expect(avAyu[0].texto).toMatch(/rita respondió tu comentario/);
+
+    // the docente answers: the student and the comment's author are notified
+    await doc('POST', `/api/comentarios/${cid}/respuestas`, { texto: 'Porque sí' });
+    expect((await rita('GET', '/api/avisos')).json().avisos[0]).toMatchObject({ tipo: 'respuesta', texto: expect.stringMatching(/docente respondió en tu ejercicio/) });
+    avAyu = (await ayu('GET', '/api/avisos')).json().avisos;
+    expect(avAyu[0].texto).toMatch(/docente respondió tu comentario/);
+
+    // the student replies again: the author and the docente (who joined the thread) hear about it
+    await rita('POST', `/api/comentarios/${cid}/respuestas`, { texto: 'Gracias' });
+    expect((await doc('GET', '/api/avisos')).json().avisos[0].texto).toMatch(/rita respondió/);
+
+    // both sides see the thread in order
+    const hilo = (await rita('GET', `/api/ejercicios/${slug}`)).json().comentarios[0].respuestas;
+    expect(hilo.map((x: { texto: string; esAlumno: boolean }) => [x.texto, x.esAlumno])).toEqual([['¿Por qué?', true], ['Porque sí', false], ['Gracias', true]]);
+    const det = (await ayu('GET', `/api/staff/alumnos/${ritaId}/ejercicios/${slug}`)).json();
+    expect(det.comentarios[0].respuestas).toHaveLength(3);
+    // opening the review page marked the staff notices as read
+    expect((await ayu('GET', '/api/avisos')).json().avisos.filter((a: { leido: boolean; link: string }) => !a.leido && a.link.includes(String(ritaId)))).toHaveLength(0);
+
+    // a docente who replied on someone else's work cannot be deleted
+    const docId = (await db.query<{ id: number }>(`SELECT id FROM usuarios WHERE email = 'docente@x.test'`)).rows[0]!.id;
+    expect(ayuId).toBeGreaterThan(0);
+    const admin = await login('admin@x.test');
+    expect((await admin('DELETE', `/api/admin/usuarios/${docId}`)).statusCode).toBe(409);
+  });
+
+  it('polling the bell does not keep the session alive', async () => {
+    const r = await app.inject({ method: 'POST', url: '/api/auth/login', payload: { email: 'rita@x.test', password: 'clave-1234' } });
+    const sid = r.cookies.find((c) => c.name === 'sid')!.value;
+    await db.query(`UPDATE sesiones SET expira = now() + interval '1 minute' WHERE token = $1`, [sid]);
+    const poll = await app.inject({ method: 'GET', url: '/api/avisos/sin-leer', cookies: { sid }, headers: { 'x-sin-actividad': '1' } });
+    expect(poll.statusCode).toBe(200);
+    const { rows } = await db.query<{ min: number }>(`SELECT extract(epoch FROM expira - now()) / 60 AS min FROM sesiones WHERE token = $1`, [sid]);
+    expect(Number(rows[0]!.min)).toBeLessThan(2);
+  });
+});

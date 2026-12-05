@@ -14,13 +14,13 @@ export class OfflineError extends Error {
 let onAuthProblem: ((code: string) => void) | null = null;
 export const setAuthProblemHandler = (fn: (code: string) => void) => (onAuthProblem = fn);
 
-export async function api<T = any>(method: string, url: string, body?: unknown): Promise<T> {
+export async function api<T = any>(method: string, url: string, body?: unknown, headers: Record<string, string> = {}): Promise<T> {
   let r: Response;
   try {
     r = await fetch(url, {
       method,
       credentials: 'same-origin',
-      headers: body !== undefined ? { 'content-type': 'application/json' } : {},
+      headers: body !== undefined ? { ...headers, 'content-type': 'application/json' } : headers,
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch {
@@ -39,6 +39,17 @@ export const get = <T = any>(url: string) => api<T>('GET', url);
 export const post = <T = any>(url: string, body: unknown = {}) => api<T>('POST', url, body);
 export const put = <T = any>(url: string, body: unknown) => api<T>('PUT', url, body);
 export const del = <T = any>(url: string) => api<T>('DELETE', url);
+/** background request (polling): does not count as activity, so it does not keep the session alive */
+export const getFondo = <T = any>(url: string) => api<T>('GET', url, undefined, { 'x-sin-actividad': '1' });
+
+export interface Aviso {
+  id: number;
+  tipo: 'comentario' | 'respuesta' | 'revision';
+  texto: string;
+  link: string;
+  creado: string;
+  leido: boolean;
+}
 
 export type Rol = 'alumno' | 'ayudante' | 'docente' | 'admin';
 export interface Usuario {

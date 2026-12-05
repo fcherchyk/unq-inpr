@@ -9,6 +9,7 @@ import { CambiarPassword } from './pages/CambiarPassword.tsx';
 import { Ejercicio } from './pages/Ejercicio.tsx';
 import { Guia } from './pages/Guia.tsx';
 import { Login } from './pages/Login.tsx';
+import { Avisos } from './pages/Avisos.tsx';
 import { Perfil } from './pages/Perfil.tsx';
 import { Progreso } from './pages/Progreso.tsx';
 import { Olvide, Restablecer } from './pages/Restablecer.tsx';
@@ -34,6 +35,7 @@ export function App() {
         <Route index element={<Guia />} />
         <Route path="ejercicio/:slug" element={<Ejercicio />} />
         <Route path="perfil" element={<Perfil />} />
+        <Route path="avisos" element={<Avisos />} />
         <Route path="staff/bandeja" element={<Requiere roles={['ayudante', 'docente', 'admin']}><Bandeja /></Requiere>} />
         <Route path="staff/alumno/:alumno/ejercicio/:slug" element={<Requiere roles={['ayudante', 'docente', 'admin']}><Revision /></Requiere>} />
         <Route path="docente/progreso" element={<Requiere roles={['ayudante', 'docente', 'admin']}><Progreso /></Requiere>} />
