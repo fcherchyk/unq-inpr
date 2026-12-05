@@ -55,6 +55,14 @@ herramientas habilitadas hasta su unidad. `borrador: true` = sin tests (no se ap
 Unidades 1–4 tienen tests. Unidades 5–11 están importadas de las guías como borradores.
 Un borrador no frena la progresión: el siguiente ejercicio se habilita igual.
 
+### Editor de código
+
+Tab indenta y Shift+Tab desindenta (con varias líneas seleccionadas, a todas). Enter indenta según las
+llaves abiertas. F12 o Cmd/Ctrl+clic sobre un nombre va a su definición; al pasar el mouse muestra la
+firma y el contrato (PROPÓSITO / PRECONDICIONES) de procedimientos y funciones, incluidos los del código
+disponible del ejercicio, y una descripción de las primitivas. Ctrl+Espacio autocompleta. Para salir del
+editor con el teclado: Esc y después Tab.
+
 ### Editar tests desde la app
 
 Docentes y admin ven una solapa **Tests** en cada ejercicio con los tests en YAML. Al guardar, el

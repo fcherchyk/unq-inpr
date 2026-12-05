@@ -6,12 +6,18 @@ import { tags as t } from '@lezer/highlight';
 import { basicSetup } from 'codemirror';
 import { useEffect, useRef } from 'react';
 import type { Diagnostic } from '@pg/lang-core';
+import { ide } from './ide.ts';
 
 const KEYWORDS = /^(program|procedure|function|return|repeat|while|if|elseif|else|not|div|mod)\b/;
 const CONSTS = /^(True|False|Azul|Negro|Rojo|Verde|Norte|Este|Sur|Oeste)\b/;
 
-const gobstones = StreamLanguage.define<{ bloque: '' | '*/' | '-}' }>({
-  startState: () => ({ bloque: '' }),
+const gobstones = StreamLanguage.define<{ bloque: '' | '*/' | '-}'; nivel: number }>({
+  name: 'gobstones',
+  startState: () => ({ bloque: '', nivel: 0 }),
+  copyState: (s) => ({ ...s }),
+  // indentation follows the open braces; a line starting with } goes one level back
+  indent: (st, textAfter, cx) => (st.bloque ? null : Math.max(0, st.nivel - (/^\s*\}/.test(textAfter) ? 1 : 0)) * cx.unit),
+  languageData: { commentTokens: { line: '//', block: { open: '/*', close: '*/' } }, indentOnInput: /^\s*\}$/ },
   token(stream, st) {
     if (st.bloque) {
       while (!stream.eol()) {
@@ -27,6 +33,8 @@ const gobstones = StreamLanguage.define<{ bloque: '' | '*/' | '-}' }>({
     if (stream.match('/*')) { st.bloque = '*/'; return 'comment'; }
     if (stream.match('{-')) { st.bloque = '-}'; return 'comment'; }
     if (stream.match('//') || stream.match('--') || stream.match('#')) { stream.skipToEnd(); return 'comment'; }
+    if (stream.eat('{')) { st.nivel++; return null; }
+    if (stream.eat('}')) { st.nivel = Math.max(0, st.nivel - 1); return null; }
     if (stream.match(/^"[^"]*"/)) return 'string';
     if (stream.match(/^\d+/)) return 'number';
     if (stream.match(KEYWORDS)) return 'keyword';
@@ -84,13 +92,17 @@ interface Props {
   resaltar?: Resaltado[];
   onSeleccion?: (desde: number, hasta: number) => void;
   alto?: string;
+  /** code given by the exercise: its procedures and functions count for go to definition, hover and autocompletion */
+  api?: string;
+  /** messages from the editor (e.g. go to a definition that is not in this code) */
+  onAviso?: (msg: string) => void;
 }
 
-export function Editor({ valor, onChange, soloLectura, diagnosticos, resaltar, onSeleccion, alto = '100%' }: Props) {
+export function Editor({ valor, onChange, soloLectura, diagnosticos, resaltar, onSeleccion, alto = '100%', api, onAviso }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
-  const cb = useRef({ onChange, diagnosticos, onSeleccion });
-  cb.current = { onChange, diagnosticos, onSeleccion };
+  const cb = useRef({ onChange, diagnosticos, onSeleccion, api, onAviso });
+  cb.current = { onChange, diagnosticos, onSeleccion, api, onAviso };
   const ro = useRef(new Compartment());
 
   useEffect(() => {
@@ -112,6 +124,7 @@ export function Editor({ valor, onChange, soloLectura, diagnosticos, resaltar, o
       state: EditorState.create({
         doc: valor,
         extensions: [
+          ide({ api: () => cb.current.api, onAviso: (m) => cb.current.onAviso?.(m) }),
           basicSetup,
           gobstones,
           syntaxHighlighting(estilo),

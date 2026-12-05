@@ -480,10 +480,10 @@ export function Ejercicio() {
             {e.modo === 'bloques' ? (
               <>
                 {!aMano && bloques?.error && <p className="aviso small">Los bloques están incompletos ({bloques.error.mensaje}), por eso no hay código todavía. Podés escribirlo acá.</p>}
-                <Editor valor={textoCodigo} onChange={onCambioTexto} diagnosticos={diagnosticos} resaltar={resaltar} />
+                <Editor valor={textoCodigo} onChange={onCambioTexto} diagnosticos={diagnosticos} resaltar={resaltar} api={e.api} onAviso={setAviso} />
               </>
             ) : (
-              <Editor valor={codigo} onChange={onChange} diagnosticos={diagnosticos} resaltar={resaltar} />
+              <Editor valor={codigo} onChange={onChange} diagnosticos={diagnosticos} resaltar={resaltar} api={e.api} onAviso={setAviso} />
             )}
           </div>
           {staff && vista === 'tests' && <EditorTests slug={slug} onGuardado={recargar} />}
