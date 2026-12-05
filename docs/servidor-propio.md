@@ -115,7 +115,10 @@ Lo que ya hace la app:
   real sale de los encabezados de Cloudflare (`TRUST_PROXY=1`, el valor por defecto en docker-compose).
   Los contadores están en memoria: reiniciar la app los borra.
 - **Solo local**: el puerto 3000 escucha en `127.0.0.1`; desde afuera se entra únicamente por el túnel, con
-  HTTPS. `ESCUCHAR_EN=0.0.0.0` en `.env` la abre a la red local (sin HTTPS: solo si hay un proxy en otra máquina).
+  HTTPS. `ESCUCHAR_EN=0.0.0.0` en `.env` la abre a la red local (sin HTTPS: solo si hay un proxy en otra máquina);
+  en ese caso poner también `TRUST_PROXY=0`.
+- **Links de los mails**: usan la dirección pública con la que entró la persona (también la de un túnel
+  temporal, `cloudflared tunnel --url http://app:3000`); si el pedido no llegó por el túnel, `APP_URL`.
 - **Encabezados de seguridad**: política de contenido (solo scripts propios, Google Fonts y el video de YouTube),
   no se puede meter en un marco de otra página, y con HTTPS el navegador no vuelve a usar HTTP (HSTS).
 - Sesión que no se recuerda al cerrar el navegador y vence a los 30 minutos sin actividad.

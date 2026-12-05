@@ -562,3 +562,26 @@ describe('new installation: initial admin, deleting accounts, accounts without a
     expect((await doc('GET', '/api/auth/me')).json().usuario.rol).toBe('docente');
   });
 });
+
+describe('links in mails', () => {
+  it('behind the tunnel they use the public address of the request; otherwise APP_URL', async () => {
+    const pedir = async (a: Awaited<ReturnType<typeof buildApp>>, email: string, headers: Record<string, string>) => {
+      await user(email, 'alumno');
+      await a.inject({ method: 'POST', url: '/api/auth/olvide', payload: { email }, headers });
+      const m = mailer.sent.at(-1)!;
+      expect(m.to).toBe(email);
+      return /(\S+)\/restablecer\?token=/.exec(m.text)![1];
+    };
+    const tunel = { host: 'algo-temporal.trycloudflare.com', 'x-forwarded-proto': 'https' };
+    const detras = await buildApp({ db, mailer, contentDir, appUrl: 'http://localhost:3000', confiarProxy: true });
+    expect(await pedir(detras, 'enlace1@x.test', tunel)).toBe('https://algo-temporal.trycloudflare.com');
+    // not through the tunnel (no https from the proxy), or a host that is not a host name: APP_URL
+    expect(await pedir(detras, 'enlace2@x.test', { host: 'otro.example.com' })).toBe('http://localhost:3000');
+    expect(await pedir(detras, 'enlace3@x.test', { host: 'mal/host@x', 'x-forwarded-proto': 'https' })).toBe('http://localhost:3000');
+    await detras.close();
+    // without a trusted proxy the Host header is never used: anyone could forge it
+    const directo = await buildApp({ db, mailer, contentDir, appUrl: 'http://localhost:3000' });
+    expect(await pedir(directo, 'enlace4@x.test', tunel)).toBe('http://localhost:3000');
+    await directo.close();
+  });
+});

@@ -160,6 +160,16 @@ export async function buildApp(opts: AppOptions) {
   const fallosIp = new LimiteIntentos(opts.limites?.porIp ?? 20, VENTANA);
   const pedidosIp = new LimiteIntentos(opts.limites?.porIp ?? 20, VENTANA);
   const ip = (req: FastifyRequest) => ipCliente(req, !!opts.confiarProxy);
+  /**
+   * Base of the links in mails. Behind the tunnel (confiarProxy: the app is only reachable through it) it is the
+   * public address the person used, so a temporary tunnel address works too; otherwise APP_URL. Never from the
+   * Host header of a direct request: anyone could forge it and get someone else's reset link.
+   */
+  const urlPublica = (req: FastifyRequest): string => {
+    const host = req.headers.host;
+    if (opts.confiarProxy && req.headers['x-forwarded-proto'] === 'https' && host && /^[a-z0-9.-]+(:\d+)?$/i.test(host)) return `https://${host}`;
+    return appUrl;
+  };
   const frenar = (ms: number) => {
     if (ms) fail(429, `Demasiados intentos. Probá de nuevo en ${minutos(ms)} minuto${minutos(ms) === 1 ? '' : 's'}.`, 'DEMASIADOS_INTENTOS');
   };
@@ -310,7 +320,7 @@ export async function buildApp(opts: AppOptions) {
       if (!reciente.rows.length) {
         const token = randomBytes(32).toString('base64url');
         await db.query(`INSERT INTO restablecer_password (token_hash, usuario_id, expira) VALUES ($1, $2, now() + interval '1 hour')`, [hashToken(token), u.id]);
-        await mailer.send(resetMail(u.email, u.nombre, `${appUrl}/restablecer?token=${token}`));
+        await mailer.send(resetMail(u.email, u.nombre, `${urlPublica(req)}/restablecer?token=${token}`));
       }
     }
     return { ok: true, mensaje: 'Si ese email tiene una cuenta, te mandamos un enlace para elegir una contraseña nueva. Revisá tu correo (y la carpeta de spam).' };
@@ -740,12 +750,12 @@ export async function buildApp(opts: AppOptions) {
    * adds the profile to that user. Returns what happened.
    */
   type Alta = { id: number; resultado: 'creado' | 'perfil_agregado' | 'ya_existia'; password?: string };
-  const crearUsuario = async (email: string, nombre: string, rol: Rol, curso?: string): Promise<Alta> => {
-    const r = await crearUsuarioSinCurso(email, nombre, rol);
+  const crearUsuario = async (base: string, email: string, nombre: string, rol: Rol, curso?: string): Promise<Alta> => {
+    const r = await crearUsuarioSinCurso(base, email, nombre, rol);
     if (curso && rol === 'alumno') await db.query('INSERT INTO alumnos_cursos (usuario_id, curso_id) VALUES ($1, $2) ON CONFLICT DO NOTHING', [r.id, await cursoPorNombre(curso)]);
     return r;
   };
-  const crearUsuarioSinCurso = async (email: string, nombre: string, rol: Rol): Promise<Alta> => {
+  const crearUsuarioSinCurso = async (base: string, email: string, nombre: string, rol: Rol): Promise<Alta> => {
     const prev = (await db.query<{ id: number }>('SELECT id FROM usuarios WHERE email = $1', [email])).rows[0];
     if (prev) {
       const { rows } = await db.query('INSERT INTO perfiles (usuario_id, rol) VALUES ($1, $2) ON CONFLICT DO NOTHING RETURNING 1', [prev.id, rol]);
@@ -755,7 +765,7 @@ export async function buildApp(opts: AppOptions) {
     const id = rows[0]!.id;
     await db.query('INSERT INTO perfiles (usuario_id, rol) VALUES ($1, $2)', [id, rol]);
     const pw = await issueTempPassword(db, id);
-    await mailer.send(accessMail(email, nombre, pw, appUrl));
+    await mailer.send(accessMail(email, nombre, pw, base));
     // without real mail nobody would get it: the admin sees it and hands it over
     return { id, resultado: 'creado', ...(mailer.entrega ? {} : { password: pw }) };
   };
@@ -768,7 +778,7 @@ export async function buildApp(opts: AppOptions) {
       z.object({ email: z.string().trim().toLowerCase().email(), nombre: z.string().trim().min(1), rol: z.enum(ROLES).default('alumno'), curso: z.string().trim().max(80).optional() }),
       req,
     );
-    const r = await crearUsuario(email, nombre, rol, curso || undefined);
+    const r = await crearUsuario(urlPublica(req), email, nombre, rol, curso || undefined);
     if (r.resultado === 'ya_existia') fail(409, `Ese usuario ya tiene el perfil ${rol}.`);
     return r;
   });
@@ -793,7 +803,7 @@ export async function buildApp(opts: AppOptions) {
       if (!z.string().email().safeParse(email).success) { errores.push({ linea: i + 1, error: `email inválido: "${emailRaw}"` }); continue; }
       if (!nombreRaw) { errores.push({ linea: i + 1, error: 'falta el nombre' }); continue; }
       if (!(ROLES as readonly string[]).includes(rol)) { errores.push({ linea: i + 1, error: `rol desconocido: "${rolRaw}"` }); continue; }
-      const r = await crearUsuario(email, nombreRaw, rol as Rol, cursoRaw || undefined);
+      const r = await crearUsuario(urlPublica(req), email, nombreRaw, rol as Rol, cursoRaw || undefined);
       (r.resultado === 'creado' ? creados : r.resultado === 'perfil_agregado' ? perfilesAgregados : existentes).push(email);
       if (r.password) accesos.push({ email, password: r.password });
     }
@@ -826,7 +836,7 @@ export async function buildApp(opts: AppOptions) {
     if (!u.email) fail(400, 'Ese usuario no tiene email: no se le puede mandar un acceso.');
     const pw = await issueTempPassword(db, u.id);
     await db.query('UPDATE usuarios SET activo = true WHERE id = $1', [u.id]);
-    await mailer.send(accessMail(u.email, u.nombre, pw, appUrl));
+    await mailer.send(accessMail(u.email, u.nombre, pw, urlPublica(req)));
     return { ok: true, ...(mailer.entrega ? {} : { password: pw }) };
   });
 

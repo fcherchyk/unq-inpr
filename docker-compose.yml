@@ -13,7 +13,9 @@ services:
     environment:
       DATABASE_URL: postgres://plataforma:${POSTGRES_PASSWORD:?falta POSTGRES_PASSWORD en .env}@db:5432/plataforma
       TZ: ${TZ:-America/Argentina/Buenos_Aires}
-      # la IP real del visitante llega en los encabezados del túnel o proxy (para el límite de intentos)
+      # se entra solo por el túnel: la IP real del visitante (límite de intentos) y la dirección pública con la que
+      # entró (links de los mails, sirve también con un túnel temporal) salen de sus encabezados.
+      # Con ESCUCHAR_EN=0.0.0.0 poner TRUST_PROXY=0: desde la red local esos encabezados se podrían falsificar.
       TRUST_PROXY: ${TRUST_PROXY:-1}
     ports:
       # solo desde esta máquina: desde afuera se entra por el túnel (HTTPS). ESCUCHAR_EN=0.0.0.0 la abre a la red local
