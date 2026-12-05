@@ -58,6 +58,7 @@ El código de los alumnos **no** está en archivos: está en la base.
   El acceso queda en `rclone/rclone.conf` (no se sube al repo); Google solo le da acceso a los archivos que crea.
   En un servidor sin navegador, entrar con `ssh -L 53682:127.0.0.1:53682 servidor` y abrir el enlace en tu compu.
   Ver qué subió: `docker compose logs drive`.
+  Cambiar la frase (genera una nueva y vuelve a subir todo): `scripts/cambiar-frase-drive.sh`.
 - **Restaurar desde Drive** (por ejemplo en una máquina nueva: primero `scripts/configurar-drive.sh` pegando la
   frase guardada):
   ```bash
