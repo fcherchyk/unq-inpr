@@ -63,6 +63,21 @@ services:
       db:
         condition: service_healthy
 
+  # opcional (producción): pisa en Google Drive el último backup diario y el último semanal, cifrados.
+  # Se configura una vez con scripts/configurar-drive.sh, que también agrega "drive" a COMPOSE_PROFILES en .env.
+  drive:
+    image: rclone/rclone:1
+    profiles: [drive]
+    restart: unless-stopped
+    entrypoint: ["sh", "/scripts/subir-drive.sh"]
+    environment:
+      TZ: ${TZ:-America/Argentina/Buenos_Aires}
+    volumes:
+      - ./backups:/backups
+      - ./scripts/servidor:/scripts:ro
+      # rclone.conf con el acceso a Drive y la clave de cifrado (no se sube al repo)
+      - ./rclone:/config/rclone
+
   # opcional: publica la app con HTTPS por un túnel de Cloudflare, sin abrir puertos (TUNNEL_TOKEN en .env)
   tunel:
     image: cloudflare/cloudflared:latest

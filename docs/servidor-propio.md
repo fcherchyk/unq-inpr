@@ -8,7 +8,8 @@ Todo corre con Docker Compose: la app, Postgres y un contenedor que hace el back
 |---|---|---|
 | Usuarios, progreso, **código de los alumnos** (borradores y entregas), comentarios, cursos | Postgres (volumen `plataforma_postgres`) | `pg_dump` diario |
 | Contenido de la guía, incluidos los tests editados desde la app | volumen `plataforma_contenido` | `tar` diario |
-| Configuración y claves | `.env` (no se sube al repo) | a mano, en un lugar seguro |
+| Configuración y claves | `.env` y `rclone/rclone.conf` (no se suben al repo) | a mano, en un lugar seguro |
+| Frase de cifrado de los backups de Drive | solo vos (la muestra `scripts/configurar-drive.sh` una vez) | gestor de contraseñas |
 
 El código de los alumnos **no** está en archivos: está en la base.
 
@@ -38,12 +39,23 @@ El código de los alumnos **no** está en archivos: está en la base.
 - **Ahora**: `scripts/backup.sh`
 - **Restaurar**: `scripts/restaurar.sh backups/diarios/<fecha>`. Reemplaza toda la base y el contenido;
   antes hace un backup del estado actual por las dudas.
-- **Copia fuera de la máquina** (importante: un backup en el mismo disco no protege si el disco se rompe).
-  Por ejemplo, con [rclone](https://rclone.org) configurado contra Google Drive o S3, una tarea diaria a las 04:00:
+- **Copia en Google Drive** (importante: un backup en el mismo disco no protege si el disco se rompe).
+  El contenedor `drive` pisa en el Drive de una cuenta de Google dos carpetas, `ultimo-dia/` y `ultima-semana/`,
+  cada vez que hay un backup nuevo. Se suben **cifrados** (también los nombres de archivo), con una frase que
+  hay que guardar fuera de la máquina. Configurarlo una vez:
   ```bash
-  rclone sync ./backups remoto:plataforma-backups
+  scripts/configurar-drive.sh
   ```
-  En macOS se puede programar con `crontab -e`: `0 4 * * * cd /ruta/unq-inpr && /opt/homebrew/bin/rclone sync ./backups remoto:plataforma-backups`
+  Pide la frase (Enter genera una), muestra un enlace para entrar con la cuenta de Google y deja todo andando.
+  El acceso queda en `rclone/rclone.conf` (no se sube al repo); Google solo le da acceso a los archivos que crea.
+  En un servidor sin navegador, entrar con `ssh -L 53682:127.0.0.1:53682 servidor` y abrir el enlace en tu compu.
+  Ver qué subió: `docker compose logs drive`.
+- **Restaurar desde Drive** (por ejemplo en una máquina nueva: primero `scripts/configurar-drive.sh` pegando la
+  frase guardada):
+  ```bash
+  scripts/bajar-drive.sh ultimo-dia      # o ultima-semana
+  scripts/restaurar.sh backups/desde-drive/ultimo-dia
+  ```
 - **Probar una restauración** una vez por mes (en otra máquina o en una copia).
 - Ver el historial de backups: `docker compose logs backup`.
 
@@ -105,8 +117,8 @@ Lo que tenés que hacer vos:
 - Mientras sea una prueba, poner **Cloudflare Access** delante (Zero Trust → Access → Applications): solo
   entran los emails que autorices, con un código por mail. Gratis hasta 50 usuarios.
 - En la máquina: FileVault, actualizaciones automáticas, firewall de macOS, Docker/OrbStack al día.
-- Backups fuera de la máquina y cifrados (tienen el código de los alumnos y los hashes de las contraseñas),
-  por ejemplo con `rclone crypt`.
+- Backups fuera de la máquina y cifrados (tienen el código de los alumnos y los hashes de las contraseñas):
+  `scripts/configurar-drive.sh`, y la frase de cifrado guardada en un gestor de contraseñas.
 
 ## Mudarse a otra máquina
 

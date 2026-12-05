@@ -9,6 +9,7 @@ guias/*.docx
 # cuentas personales de desarrollo
 apps/server/dev-seed.local.json
 
-# backups del servidor propio
+# backups del servidor propio y acceso a Google Drive (rclone.conf)
 backups/
+rclone/
 ._*
