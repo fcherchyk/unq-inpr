@@ -38,10 +38,17 @@ echo
 echo "Ahora se abre el acceso a Google Drive. Abrí en el navegador el enlace que aparece abajo"
 echo "(http://127.0.0.1:53682/auth?...) y entrá con la cuenta de Google donde van los backups."
 echo
-docker run --rm -it --network host --user "$(id -u):$(id -g)" -v "$PWD/rclone:/config/rclone" $IMG \
-  config create gdrive drive scope=drive.file config_is_local=true
-
-grep -q '^\[gdrive\]' rclone/rclone.conf || { echo "No se completó el acceso a Google Drive."; exit 1; }
+# el enlace sale por stderr; stdout se descarta porque rclone imprime ahí la configuración, token incluido.
+# Un intento anterior que no terminó deja una sección gdrive sin token: se empieza de cero
+rm -f rclone/rclone.conf
+if ! docker run --rm -it --network host --user "$(id -u):$(id -g)" -v "$PWD/rclone:/config/rclone" $IMG \
+  config create gdrive drive scope=drive.file config_is_local=true > /dev/null || ! grep -q '^token = ' rclone/rclone.conf; then
+  rm -f rclone/rclone.conf
+  echo
+  echo "No se completó el acceso a Google Drive. En la pantalla de Google hay que elegir la cuenta, tocar"
+  echo "\"Continuar\" y, si aparece, tildar el permiso de Drive. Volvé a correr scripts/configurar-drive.sh."
+  exit 1
+fi
 obscura=$(printf %s "$frase" | rcl $IMG obscure -)
 rcl $IMG config create cifrado crypt remote="gdrive:$CARPETA" password="$obscura" --no-obscure > /dev/null
 unset obscura
