@@ -10,8 +10,18 @@ echo "1/4 Backup antes de actualizar…"
 docker compose exec -T backup bash /scripts/respaldar.sh
 
 echo "2/4 Buscando tests editados desde la app…"
-docker compose cp app:/app/content/. content/ > /dev/null
-if [ -n "$(git status --porcelain -- content/)" ]; then
+# se compara el contenido de la app con la versión que se desplegó la última vez (no con la del repo ahora:
+# con --sin-pull el repo puede tener contenido nuevo ya commiteado que la app todavía no tiene)
+desplegado=$(cat .desplegado 2>/dev/null || git rev-parse HEAD)
+git cat-file -e "$desplegado^{commit}" 2>/dev/null || desplegado=$(git rev-parse HEAD)
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+mkdir "$tmp/app" "$tmp/base"
+docker compose cp app:/app/content/. "$tmp/app/" > /dev/null
+git archive "$desplegado" content | tar -x -C "$tmp/base"
+if ! diff -rq -x '._*' -x .DS_Store "$tmp/app" "$tmp/base/content" > /dev/null; then
+  # lo editado desde la app queda en content/ para poder subirlo
+  docker compose cp app:/app/content/. content/ > /dev/null
   git status --short -- content/
   echo
   echo "Hay cambios en content/ hechos desde la app (tests editados) que no están en el repo."
@@ -35,6 +45,7 @@ docker compose stop app
 COPYFILE_DISABLE=1 tar --no-xattrs -C content --exclude='._*' --exclude=.DS_Store -cf - . | docker compose run --rm --no-deps -T --entrypoint bash backup -c \
   'find /contenido-rw -mindepth 1 -delete && tar -xf - --no-same-owner -C /contenido-rw && chown -R 1000:1000 /contenido-rw'
 docker compose up -d
+git rev-parse HEAD > .desplegado
 for i in $(seq 1 60); do
   if curl -fs "http://localhost:${PUERTO:-3000}/api/salud" > /dev/null 2>&1 || docker compose exec -T app node -e "fetch('http://127.0.0.1:3000/api/salud').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))" 2>/dev/null; then
     echo "Listo: la app responde."

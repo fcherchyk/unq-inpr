@@ -13,3 +13,6 @@ apps/server/dev-seed.local.json
 backups/
 rclone/
 ._*
+
+# versión desplegada por scripts/actualizar.sh
+.desplegado
