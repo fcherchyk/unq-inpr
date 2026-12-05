@@ -103,6 +103,9 @@ incompatible, `scripts/restaurar.sh` con el backup que hizo la actualización.
   4. En `.env`: `TUNNEL_TOKEN=<token>` y `APP_URL=https://inpr.tudominio.com`.
   5. `docker compose --profile tunel up -d`
   Alternativa sin dominio propio: [Tailscale Funnel](https://tailscale.com/kb/1223/funnel).
+- **Para probar un rato** (por ejemplo desde el celular), sin dominio ni cuenta: `scripts/tunel-temporal.sh`
+  da una dirección `https://<palabras>.trycloudflare.com` que dura mientras corre (cambia cada vez). Si se piden
+  muchas seguidas, Cloudflare deja de dar direcciones nuevas por un rato.
 - **Mail**: una cuenta de Gmail con [contraseña de aplicación](https://support.google.com/accounts/answer/185833):
   `SMTP_URL=smtps://cuenta%40gmail.com:<contraseña-de-aplicación>@smtp.gmail.com:465` (límite ~500 mails por día).
 - **Datos de alumnos**: antes de usar alumnos reales, consultarlo con la universidad.
@@ -118,7 +121,7 @@ Lo que ya hace la app:
   HTTPS. `ESCUCHAR_EN=0.0.0.0` en `.env` la abre a la red local (sin HTTPS: solo si hay un proxy en otra máquina);
   en ese caso poner también `TRUST_PROXY=0`.
 - **Links de los mails**: usan la dirección pública con la que entró la persona (también la de un túnel
-  temporal, `cloudflared tunnel --url http://app:3000`); si el pedido no llegó por el túnel, `APP_URL`.
+  temporal de `scripts/tunel-temporal.sh`); si el pedido no llegó por el túnel, `APP_URL`.
 - **Encabezados de seguridad**: política de contenido (solo scripts propios, Google Fonts y el video de YouTube),
   no se puede meter en un marco de otra página, y con HTTPS el navegador no vuelve a usar HTTP (HSTS).
 - Sesión que no se recuerda al cerrar el navegador y vence a los 30 minutos sin actividad.
