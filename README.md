@@ -6,7 +6,7 @@ Monorepo (npm workspaces, TypeScript):
 |---|---|
 | `packages/lang-core` | Parser, intérprete, chequeo de herramientas bloqueadas, contratos, estructura y tests de Gobstones. Corre igual en el navegador y en el servidor. |
 | `packages/content` | Esquema (Zod) y cargador del contenido YAML. Valida todo o nada y verifica las soluciones de referencia. |
-| `apps/server` | API (Fastify + PGlite): login con contraseña temporal, progresión, entregas, revisiones, comentarios, administración. |
+| `apps/server` | API (Fastify + Postgres, o PGlite en desarrollo): login con contraseña temporal, progresión, entregas, revisiones, comentarios, administración. |
 | `apps/web` | Cliente (React + Vite + CodeMirror): guía con videos y resúmenes, editor, tablero paso a paso, bandeja de revisión, progreso, admin. |
 | `content/` | Guía por defecto: 11 unidades, 13 herramientas, videos del canal y ejercicios de las guías P1–P11. |
 
@@ -34,7 +34,50 @@ elige en **Mi perfil** (clic en su nombre, arriba a la derecha) y queda guardado
 que entre. El admin agrega o quita perfiles desde Administración → Usuarios; importar un email que
 ya existe con otro rol le agrega ese perfil.
 
-Variables: `API_PORT` (3001), `DATA_DIR` (`./data`), `CONTENT_DIR` (`./content`), `APP_URL`.
+## Cursos
+
+Un curso solo agrupa alumnos: sirve para filtrar el progreso y la bandeja (y, más adelante, para
+invitar a una clase en vivo). No da ni quita permisos: todos los docentes y ayudantes ven todos los
+cursos y todo el progreso. Un alumno puede estar en varios. Se crean en Administración → Cursos, se
+asignan en Administración → Usuarios, o con una cuarta columna `curso` en el CSV de importación
+(los cursos que no existen se crean).
+
+## Contraseñas
+
+- Alta: contraseña temporal por mail, vale 14 días, y se cambia obligatoriamente al primer ingreso.
+- **Olvidé mi contraseña** (en el login): llega un enlace de un solo uso que vale 1 hora; al usarlo se
+  cierran las otras sesiones. La respuesta es la misma exista o no el email, y se manda como mucho un
+  mail por minuto por usuario.
+
+## Despliegue
+
+Una sola imagen Docker sirve la API y la web compilada (`Dockerfile`). Para un servidor propio,
+`docker-compose.yml` levanta la app con Postgres:
+
+```bash
+cp .env.example .env   # completar APP_URL, ADMIN_EMAIL, SMTP_URL...
+docker compose up -d --build
+```
+
+Con la base vacía se crea el admin de `ADMIN_EMAIL` y le llega una contraseña temporal; en
+producción no se cargan los usuarios de prueba. Sin Docker: `npm ci && npm run build && npm start`.
+
+| Variable | Para qué |
+|---|---|
+| `NODE_ENV=production` | sin usuarios de prueba, escucha en 0.0.0.0, sirve la web compilada |
+| `APP_URL` | dirección pública (enlaces de los mails); con `https` las cookies son seguras |
+| `DATABASE_URL` | Postgres; sin ella usa PGlite en `DATA_DIR` |
+| `SMTP_URL`, `MAIL_FROM` | mail saliente; sin `SMTP_URL` los mails quedan en `DATA_DIR/outbox` |
+| `ADMIN_EMAIL`, `ADMIN_NOMBRE` | primer admin, si la base está vacía |
+| `PORT` / `API_PORT` | puerto (en desarrollo, `API_PORT`, por defecto 3001) |
+| `CONTENT_DIR`, `DATA_DIR`, `WEB_DIR` | carpetas de contenido, datos y web compilada |
+
+Los tests editados desde la app se escriben en `CONTENT_DIR`: en Docker conviene que sea un volumen
+(el compose ya lo hace) y llevar esos cambios al repo. `GET /api/salud` responde si la app y la base
+están bien.
+
+**CI** (`.github/workflows/ci.yml`, en cada push y PR): tipos, validación del contenido, tests con
+PGlite, tests del servidor contra un Postgres real, build de la web, y construir y arrancar la imagen.
 
 ## Progresión
 

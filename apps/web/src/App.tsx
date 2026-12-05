@@ -11,6 +11,7 @@ import { Guia } from './pages/Guia.tsx';
 import { Login } from './pages/Login.tsx';
 import { Perfil } from './pages/Perfil.tsx';
 import { Progreso } from './pages/Progreso.tsx';
+import { Olvide, Restablecer } from './pages/Restablecer.tsx';
 import { Revision } from './pages/Revision.tsx';
 
 function Requiere({ roles, children }: { roles?: Rol[]; children: ReactNode }) {
@@ -27,13 +28,15 @@ export function App() {
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/cambiar-password" element={<CambiarPassword />} />
+      <Route path="/olvide" element={<Olvide />} />
+      <Route path="/restablecer" element={<Restablecer />} />
       <Route element={<Requiere><Layout /></Requiere>}>
         <Route index element={<Guia />} />
         <Route path="ejercicio/:slug" element={<Ejercicio />} />
         <Route path="perfil" element={<Perfil />} />
         <Route path="staff/bandeja" element={<Requiere roles={['ayudante', 'docente', 'admin']}><Bandeja /></Requiere>} />
         <Route path="staff/alumno/:alumno/ejercicio/:slug" element={<Requiere roles={['ayudante', 'docente', 'admin']}><Revision /></Requiere>} />
-        <Route path="docente/progreso" element={<Requiere roles={['docente', 'admin']}><Progreso /></Requiere>} />
+        <Route path="docente/progreso" element={<Requiere roles={['ayudante', 'docente', 'admin']}><Progreso /></Requiere>} />
         <Route path="admin" element={<Requiere roles={['admin']}><Admin /></Requiere>} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

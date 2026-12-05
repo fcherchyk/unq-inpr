@@ -10,7 +10,9 @@
     "dev": "concurrently -n server,web -c blue,green \"npm run dev -w @pg/server\" \"npm run dev -w @pg/web\"",
     "test": "vitest run",
     "typecheck": "tsc -p packages/lang-core && tsc -p packages/content && tsc -p apps/server && tsc -p apps/web",
-    "content:check": "tsx packages/content/src/cli.ts content"
+    "content:check": "tsx packages/content/src/cli.ts content",
+    "build": "npm run build -w @pg/web",
+    "start": "NODE_ENV=production tsx apps/server/src/main.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
@@ -18,5 +20,8 @@
     "tsx": "^4.19.0",
     "typescript": "^5.7.0",
     "vitest": "^3.0.0"
+  },
+  "engines": {
+    "node": ">=26"
   }
 }

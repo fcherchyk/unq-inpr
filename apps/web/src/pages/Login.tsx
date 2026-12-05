@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { post, type Usuario } from '../api.ts';
 import { useAuth } from '../auth.tsx';
 import { Logo } from '../components/Logo.tsx';
@@ -45,6 +45,7 @@ export function Login() {
         </label>
         {error && <p className="error">{error}</p>}
         <button className="primary" disabled={enviando}>{enviando ? 'Entrando…' : 'Entrar'}</button>
+        <p className="centrado small"><Link to="/olvide">Olvidé mi contraseña</Link></p>
       </form>
     </div>
   );

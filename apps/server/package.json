@@ -14,6 +14,13 @@
     "@pg/content": "*",
     "@pg/lang-core": "*",
     "fastify": "^5.12.8",
+    "nodemailer": "^10.6.3",
+    "pg": "^8.23.1",
+    "tsx": "^4.23.15",
     "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.23.1"
   }
 }

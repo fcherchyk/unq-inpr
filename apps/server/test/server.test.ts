@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildApp } from '../src/app.ts';
 import { hashPassword } from '../src/auth.ts';
-import { migrate, openPglite, type Db } from '../src/db.ts';
+import { migrate, openPglite, openPostgres, type Db } from '../src/db.ts';
 import { memoryMailer } from '../src/mailer.ts';
 
 const root = resolve(import.meta.dirname, '../../..');
@@ -33,8 +33,17 @@ async function login(email: string, password = 'clave-1234') {
   return (method: 'GET' | 'POST' | 'PUT' | 'DELETE', url: string, payload?: object) => app.inject({ method, url, payload, cookies: { sid: c.value } });
 }
 
+/** With TEST_DATABASE_URL the suite runs against a real Postgres (CI), starting from an empty schema. */
+async function abrirBase(): Promise<Db> {
+  const url = process.env.TEST_DATABASE_URL;
+  if (!url) return openPglite();
+  const pg = await openPostgres(url);
+  await pg.exec('DROP SCHEMA public CASCADE; CREATE SCHEMA public;');
+  return pg;
+}
+
 beforeAll(async () => {
-  db = await openPglite();
+  db = await abrirBase();
   await migrate(db);
   app = await buildApp({ db, mailer, contentDir });
   await user('admin@x.test', 'admin');
@@ -195,7 +204,7 @@ describe('review flags and comments', () => {
 
     expect((await ayu('POST', '/api/staff/revision', { alumnoId: anaId, ejercicio: 'p1-poniendo-en-vecinas', revision: 'rework' })).statusCode).toBe(403);
     expect((await ayu('POST', '/api/staff/revision', { alumnoId: anaId, ejercicio: 'p1-poniendo-en-vecinas', revision: 'reviewed_ok' })).statusCode).toBe(200);
-    expect((await ayu('GET', '/api/docente/progreso')).statusCode).toBe(403);
+    expect((await ayu('GET', '/api/docente/progreso')).statusCode).toBe(200); // every staff member sees progress
 
     const doc = await login('docente@x.test');
     expect((await doc('POST', '/api/staff/revision', { alumnoId: anaId, ejercicio: 'p1-reemplazando-bolitas', revision: 'rework' })).statusCode).toBe(200);
@@ -236,6 +245,74 @@ describe('review flags and comments', () => {
     const anaId = (await db.query<{ id: number }>(`SELECT id FROM usuarios WHERE email = 'ana@x.test'`)).rows[0]!.id;
     await admin('POST', `/api/admin/usuarios/${anaId}/baja`);
     expect((await ana('GET', '/api/guia')).statusCode).toBe(401);
+  });
+});
+
+describe('courses (they only group students)', () => {
+  it('CSV with a course column creates the course; progress and inbox filter by course; ayudantes see every course', async () => {
+    const admin = await login('admin@x.test');
+    const r = await admin('POST', '/api/admin/usuarios/importar', { csv: 'email,nombre,rol,curso\nbea@x.test,Bea,alumno,Comisión 1\ncarlos@x.test,Carlos,alumno,Comisión 2\ndani@x.test,Dani,alumno' });
+    expect(r.json().creados).toHaveLength(3);
+    for (const e of ['bea', 'carlos', 'dani']) await db.query(`UPDATE usuarios SET password_hash = (SELECT password_hash FROM usuarios WHERE email = 'ana@x.test'), password_temporal = false WHERE email = $1`, [e + '@x.test']);
+    const ayu = await login('ayudante@x.test');
+    const cursos = (await ayu('GET', '/api/cursos')).json().cursos as { id: number; nombre: string; alumnos: number }[];
+    expect(cursos.map((c) => [c.nombre, c.alumnos])).toEqual([['Comisión 1', 1], ['Comisión 2', 1]]);
+    const c1 = cursos[0]!.id;
+
+    const prog = await ayu('GET', `/api/docente/progreso?curso=${c1}`);
+    expect(prog.statusCode, prog.body).toBe(200);
+    expect(prog.json().alumnos.map((a: { nombre: string; cursos: string[] }) => [a.nombre, a.cursos])).toEqual([['Bea', ['Comisión 1']]]);
+    const sin = (await ayu('GET', '/api/docente/progreso?curso=sin')).json().alumnos.map((a: { nombre: string }) => a.nombre);
+    expect(sin).toContain('Dani');
+    expect(sin).not.toContain('Bea');
+
+    // Bea and Carlos submit the first exercise; the inbox filtered by course only shows Bea
+    for (const e of ['bea', 'carlos']) {
+      const al = await login(e + '@x.test', 'clave-1234');
+      await al('POST', '/api/ejercicios/p1-reemplazando-bolitas/entregas', { codigo: sol('01-programas-y-contratos/ejercicios/01-p1-reemplazando-bolitas') });
+    }
+    const todos = (await ayu('GET', '/api/staff/bandeja?filtro=auto_aprobados')).json().items.map((i: { nombre: string }) => i.nombre);
+    expect(todos).toEqual(expect.arrayContaining(['Bea', 'Carlos']));
+    const bandeja = (await ayu('GET', `/api/staff/bandeja?filtro=auto_aprobados&curso=${c1}`)).json();
+    expect(bandeja.items.map((i: { nombre: string }) => i.nombre)).toEqual(['Bea']);
+    expect(bandeja.conteos.auto_aprobados).toBe(1);
+
+    // the admin moves Dani into a course and renames it; deleting a course keeps the students
+    const dani = (await admin('GET', '/api/admin/usuarios')).json().usuarios.find((u: { email: string }) => u.email === 'dani@x.test');
+    expect((await admin('PUT', `/api/admin/usuarios/${dani.id}/cursos`, { cursos: [c1] })).statusCode).toBe(200);
+    expect((await admin('PUT', `/api/admin/cursos/${c1}`, { nombre: 'Comisión 2' })).statusCode).toBe(409);
+    expect((await admin('PUT', `/api/admin/cursos/${c1}`, { nombre: 'Mañana' })).statusCode).toBe(200);
+    expect((await ayu('GET', '/api/cursos')).json().cursos.find((c: { id: number }) => c.id === c1)).toMatchObject({ nombre: 'Mañana', alumnos: 2 });
+    expect((await ayu('POST', '/api/admin/cursos', { nombre: 'X' })).statusCode).toBe(403);
+    await admin('DELETE', `/api/admin/cursos/${c1}`);
+    expect((await admin('GET', '/api/admin/usuarios')).json().usuarios.find((u: { email: string }) => u.email === 'dani@x.test').cursos).toEqual([]);
+  });
+});
+
+describe('forgot password', () => {
+  it('mails a one-time link; the answer does not reveal whether the email exists; the link sets a new password and logs in', async () => {
+    await user('olvido@x.test', 'docente');
+    const antes = mailer.sent.length;
+    const r1 = await app.inject({ method: 'POST', url: '/api/auth/olvide', payload: { email: 'nadie@x.test' } });
+    const r2 = await app.inject({ method: 'POST', url: '/api/auth/olvide', payload: { email: 'Olvido@x.test' } });
+    expect(r1.json()).toEqual(r2.json());
+    expect(mailer.sent.length).toBe(antes + 1);
+    const link = /http\S+restablecer\?token=(\S+)/.exec(mailer.sent.at(-1)!.text)!;
+    expect(mailer.sent.at(-1)!.to).toBe('olvido@x.test');
+    // a second request within a minute does not send another mail
+    await app.inject({ method: 'POST', url: '/api/auth/olvide', payload: { email: 'olvido@x.test' } });
+    expect(mailer.sent.length).toBe(antes + 1);
+
+    const bad = await app.inject({ method: 'POST', url: '/api/auth/restablecer', payload: { token: 'x'.repeat(20), nueva: 'nueva-clave-99' } });
+    expect(bad.statusCode).toBe(400);
+    const weak = await app.inject({ method: 'POST', url: '/api/auth/restablecer', payload: { token: link[1], nueva: 'corta' } });
+    expect(weak.statusCode).toBe(400);
+    const ok = await app.inject({ method: 'POST', url: '/api/auth/restablecer', payload: { token: link[1], nueva: 'nueva-clave-99' } });
+    expect(ok.statusCode, ok.body).toBe(200);
+    expect(ok.cookies.some((c) => c.name === 'sid')).toBe(true);
+    const again = await app.inject({ method: 'POST', url: '/api/auth/restablecer', payload: { token: link[1], nueva: 'otra-clave-77' } });
+    expect(again.statusCode).toBe(400);
+    await login('olvido@x.test', 'nueva-clave-99');
   });
 });
 

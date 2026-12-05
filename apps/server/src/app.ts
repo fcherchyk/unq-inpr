@@ -1,6 +1,7 @@
 import cookie from '@fastify/cookie';
-import { existsSync, readFileSync } from 'node:fs';
-import { extname, resolve, sep } from 'node:path';
+import { createHash, randomBytes } from 'node:crypto';
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { extname, join, resolve, sep } from 'node:path';
 import { archivoDeEjercicio, leerTests, loadGuide, reemplazarTests, testsComoYaml } from '@pg/content';
 import { writeFileSync } from 'node:fs';
 import type { Guide } from '@pg/content/schema';
@@ -21,7 +22,7 @@ import {
   type SessionUser,
 } from './auth.ts';
 import type { Db } from './db.ts';
-import { accessMail, type Mailer } from './mailer.ts';
+import { accessMail, resetMail, type Mailer } from './mailer.ts';
 import {
   Contenido,
   calcularEstados,
@@ -40,6 +41,8 @@ export interface AppOptions {
   appUrl?: string;
   secureCookies?: boolean;
   logger?: boolean;
+  /** built web app (apps/web/dist): served with fallback to index.html for client-side routes */
+  webDir?: string;
 }
 
 declare module 'fastify' {
@@ -147,6 +150,29 @@ export async function buildApp(opts: AppOptions) {
     return reply.type(type).header('cache-control', 'public, max-age=3600').send(readFileSync(file));
   });
 
+  app.get('/api/salud', async () => {
+    await db.query('SELECT 1');
+    return { ok: true, contenido: contenido.version };
+  });
+
+  // ───────────── web compilada (producción) ─────────────
+  if (opts.webDir && existsSync(join(opts.webDir, 'index.html'))) {
+    const webRoot = resolve(opts.webDir);
+    const indexHtml = readFileSync(join(webRoot, 'index.html'));
+    const TIPOS: Record<string, string> = { ...MIME, '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ico': 'image/x-icon', '.wav': 'audio/wav', '.mp3': 'audio/mpeg', '.cur': 'image/x-icon' };
+    app.setNotFoundHandler((req, reply) => {
+      const path = decodeURIComponent(req.url.split('?')[0]!);
+      if (req.method !== 'GET' || path.startsWith('/api/')) return reply.code(404).send({ error: 'No existe.' });
+      const file = resolve(webRoot, '.' + path);
+      if (file.startsWith(webRoot + sep) && existsSync(file) && statSync(file).isFile()) {
+        // Vite puts a content hash in asset names: they can be cached for good
+        const cache = path.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'public, max-age=300';
+        return reply.type(TIPOS[extname(file).toLowerCase()] ?? 'application/octet-stream').header('cache-control', cache).send(readFileSync(file));
+      }
+      return reply.type('text/html; charset=utf-8').header('cache-control', 'no-cache').send(indexHtml);
+    });
+  }
+
   // ───────────── auth ─────────────
   app.post('/api/auth/login', async (req, reply) => {
     const { email, password } = body(z.object({ email: z.string().trim().toLowerCase(), password: z.string() }), req);
@@ -195,6 +221,46 @@ export async function buildApp(opts: AppOptions) {
     await db.query('DELETE FROM sesiones WHERE usuario_id = $1', [u.id]);
     setCookie(reply, await createSession(db, u.id));
     return { usuario: { ...u, password_temporal: false } };
+  });
+
+  // ───────────── olvidé mi contraseña ─────────────
+  const hashToken = (t: string) => createHash('sha256').update(t).digest('hex');
+  /**
+   * Always answers the same, whether the email exists or not (it does not reveal who has an account).
+   * Active users get a one-time link valid for 1 hour; at most one mail per minute per user.
+   */
+  app.post('/api/auth/olvide', async (req) => {
+    const { email } = body(z.object({ email: z.string().trim().toLowerCase() }), req);
+    const u = (await db.query<{ id: number; nombre: string; email: string }>('SELECT id, nombre, email FROM usuarios WHERE email = $1 AND activo', [email])).rows[0];
+    if (u) {
+      const reciente = await db.query(`SELECT 1 FROM restablecer_password WHERE usuario_id = $1 AND creado > now() - interval '1 minute'`, [u.id]);
+      if (!reciente.rows.length) {
+        const token = randomBytes(32).toString('base64url');
+        await db.query(`INSERT INTO restablecer_password (token_hash, usuario_id, expira) VALUES ($1, $2, now() + interval '1 hour')`, [hashToken(token), u.id]);
+        await mailer.send(resetMail(u.email, u.nombre, `${appUrl}/restablecer?token=${token}`));
+      }
+    }
+    return { ok: true, mensaje: 'Si ese email tiene una cuenta, te mandamos un enlace para elegir una contraseña nueva. Revisá tu correo (y la carpeta de spam).' };
+  });
+
+  /** Sets a new password from a reset link; the link stops working and every other session is closed. */
+  app.post('/api/auth/restablecer', async (req, reply) => {
+    const { token, nueva } = body(z.object({ token: z.string().min(10), nueva: z.string() }), req);
+    const problem = passwordProblem(nueva);
+    if (problem) fail(400, problem);
+    const r = (await db.query<{ usuario_id: number }>(
+      `SELECT r.usuario_id FROM restablecer_password r JOIN usuarios u ON u.id = r.usuario_id
+        WHERE r.token_hash = $1 AND r.usado IS NULL AND r.expira > now() AND u.activo`,
+      [hashToken(token)],
+    )).rows[0] ?? fail(400, 'El enlace no es válido o ya venció. Pedí uno nuevo desde "Olvidé mi contraseña".', 'TOKEN_INVALIDO');
+    await db.transaction(async (tx) => {
+      await tx.query('UPDATE restablecer_password SET usado = now() WHERE usuario_id = $1 AND usado IS NULL', [r.usuario_id]);
+      await tx.query('UPDATE usuarios SET password_hash = $2, password_temporal = false, password_expira = NULL WHERE id = $1', [r.usuario_id, await hashPassword(nueva)]);
+      await tx.query('DELETE FROM sesiones WHERE usuario_id = $1', [r.usuario_id]);
+    });
+    const t = await createSession(db, r.usuario_id);
+    setCookie(reply, t);
+    return { usuario: await sessionUser(db, t) };
   });
 
   // ───────────── guía y ejercicios ─────────────
@@ -331,6 +397,67 @@ export async function buildApp(opts: AppOptions) {
     return { revision: 'to_review', yaPedida: false };
   });
 
+  // ───────────── cursos: solo agrupan alumnos ─────────────
+  /** `?curso=<id>` → only students of that course; `?curso=sin` → students without a course. */
+  const filtroCurso = (q: string | undefined, alias: string, n: number): { sql: string; params: unknown[] } => {
+    if (!q) return { sql: 'true', params: [] };
+    if (q === 'sin') return { sql: `NOT EXISTS (SELECT 1 FROM alumnos_cursos ac WHERE ac.usuario_id = ${alias}.id)`, params: [] };
+    const id = Number(q);
+    if (!Number.isInteger(id)) fail(400, 'Curso inválido.');
+    return { sql: `EXISTS (SELECT 1 FROM alumnos_cursos ac WHERE ac.usuario_id = ${alias}.id AND ac.curso_id = $${n})`, params: [id] };
+  };
+  const cursoPorNombre = async (nombre: string): Promise<number> => {
+    await db.query('INSERT INTO cursos (nombre) VALUES ($1) ON CONFLICT (nombre) DO NOTHING', [nombre]);
+    return (await db.query<{ id: number }>('SELECT id FROM cursos WHERE nombre = $1', [nombre])).rows[0]!.id;
+  };
+
+  app.get('/api/cursos', async (req) => {
+    need(req, 'ayudante');
+    const { rows } = await db.query(
+      `SELECT c.id, c.nombre, count(u.id)::int AS alumnos FROM cursos c
+         LEFT JOIN alumnos_cursos ac ON ac.curso_id = c.id LEFT JOIN usuarios u ON u.id = ac.usuario_id AND u.activo
+        GROUP BY c.id ORDER BY c.nombre`,
+    );
+    return { cursos: rows };
+  });
+
+  app.post('/api/admin/cursos', async (req) => {
+    need(req, 'admin');
+    const { nombre } = body(z.object({ nombre: z.string().trim().min(1).max(80) }), req);
+    if ((await db.query('SELECT 1 FROM cursos WHERE nombre = $1', [nombre])).rows.length) fail(409, `Ya existe el curso "${nombre}".`);
+    return { id: await cursoPorNombre(nombre) };
+  });
+
+  app.put<{ Params: { id: string } }>('/api/admin/cursos/:id', async (req) => {
+    need(req, 'admin');
+    const { nombre } = body(z.object({ nombre: z.string().trim().min(1).max(80) }), req);
+    const id = Number(req.params.id);
+    if ((await db.query('SELECT 1 FROM cursos WHERE nombre = $1 AND id <> $2', [nombre, id])).rows.length) fail(409, `Ya existe el curso "${nombre}".`);
+    const { rows } = await db.query('UPDATE cursos SET nombre = $2 WHERE id = $1 RETURNING id', [id, nombre]);
+    if (!rows.length) fail(404, 'No existe ese curso.');
+    return { ok: true };
+  });
+
+  /** Deleting a course only ungroups its students: nothing of theirs is lost. */
+  app.delete<{ Params: { id: string } }>('/api/admin/cursos/:id', async (req) => {
+    need(req, 'admin');
+    await db.query('DELETE FROM cursos WHERE id = $1', [Number(req.params.id)]);
+    return { ok: true };
+  });
+
+  /** Replaces the courses of a student. */
+  app.put<{ Params: { id: string } }>('/api/admin/usuarios/:id/cursos', async (req) => {
+    need(req, 'admin');
+    const { cursos } = body(z.object({ cursos: z.array(z.number().int()).max(50) }), req);
+    const id = Number(req.params.id);
+    if (!(await db.query('SELECT 1 FROM usuarios WHERE id = $1', [id])).rows.length) fail(404, 'No existe ese usuario.');
+    await db.transaction(async (tx) => {
+      await tx.query('DELETE FROM alumnos_cursos WHERE usuario_id = $1', [id]);
+      for (const c of new Set(cursos)) await tx.query('INSERT INTO alumnos_cursos (usuario_id, curso_id) SELECT $1, id FROM cursos WHERE id = $2', [id, c]);
+    });
+    return { ok: true };
+  });
+
   // ───────────── staff: bandeja, revisión, comentarios ─────────────
   const FILTROS = {
     a_revisar: `p.revision = 'to_review'`,
@@ -340,15 +467,17 @@ export async function buildApp(opts: AppOptions) {
     revisados: `p.revision = 'reviewed_ok'`,
   } as const;
 
-  app.get<{ Querystring: { filtro?: string } }>('/api/staff/bandeja', async (req) => {
+  app.get<{ Querystring: { filtro?: string; curso?: string } }>('/api/staff/bandeja', async (req) => {
     need(req, 'ayudante');
     const filtro = (req.query.filtro ?? 'a_revisar') as keyof typeof FILTROS;
     if (!FILTROS[filtro]) fail(400, 'Filtro desconocido.');
+    const fc = filtroCurso(req.query.curso, 'u', 1);
     const { rows } = await db.query<{ alumno_id: number; nombre: string; email: string; ejercicio: string; estado: string; revision: string | null; entregas: number; actualizado: string }>(
       `SELECT p.usuario_id AS alumno_id, u.nombre, u.email, p.ejercicio, p.estado, p.revision, p.entregas, p.actualizado
          FROM progreso p JOIN usuarios u ON u.id = p.usuario_id
-        WHERE u.activo AND ${ES_ALUMNO('u')} AND ${FILTROS[filtro]}
+        WHERE u.activo AND ${ES_ALUMNO('u')} AND ${FILTROS[filtro]} AND ${fc.sql}
         ORDER BY p.actualizado ASC LIMIT 500`,
+      fc.params,
     );
     const conteos = await db.query<{ filtro: string; n: number }>(
       `SELECT k AS filtro, count(*)::int AS n FROM (
@@ -357,8 +486,9 @@ export async function buildApp(opts: AppOptions) {
                      WHEN p.revision = 'commented' THEN 'comentados'
                      WHEN p.revision = 'rework' THEN 'rework'
                      WHEN p.revision = 'reviewed_ok' THEN 'revisados' END AS k
-           FROM progreso p JOIN usuarios u ON u.id = p.usuario_id WHERE u.activo AND ${ES_ALUMNO('u')}) t
+           FROM progreso p JOIN usuarios u ON u.id = p.usuario_id WHERE u.activo AND ${ES_ALUMNO('u')} AND ${fc.sql}) t
         WHERE k IS NOT NULL GROUP BY k`,
+      fc.params,
     );
     return {
       filtro,
@@ -491,10 +621,16 @@ export async function buildApp(opts: AppOptions) {
   });
 
   // ───────────── docente: progreso del curso ─────────────
-  app.get('/api/docente/progreso', async (req) => {
-    need(req, 'docente');
+  app.get<{ Querystring: { curso?: string } }>('/api/docente/progreso', async (req) => {
+    need(req, 'ayudante');
     const habilitadas = await herramientasHabilitadas(db);
-    const alumnos = (await db.query<{ id: number; nombre: string; email: string }>(`SELECT u.id, u.nombre, u.email FROM usuarios u WHERE ${ES_ALUMNO('u')} AND u.activo ORDER BY u.nombre`)).rows;
+    const fc = filtroCurso(req.query.curso, 'u', 1);
+    const alumnos = (await db.query<{ id: number; nombre: string; email: string; cursos: string[] }>(
+      `SELECT u.id, u.nombre, u.email,
+              coalesce((SELECT array_agg(c.nombre ORDER BY c.nombre) FROM alumnos_cursos ac JOIN cursos c ON c.id = ac.curso_id WHERE ac.usuario_id = u.id), '{}') AS cursos
+         FROM usuarios u WHERE ${ES_ALUMNO('u')} AND u.activo AND ${fc.sql} ORDER BY u.nombre`,
+      fc.params,
+    )).rows;
     const filas = (await db.query<{ usuario_id: number; ejercicio: string; estado: 'en_progreso'; revision: Revision | null; entregas: number }>(
       'SELECT usuario_id, ejercicio, estado, revision, entregas FROM progreso',
     )).rows;
@@ -517,7 +653,8 @@ export async function buildApp(opts: AppOptions) {
     need(req, 'admin');
     const { rows } = await db.query(
       `SELECT u.id, u.email, u.nombre, u.perfil_actual, u.activo, u.password_temporal, u.password_expira, u.creado,
-              coalesce((SELECT array_agg(p.rol) FROM perfiles p WHERE p.usuario_id = u.id), '{}') AS perfiles
+              coalesce((SELECT array_agg(p.rol) FROM perfiles p WHERE p.usuario_id = u.id), '{}') AS perfiles,
+              coalesce((SELECT array_agg(ac.curso_id) FROM alumnos_cursos ac WHERE ac.usuario_id = u.id), '{}') AS cursos
          FROM usuarios u ORDER BY u.nombre`,
     );
     return { usuarios: rows };
@@ -527,7 +664,12 @@ export async function buildApp(opts: AppOptions) {
    * Creates the user (and mails a temporary password), or — if the email already exists —
    * adds the profile to that user. Returns what happened.
    */
-  const crearUsuario = async (email: string, nombre: string, rol: Rol): Promise<{ id: number; resultado: 'creado' | 'perfil_agregado' | 'ya_existia' }> => {
+  const crearUsuario = async (email: string, nombre: string, rol: Rol, curso?: string): Promise<{ id: number; resultado: 'creado' | 'perfil_agregado' | 'ya_existia' }> => {
+    const r = await crearUsuarioSinCurso(email, nombre, rol);
+    if (curso && rol === 'alumno') await db.query('INSERT INTO alumnos_cursos (usuario_id, curso_id) VALUES ($1, $2) ON CONFLICT DO NOTHING', [r.id, await cursoPorNombre(curso)]);
+    return r;
+  };
+  const crearUsuarioSinCurso = async (email: string, nombre: string, rol: Rol): Promise<{ id: number; resultado: 'creado' | 'perfil_agregado' | 'ya_existia' }> => {
     const prev = (await db.query<{ id: number }>('SELECT id FROM usuarios WHERE email = $1', [email])).rows[0];
     if (prev) {
       const { rows } = await db.query('INSERT INTO perfiles (usuario_id, rol) VALUES ($1, $2) ON CONFLICT DO NOTHING RETURNING 1', [prev.id, rol]);
@@ -545,13 +687,16 @@ export async function buildApp(opts: AppOptions) {
 
   app.post('/api/admin/usuarios', async (req) => {
     need(req, 'admin');
-    const { email, nombre, rol } = body(z.object({ email: z.string().trim().toLowerCase().email(), nombre: z.string().trim().min(1), rol: z.enum(ROLES).default('alumno') }), req);
-    const r = await crearUsuario(email, nombre, rol);
+    const { email, nombre, rol, curso } = body(
+      z.object({ email: z.string().trim().toLowerCase().email(), nombre: z.string().trim().min(1), rol: z.enum(ROLES).default('alumno'), curso: z.string().trim().max(80).optional() }),
+      req,
+    );
+    const r = await crearUsuario(email, nombre, rol, curso || undefined);
     if (r.resultado === 'ya_existia') fail(409, `Ese usuario ya tiene el perfil ${rol}.`);
     return r;
   });
 
-  /** CSV: email,nombre[,rol] — one per line; a header line is ignored. */
+  /** CSV: email,nombre[,rol][,curso] — one per line; a header line is ignored. Missing courses are created. */
   app.post('/api/admin/usuarios/importar', async (req) => {
     need(req, 'admin');
     const { csv } = body(z.object({ csv: z.string().max(1_000_000) }), req);
@@ -563,14 +708,14 @@ export async function buildApp(opts: AppOptions) {
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i]!.trim();
       if (!line) continue;
-      const [emailRaw, nombreRaw, rolRaw] = line.split(/[,;\t]/).map((s) => s.trim().replace(/^"|"$/g, ''));
+      const [emailRaw, nombreRaw, rolRaw, cursoRaw] = line.split(/[,;\t]/).map((s) => s.trim().replace(/^"|"$/g, ''));
       if (i === 0 && /^e-?mail$/i.test(emailRaw ?? '')) continue;
       const email = (emailRaw ?? '').toLowerCase();
       const rol = (rolRaw || 'alumno').toLowerCase();
       if (!z.string().email().safeParse(email).success) { errores.push({ linea: i + 1, error: `email inválido: "${emailRaw}"` }); continue; }
       if (!nombreRaw) { errores.push({ linea: i + 1, error: 'falta el nombre' }); continue; }
       if (!(ROLES as readonly string[]).includes(rol)) { errores.push({ linea: i + 1, error: `rol desconocido: "${rolRaw}"` }); continue; }
-      const r = await crearUsuario(email, nombreRaw, rol as Rol);
+      const r = await crearUsuario(email, nombreRaw, rol as Rol, cursoRaw || undefined);
       (r.resultado === 'creado' ? creados : r.resultado === 'perfil_agregado' ? perfilesAgregados : existentes).push(email);
     }
     return { creados, perfilesAgregados, existentes, errores };

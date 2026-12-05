@@ -1,0 +1,34 @@
+# Entorno completo local o en un servidor propio: app + Postgres.
+#   cp .env.example .env   (y completar)
+#   docker compose up -d --build
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://plataforma:${POSTGRES_PASSWORD:-plataforma}@db:5432/plataforma
+    ports:
+      - "${PUERTO:-3000}:3000"
+    volumes:
+      # los tests editados desde la app se escriben en content/: este volumen los conserva entre despliegues
+      - contenido:/app/content
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: plataforma
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-plataforma}
+      POSTGRES_DB: plataforma
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U plataforma"]
+      interval: 5s
+      retries: 10
+volumes:
+  postgres:
+  contenido:

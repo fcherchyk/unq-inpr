@@ -273,3 +273,9 @@ main { padding: 1.2rem; max-width: 1500px; margin: 0 auto; }
 .cm-ide-tip code { font-weight: 600; }
 .cm-ide-contrato { white-space: pre-wrap; margin-top: .3rem; color: var(--fg); }
 .cm-ide-pie { margin-top: .35rem; font-size: .75rem; opacity: .65; }
+
+/* course filter (progress, inbox, users) */
+.filtro-curso { display: inline-flex; align-items: center; gap: .4rem; margin: .2rem 0 .8rem; font-weight: 600; font-size: .9rem; }
+.filtro-curso select { font-weight: 400; }
+.card.fila { display: flex; gap: .5rem; align-items: center; }
+.card.fila input { flex: 1; }

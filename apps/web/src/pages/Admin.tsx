@@ -1,22 +1,25 @@
 import { useEffect, useState } from 'react';
 import { ROL_TXT, del, fecha, get, post, put, type Rol } from '../api.ts';
+import { FiltroCurso, type Curso } from '../components/FiltroCurso.tsx';
 
 const ROLES: Rol[] = ['alumno', 'ayudante', 'docente', 'admin'];
 
-interface U { id: number; email: string; nombre: string; perfiles: Rol[]; activo: boolean; password_temporal: boolean; password_expira: string | null }
+interface U { id: number; email: string; nombre: string; perfiles: Rol[]; cursos: number[]; activo: boolean; password_temporal: boolean; password_expira: string | null }
 interface H { slug: string; nombre: string; descripcion: string; habilita: string[]; habilitada: boolean; unidades: number[] }
 
 export function Admin() {
-  const [tab, setTab] = useState<'usuarios' | 'herramientas' | 'contenido'>('usuarios');
+  const [tab, setTab] = useState<'usuarios' | 'cursos' | 'herramientas' | 'contenido'>('usuarios');
   return (
     <div>
       <h1>Administración</h1>
       <div className="tabs">
         <button className={tab === 'usuarios' ? 'on' : ''} onClick={() => setTab('usuarios')}>Usuarios</button>
+        <button className={tab === 'cursos' ? 'on' : ''} onClick={() => setTab('cursos')}>Cursos</button>
         <button className={tab === 'herramientas' ? 'on' : ''} onClick={() => setTab('herramientas')}>Herramientas</button>
         <button className={tab === 'contenido' ? 'on' : ''} onClick={() => setTab('contenido')}>Contenido</button>
       </div>
       {tab === 'usuarios' && <Usuarios />}
+      {tab === 'cursos' && <Cursos />}
       {tab === 'herramientas' && <Herramientas />}
       {tab === 'contenido' && <Contenido />}
     </div>
@@ -27,10 +30,25 @@ function Usuarios() {
   const [us, setUs] = useState<U[]>([]);
   const [csv, setCsv] = useState('');
   const [msg, setMsg] = useState('');
-  const cargar = () => get<{ usuarios: U[] }>('/api/admin/usuarios').then((r) => setUs(r.usuarios));
+  const [cursos, setCursos] = useState<Curso[]>([]);
+  const [filtro, setFiltro] = useState('');
+  const cargar = () => {
+    get<{ usuarios: U[] }>('/api/admin/usuarios').then((r) => setUs(r.usuarios));
+    get<{ cursos: Curso[] }>('/api/cursos').then((r) => setCursos(r.cursos));
+  };
   useEffect(() => {
     cargar();
   }, []);
+  const nombreCurso = (id: number) => cursos.find((c) => c.id === id)?.nombre ?? '?';
+  const cambiarCursos = async (u: U, ids: number[]) => {
+    try {
+      await put(`/api/admin/usuarios/${u.id}/cursos`, { cursos: ids });
+      cargar();
+    } catch (e) {
+      setMsg((e as Error).message);
+    }
+  };
+  const visibles = us.filter((u) => !filtro || (filtro === 'sin' ? u.perfiles.includes('alumno') && !u.cursos.length : u.cursos.includes(Number(filtro))));
   const accion = async (u: U, a: 'reenviar' | 'baja' | 'alta') => {
     if (a === 'baja' && !confirm(`¿Dar de baja a ${u.nombre}? No va a poder entrar; su progreso se conserva.`)) return;
     try {
@@ -65,15 +83,16 @@ function Usuarios() {
     <>
       <div className="card">
         <h3>Importar usuarios</h3>
-        <p className="muted small">Una línea por persona: <code>email,nombre</code> o <code>email,nombre,rol</code> (alumno, ayudante, docente, admin). A cada usuario nuevo le llega por mail una contraseña temporal que vale 14 días. Si el email ya existe, se le agrega el perfil.</p>
-        <textarea rows={5} value={csv} onChange={(e) => setCsv(e.target.value)} placeholder={'email,nombre\nana@ejemplo.com,Ana Pérez'} />
+        <p className="muted small">Una línea por persona: <code>email,nombre</code>, <code>email,nombre,rol</code> (alumno, ayudante, docente, admin) o <code>email,nombre,rol,curso</code>. Los cursos que no existen se crean. A cada usuario nuevo le llega por mail una contraseña temporal que vale 14 días. Si el email ya existe, se le agrega el perfil.</p>
+        <textarea rows={5} value={csv} onChange={(e) => setCsv(e.target.value)} placeholder={'email,nombre,rol,curso\nana@ejemplo.com,Ana Pérez,alumno,Comisión 1'} />
         <button className="primary" onClick={importar} disabled={!csv.trim()}>Importar y enviar accesos</button>
       </div>
       {msg && <p className="aviso">{msg}</p>}
+      <FiltroCurso cursos={cursos} valor={filtro} onCambio={setFiltro} />
       <table className="tabla">
-        <thead><tr><th>Nombre</th><th>Email</th><th>Perfiles</th><th>Acceso</th><th /></tr></thead>
+        <thead><tr><th>Nombre</th><th>Email</th><th>Perfiles</th><th>Cursos</th><th>Acceso</th><th /></tr></thead>
         <tbody>
-          {us.map((u) => (
+          {visibles.map((u) => (
             <tr key={u.id} className={u.activo ? '' : 'inactivo'}>
               <td>{u.nombre}</td>
               <td>{u.email}</td>
@@ -93,6 +112,24 @@ function Usuarios() {
                   )}
                 </div>
               </td>
+              <td>
+                {u.perfiles.includes('alumno') ? (
+                  <div className="chips">
+                    {u.cursos.map((c) => (
+                      <span key={c} className="chip">
+                        {nombreCurso(c)}
+                        <button title={`Sacar de ${nombreCurso(c)}`} onClick={() => cambiarCursos(u, u.cursos.filter((x) => x !== c))}>×</button>
+                      </span>
+                    ))}
+                    {cursos.some((c) => !u.cursos.includes(c.id)) && (
+                      <select value="" onChange={(e) => e.target.value && cambiarCursos(u, [...u.cursos, Number(e.target.value)])} aria-label={`Agregar a ${u.nombre} a un curso`}>
+                        <option value="">+ curso</option>
+                        {cursos.filter((c) => !u.cursos.includes(c.id)).map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
+                      </select>
+                    )}
+                  </div>
+                ) : <span className="muted small">—</span>}
+              </td>
               <td className="small">{!u.activo ? 'Dado de baja' : u.password_temporal ? `Temporal, vence ${fecha(u.password_expira)}` : 'Activo'}</td>
               <td className="acciones">
                 <button onClick={() => accion(u, 'reenviar')}>Reenviar acceso</button>
@@ -102,6 +139,61 @@ function Usuarios() {
           ))}
         </tbody>
       </table>
+    </>
+  );
+}
+
+function Cursos() {
+  const [cs, setCs] = useState<Curso[]>([]);
+  const [nuevo, setNuevo] = useState('');
+  const [msg, setMsg] = useState('');
+  const cargar = () => get<{ cursos: Curso[] }>('/api/cursos').then((r) => setCs(r.cursos));
+  useEffect(() => {
+    cargar();
+  }, []);
+  const hacer = async (f: () => Promise<unknown>, ok: string) => {
+    try {
+      await f();
+      setMsg(ok);
+      cargar();
+    } catch (e) {
+      setMsg((e as Error).message);
+    }
+  };
+  const crear = () => hacer(() => post('/api/admin/cursos', { nombre: nuevo.trim() }), `Se creó el curso "${nuevo.trim()}".`).then(() => setNuevo(''));
+  const renombrar = (c: Curso) => {
+    const n = prompt('Nuevo nombre del curso', c.nombre)?.trim();
+    if (n && n !== c.nombre) hacer(() => put(`/api/admin/cursos/${c.id}`, { nombre: n }), `El curso ahora se llama "${n}".`);
+  };
+  const borrar = (c: Curso) => {
+    if (confirm(`¿Borrar el curso "${c.nombre}"? Sus ${c.alumnos} alumnos quedan sin ese curso; no se pierde nada de su trabajo.`))
+      hacer(() => del(`/api/admin/cursos/${c.id}`), `Se borró el curso "${c.nombre}".`);
+  };
+  return (
+    <>
+      <p className="muted">Los cursos agrupan alumnos para filtrar el progreso y la bandeja (y, más adelante, para invitarlos a una clase en vivo). Todos los docentes y ayudantes ven todos los cursos. Un alumno puede estar en más de uno; se asignan en Usuarios o con la columna <code>curso</code> del CSV.</p>
+      <div className="card fila">
+        <input value={nuevo} onChange={(e) => setNuevo(e.target.value)} placeholder="Nombre del curso (ej. Comisión 1 · mañana)" onKeyDown={(e) => e.key === 'Enter' && nuevo.trim() && crear()} />
+        <button className="primary" onClick={crear} disabled={!nuevo.trim()}>Crear curso</button>
+      </div>
+      {msg && <p className="aviso">{msg}</p>}
+      {cs.length ? (
+        <table className="tabla">
+          <thead><tr><th>Curso</th><th>Alumnos activos</th><th /></tr></thead>
+          <tbody>
+            {cs.map((c) => (
+              <tr key={c.id}>
+                <td>{c.nombre}</td>
+                <td>{c.alumnos}</td>
+                <td className="acciones">
+                  <button onClick={() => renombrar(c)}>Renombrar</button>
+                  <button className="peligro" onClick={() => borrar(c)}>Borrar</button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : <p className="muted">Todavía no hay cursos.</p>}
     </>
   );
 }

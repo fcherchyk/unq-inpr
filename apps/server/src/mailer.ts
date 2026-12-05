@@ -1,5 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import nodemailer from 'nodemailer';
 
 export interface Mail {
   to: string;
@@ -22,10 +23,37 @@ export function outboxMailer(dir: string): Mailer {
   };
 }
 
+/**
+ * Real mail through SMTP: `SMTP_URL=smtps://user:pass@smtp.example.com:465` and `MAIL_FROM="Cátedra <no-responder@example.com>"`.
+ * Failures are logged and rethrown, so the request that sent the mail reports it.
+ */
+export function smtpMailer(url: string, from: string): Mailer {
+  const t = nodemailer.createTransport(url);
+  return {
+    async send(mail) {
+      await t.sendMail({ from, to: mail.to, subject: mail.subject, text: mail.text });
+    },
+  };
+}
+
 /** Collects mails in memory (tests). */
 export function memoryMailer(): Mailer & { sent: Mail[] } {
   const sent: Mail[] = [];
   return { sent, async send(m) { sent.push(m); } };
+}
+
+export function resetMail(to: string, nombre: string, link: string): Mail {
+  return {
+    to,
+    subject: 'Restablecer tu contraseña',
+    text: `Hola ${nombre}:
+
+Alguien (seguramente vos) pidió restablecer la contraseña de tu cuenta. Para elegir una nueva, entrá a:
+
+    ${link}
+
+El enlace vale por 1 hora y se puede usar una sola vez. Si no lo pediste, ignorá este mail: tu contraseña no cambia.`,
+  };
 }
 
 export function accessMail(to: string, nombre: string, password: string, appUrl: string): Mail {

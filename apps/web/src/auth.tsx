@@ -11,6 +11,9 @@ interface AuthCtx {
 const Ctx = createContext<AuthCtx>(null!);
 export const useAuth = () => useContext(Ctx);
 
+/** Pages that work without a session. */
+export const PUBLICAS = ['/login', '/olvide', '/restablecer'];
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [usuario, setUsuario] = useState<Usuario | null>(null);
   const [cargando, setCargando] = useState(true);
@@ -20,7 +23,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAuthProblemHandler((code) => {
       if (code === 'NO_AUTH') {
         setUsuario(null);
-        nav('/login');
+        // public pages (login, forgot / reset password) stay where they are
+        if (!PUBLICAS.includes(window.location.pathname)) nav('/login');
       } else nav('/cambiar-password');
     });
     get<{ usuario: Usuario }>('/api/auth/me')

@@ -1,4 +1,5 @@
 import { PGlite } from '@electric-sql/pglite';
+import pg from 'pg';
 
 /** Minimal database interface, compatible with `pg` so production can swap PGlite for a real Postgres. */
 export interface Db {
@@ -17,6 +18,32 @@ export async function openPglite(dataDir?: string): Promise<Db> {
     exec: (sql) => pg.exec(sql),
     transaction: (fn) => pg.transaction((tx) => fn({ query: (sql, params) => tx.query(sql, params) as never })),
     close: () => pg.close(),
+  };
+}
+
+/** A real Postgres (production): `DATABASE_URL=postgres://user:pass@host:5432/db`. */
+export async function openPostgres(url: string): Promise<Db> {
+  const ssl = /[?&]sslmode=(require|verify)/.test(url) ? { rejectUnauthorized: !/sslmode=require/.test(url) } : undefined;
+  const pool = new pg.Pool({ connectionString: url, ssl, max: Number(process.env.DB_POOL ?? 10) });
+  await pool.query('SELECT 1');
+  return {
+    query: (sql, params) => pool.query(sql, params as unknown[]) as never,
+    exec: (sql) => pool.query(sql),
+    async transaction(fn) {
+      const c = await pool.connect();
+      try {
+        await c.query('BEGIN');
+        const r = await fn({ query: (sql, params) => c.query(sql, params as unknown[]) as never });
+        await c.query('COMMIT');
+        return r;
+      } catch (e) {
+        await c.query('ROLLBACK').catch(() => {});
+        throw e;
+      } finally {
+        c.release();
+      }
+    },
+    close: () => pool.end(),
   };
 }
 
@@ -114,6 +141,28 @@ const MIGRATIONS: string[] = [
   INSERT INTO perfiles (usuario_id, rol) SELECT id, rol FROM usuarios;
   ALTER TABLE usuarios RENAME COLUMN rol TO perfil_actual;
   ALTER TABLE usuarios ALTER COLUMN perfil_actual DROP NOT NULL;
+  `,
+  /* 003: cursos — solo agrupan alumnos (para filtrar progreso y bandeja); todo el staff ve todos */ `
+  CREATE TABLE cursos (
+    id serial PRIMARY KEY,
+    nombre text NOT NULL UNIQUE,
+    creado timestamptz NOT NULL DEFAULT now()
+  );
+  CREATE TABLE alumnos_cursos (
+    usuario_id int NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    curso_id int NOT NULL REFERENCES cursos(id) ON DELETE CASCADE,
+    PRIMARY KEY (usuario_id, curso_id)
+  );
+  CREATE INDEX alumnos_cursos_curso ON alumnos_cursos (curso_id);
+  `,
+  /* 004: "olvidé mi contraseña" — se guarda solo el hash del token del enlace */ `
+  CREATE TABLE restablecer_password (
+    token_hash text PRIMARY KEY,
+    usuario_id int NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    expira timestamptz NOT NULL,
+    usado timestamptz,
+    creado timestamptz NOT NULL DEFAULT now()
+  );
   `,
 ];
 

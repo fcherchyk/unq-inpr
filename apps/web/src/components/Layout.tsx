@@ -16,7 +16,7 @@ export function Layout() {
         <nav>
           <NavLink to="/" end>Guía</NavLink>
           {r !== 'alumno' && <NavLink to="/staff/bandeja">Bandeja</NavLink>}
-          {(r === 'docente' || r === 'admin') && <NavLink to="/docente/progreso">Progreso</NavLink>}
+          {r !== 'alumno' && <NavLink to="/docente/progreso">Progreso</NavLink>}
           {r === 'admin' && <NavLink to="/admin">Administración</NavLink>}
         </nav>
         <div className="who">

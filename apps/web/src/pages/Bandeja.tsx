@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { FiltroCurso, useCursos } from '../components/FiltroCurso.tsx';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ESTADO_TXT, REVISION_TXT, fecha, get, type Estado, type Revision } from '../api.ts';
 
@@ -18,11 +19,17 @@ export function Bandeja() {
   const [data, setData] = useState<{ items: Item[]; conteos: Record<string, number> } | null>(null);
   const [error, setError] = useState('');
   const [buscar, setBuscar] = useState('');
+  const curso = params.get('curso') ?? '';
+  const cursos = useCursos();
+  const ir = (cambios: { filtro?: string; curso?: string }) => {
+    const p = { filtro, curso, ...cambios };
+    setParams(Object.fromEntries(Object.entries(p).filter(([, v]) => v)));
+  };
 
   useEffect(() => {
     setData(null);
-    get(`/api/staff/bandeja?filtro=${filtro}`).then(setData).catch((e) => setError(e.message));
-  }, [filtro]);
+    get(`/api/staff/bandeja?filtro=${filtro}` + (curso ? `&curso=${encodeURIComponent(curso)}` : '')).then(setData).catch((e) => setError(e.message));
+  }, [filtro, curso]);
 
   const items = (data?.items ?? []).filter((i) => !buscar || (i.nombre + i.email + i.titulo).toLowerCase().includes(buscar.toLowerCase()));
   return (
@@ -30,12 +37,13 @@ export function Bandeja() {
       <h1>Bandeja de revisión</h1>
       <div className="tabs">
         {FILTROS.map(([k, t]) => (
-          <button key={k} className={filtro === k ? 'on' : ''} onClick={() => setParams({ filtro: k })}>
+          <button key={k} className={filtro === k ? 'on' : ''} onClick={() => ir({ filtro: k })}>
             {t} {data?.conteos[k] ? <span className="badge">{data.conteos[k]}</span> : null}
           </button>
         ))}
         <input placeholder="Buscar alumno o ejercicio…" value={buscar} onChange={(e) => setBuscar(e.target.value)} />
       </div>
+      <FiltroCurso cursos={cursos} valor={curso} onCambio={(v) => ir({ curso: v })} />
       {error && <p className="error">{error}</p>}
       {!data ? (
         <p className="muted">Cargando…</p>

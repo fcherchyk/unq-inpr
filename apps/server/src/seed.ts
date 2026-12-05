@@ -49,3 +49,14 @@ export async function seedIfEmpty(db: Db, seedPath: string, mailer: Mailer, appU
   for (const h of seed.herramientas_habilitadas ?? []) await db.query('INSERT INTO herramientas_habilitadas (herramienta) VALUES ($1) ON CONFLICT DO NOTHING', [h]);
   return true;
 }
+
+/**
+ * Production bootstrap: with an empty database, creates the first admin (ADMIN_EMAIL / ADMIN_NOMBRE) and mails
+ * them a temporary password. Everything else is loaded from the app.
+ */
+export async function seedAdmin(db: Db, email: string, nombre: string, mailer: Mailer, appUrl: string): Promise<boolean> {
+  const { rows } = await db.query<{ n: number }>('SELECT count(*)::int AS n FROM usuarios');
+  if (rows[0]!.n > 0) return false;
+  await upsertUser(db, { email, nombre, perfiles: ['admin', 'docente'] }, mailer, appUrl);
+  return true;
+}
