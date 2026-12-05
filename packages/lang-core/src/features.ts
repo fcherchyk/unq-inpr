@@ -27,6 +27,9 @@ export const FEATURES = {
 
 export type FeatureId = keyof typeof FEATURES;
 
+/** usable from the start, whatever tools are unlocked: every exercise is written as a program */
+export const SIEMPRE_HABILITADAS: ReadonlySet<FeatureId> = new Set<FeatureId>(['programa']);
+
 export interface FeatureUse {
   feature: FeatureId;
   loc: Loc;

@@ -1,4 +1,4 @@
-import type { CheckContext, FeatureId, ToolInfo } from '@pg/lang-core';
+import { SIEMPRE_HABILITADAS, type CheckContext, type FeatureId, type ToolInfo } from '@pg/lang-core';
 import type { Guide } from '@pg/content/schema';
 import type { Db } from './db.ts';
 
@@ -31,7 +31,7 @@ export async function herramientasHabilitadas(db: Db): Promise<Set<string>> {
 }
 
 export function checkContext(c: Contenido, habilitadas: Set<string>): CheckContext {
-  const enabled = new Set<FeatureId>();
+  const enabled = new Set<FeatureId>(SIEMPRE_HABILITADAS);
   for (const t of c.guia.herramientas) if (habilitadas.has(t.slug)) t.habilita.forEach((f) => enabled.add(f));
   return { enabled, tools: c.tools() };
 }

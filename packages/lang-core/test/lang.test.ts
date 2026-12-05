@@ -272,3 +272,12 @@ procedure Ayuda(n) { repeat(n) { Mover(Este) } }`;
     expect(quickCheck('program { PonerUnaDeCada() }', ctx, undefined, bib)).toEqual([]);
   });
 });
+
+describe('always enabled', () => {
+  it('"program" can be used with no tool unlocked', () => {
+    const nada: CheckContext = { enabled: new Set<FeatureId>(), tools: [{ slug: 'programas', nombre: 'Programas', habilita: ['programa', 'comandos'] }] };
+    expect(quickCheck('program { }', nada)).toEqual([]);
+    // the commands still need their tool
+    expect(quickCheck('program { Poner(Rojo) }', nada).map((d) => d.code)).toEqual(['TOOL_LOCKED']);
+  });
+});

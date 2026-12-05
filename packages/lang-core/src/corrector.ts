@@ -2,7 +2,7 @@ import { COLORS, DIRS, type FuncDecl, type ProcDecl, type SourceFile } from './a
 import { boardToSpec, createBoard, type BoardSpec } from './board.ts';
 import { checkContracts, type ContractLevel } from './contracts.ts';
 import { GobstonesError, type Diagnostic } from './errors.ts';
-import { collectFeatures, FEATURES, type FeatureId } from './features.ts';
+import { collectFeatures, FEATURES, SIEMPRE_HABILITADAS, type FeatureId } from './features.ts';
 import { Interpreter, showValue, type Definitions, type TraceStep } from './interpreter.ts';
 import { parse, parseInvocation } from './parser.ts';
 
@@ -120,7 +120,7 @@ export function quickCheck(code: string, ctx: CheckContext, api?: string, biblio
 function lockedTools(file: SourceFile, ctx: CheckContext, dados: ReadonlySet<string>): Diagnostic[] {
   const out: Diagnostic[] = [];
   for (const use of collectFeatures(file, dados)) {
-    if (ctx.enabled.has(use.feature)) continue;
+    if (ctx.enabled.has(use.feature) || SIEMPRE_HABILITADAS.has(use.feature)) continue;
     const tool = toolForFeature(ctx.tools, use.feature);
     out.push({
       code: 'TOOL_LOCKED',

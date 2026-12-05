@@ -1,4 +1,4 @@
-import { quickCheck, type BoardSpec, type CheckResult, type Diagnostic, type FeatureId, type TestResult, type ToolInfo } from '@pg/lang-core';
+import { SIEMPRE_HABILITADAS, quickCheck, type BoardSpec, type CheckResult, type Diagnostic, type FeatureId, type TestResult, type ToolInfo } from '@pg/lang-core';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ApiError, ESTADO_TXT, OfflineError, REVISION_TXT, fecha, get, post, put, type Estado, type Revision } from '../api.ts';
@@ -294,7 +294,7 @@ export function Ejercicio() {
       ...primitivasGobstones(new Set(d.contexto.enabled)),
     ];
   }, [d]);
-  const palabras = useMemo(() => PALABRAS.filter((p) => d?.contexto.enabled.includes(p.feature)).map((p) => p.palabra), [d]);
+  const palabras = useMemo(() => PALABRAS.filter((p) => SIEMPRE_HABILITADAS.has(p.feature) || d?.contexto.enabled.includes(p.feature)).map((p) => p.palabra), [d]);
   const irAPrimitiva = useCallback((p: PrimitivaDisp) => {
     setIzq('primitivas');
     setVerIzq(true);
