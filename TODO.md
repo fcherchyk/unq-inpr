@@ -19,3 +19,19 @@ cátedra? ¿se les escriben tests?) y recién ahí mostrarlas.
 - Vestimentas que escriben texto en lugar de una imagen (las cartas de las unidades 10 y 11).
 - Programas interactivos (`InteractiveProgram`).
 - Los tests editados por un docente desde la plataforma en una actividad importada se pierden si se vuelve a correr `scripts/importar-jr.ts`.
+
+## Avisos de estilo del código (sugerencias, no bloquean la entrega)
+
+Hoy la corrección no mira la indentación ni la anidación. Agregar **advertencias** (no errores: la entrega
+se aprueba igual) en el editor mientras se escribe y en el resultado de "Probar" / "Entregar":
+
+- **Indentación**: cada bloque `{ }` un nivel más adentro que su encabezado (`program`, `procedure`,
+  `function`, `repeat`, `while`, `if`/`elseif`/`else`), el `}` alineado con su encabezado y la misma unidad
+  en todo el archivo. Ofrecer "Arreglar indentación" (reindentar el archivo) desde el aviso.
+- **Anidación**: como máximo un bloque de control adentro del cuerpo de un procedimiento, función o
+  programa. Si hay un bloque adentro de otro (por ejemplo un `if` adentro de un `repeat`), sugerir sacar
+  el de adentro a una subtarea: "Este `if` está adentro de un `repeat`: ¿y si lo hacés un procedimiento
+  (por ejemplo `ProcesarCelda()`)?", marcando la línea del bloque de adentro.
+
+A decidir: si el nivel se configura por ejercicio (como `contratos:`) o por unidad, si el staff ve estos
+avisos en la revisión, y si cuentan en el Tablero (por ejemplo, "entregas con avisos de estilo").
